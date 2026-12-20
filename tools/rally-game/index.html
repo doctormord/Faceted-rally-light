@@ -58,6 +58,9 @@ h1{margin:0;font:900 54px/1 system-ui;letter-spacing:-1px;background:linear-grad
 #touch .br{width:clamp(60px,18vmin,92px);height:clamp(58px,21vmin,100px);font-size:13px}
 #touch .hb{width:clamp(60px,18vmin,92px);height:clamp(34px,10vmin,46px);font-size:11px}
 #touch .sm{width:44px;height:38px;border-radius:10px;font-size:13px}
+#touch .br .bt{display:grid;place-items:center;line-height:1.1}#touch .br small{font:600 9px system-ui;letter-spacing:.3px;opacity:.75;margin-top:3px}
+#touch .br .r{display:none;font:900 30px system-ui}#touch .br.rev{background:rgba(61,139,255,.45);border-color:#3d8bff}#touch .br.rev .bt{display:none}#touch .br.rev .r{display:block}
+@media (orientation:landscape){html body.touch #note{top:max(60px,calc(env(safe-area-inset-top) + 52px));bottom:auto;left:max(12px,env(safe-area-inset-left));transform:none;font-size:14px;padding:4px 10px;gap:6px;background:rgba(8,10,18,.4)}html body.touch #note svg{width:22px;height:22px}html body.touch #note .d{font-size:11px}}
 #touch .tz{position:relative;pointer-events:auto;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
 #steer{width:clamp(170px,46vw,380px);height:clamp(62px,15vmin,88px)}
 #steer .trk{position:absolute;left:10%;right:10%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.22)}
@@ -105,10 +108,10 @@ body.touch #stage{font-size:10px;letter-spacing:1px;max-width:52vw;white-space:n
 <canvas id="map" width="380" height="380"></canvas>
 <div id="touch">
   <div class="grp lft"><div class="tz" id="steer" aria-label="Lenken"><div class="trk"></div><div class="mid"></div><div class="knob">◀ ▶</div></div></div>
-  <div class="grp rgt"><div class="col"><div class="tb hb" data-k="Space">HANDBR.</div><div class="tb br" data-k="ArrowDown">BREMSE</div></div><div class="tz" id="gasz" aria-label="Gas: weiter oben = mehr Gas"><div class="fill"></div><i style="bottom:25%"></i><i style="bottom:50%"></i><i style="bottom:75%"></i><span>GAS</span></div></div>
+  <div class="grp rgt"><div class="col"><div class="tb hb" data-k="Space">HANDBR.</div><div class="tb br" data-k="ArrowDown"><span class="bt">BREMSE<small>halten = R</small></span><span class="r">R</span></div></div><div class="tz" id="gasz" aria-label="Gas: weiter oben = mehr Gas"><div class="fill"></div><i style="bottom:25%"></i><i style="bottom:50%"></i><i style="bottom:75%"></i><span>GAS</span></div></div>
   <div class="grp top"><div class="tb sm" data-k="Escape" data-tap="1">II</div><div class="tb sm" data-k="KeyC" data-tap="1">C</div><div class="tb sm" data-k="KeyL" data-tap="1">L</div><div class="tb sm" data-k="KeyH" data-tap="1">H</div></div>
 </div>
-<div id="keys"><b>←→</b> lenken · <b>↑</b> Gas · <b>↓</b> Bremse · <b>Leer</b> Handbremse<br><b>H</b> Fernlicht · <b>C</b> Kamera · <b>R</b> zurück auf die Strecke · <b>M</b> Musik · <b>Esc</b> Menü</div>
+<div id="keys"><b>←→</b> lenken · <b>↑</b> Gas · <b>↓</b> Bremse · <b>Leer</b> Handbremse · <b>↓</b> im Stand halten = rückwärts<br><b>H</b> Fernlicht · <b>C</b> Kamera · <b>R</b> zurück auf die Strecke · <b>M</b> Musik · <b>Esc</b> Menü</div>
 
 <div class="panel" id="menu">
   <div class="card">
@@ -2734,7 +2737,7 @@ function frame(now) {
   PED.thr = inp.thr > PED.thr ? Math.min(inp.thr, PED.thr + dt*2.6) : Math.max(inp.thr, PED.thr - dt*7);
   PED.brk = inp.brk > PED.brk ? Math.min(inp.brk, PED.brk + dt*5) : Math.max(inp.brk, PED.brk - dt*9);
   if (TOUCH || true) { inp.thr = PED.thr; inp.brk = PED.brk; }
-  TS.draw(dt);
+  TS.draw(dt); if (TOUCH) { TS.brEl ??= document.querySelector('#touch .br'); TS.brEl.classList.toggle('rev', !!V.reverse); }
   if (TILT === null && !keys.ArrowLeft && !keys.ArrowRight && !keys.KeyA && !keys.KeyD && (TS.held || TS.steer !== 0)) inp.steer = TS.steer;
   if (TS.thrHeld) { inp.thr = Math.max(inp.thr, TS.thr); PED.thr = inp.thr; }
   if (GS.mode === 'count') { const before = Math.ceil(GS.cnt); GS.cnt -= dt; const now2 = Math.ceil(GS.cnt);
@@ -2874,7 +2877,7 @@ function showMenu() {
   $('resume').classList.toggle('hidden', !GS.paused);
   const key = `${OPT.veh}/${OPT.track}/${OPT.kit}`, b = store.get('best:' + key, null), sc = store.get('score:' + key, 0);
   $('bestTxt').textContent = b ? `Bestzeit mit dieser Lampe: ${fmt(b.t)} · Rekord-Punkte: ${sc.toLocaleString('de-DE')} · Geist fährt mit` : 'Noch keine Zeit mit dieser Kombination.';
-  $('keys').innerHTML = OPT.veh === 'car' ? '<b>←→</b> lenken · <b>↑</b> Gas · <b>↓</b> Bremse · <b>Leer</b> Handbremse<br><b>H</b> Fernlicht · <b>L</b> Lampe wechseln · <b>C</b> Kamera · <b>R</b> zurücksetzen · <b>M</b> Musik · <b>Esc</b> Menü'
+  $('keys').innerHTML = OPT.veh === 'car' ? '<b>←→</b> lenken · <b>↑</b> Gas · <b>↓</b> Bremse · <b>Leer</b> Handbremse · <b>↓</b> im Stand halten = rückwärts<br><b>H</b> Fernlicht · <b>L</b> Lampe wechseln · <b>C</b> Kamera · <b>R</b> zurücksetzen · <b>M</b> Musik · <b>Esc</b> Menü'
     : '<b>←→</b> lenken · <b>↑</b> treten · <b>↓</b> bremsen · <b>Leer</b> Hinterrad blockieren<br><b>H</b> Fernlicht · <b>L</b> Lampe wechseln · <b>C</b> Kamera · <b>R</b> zurücksetzen · <b>M</b> Musik · <b>Esc</b> Menü';
 }
 $('go').onclick = () => { closeSnd(); GS.paused = null; OPT.voice = $('oVoice').checked; OPT.music = MUS.on = $('oMusic').checked; OPT.hq = $('oHQ').checked; store.set('hq', OPT.hq); renderer.setPixelRatio(Math.min(devicePixelRatio, OPT.hq ? 1.5 : 1)); resize(); audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); startStage(); };
@@ -2935,7 +2938,7 @@ $('load').remove(); $('oHQ').checked = OPT.hq; renderer.setPixelRatio(Math.min(d
 // Hintergrund im Menü: Strecke schon aufbauen, damit es nicht schwarz ist
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
-window.__game = { TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
+window.__game = { frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
 </script>
 </body>
