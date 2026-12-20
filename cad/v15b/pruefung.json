@@ -60,8 +60,8 @@
    0.0,
    0.0
   ],
-  "Block Masse ASA [g]": 115.0,
-  "Block Masse Alu [g]": 290.0,
+  "Block Masse ASA [g]": 120.0,
+  "Block Masse Alu [g]": 302.0,
   "Block x / z / y Facetten / y R\u00fccken [mm]": [
    -43.3,
    43.3,
@@ -142,13 +142,13 @@
   [
    "Gleitlager \u00d87 im Block",
    2.0,
-   4.3,
+   6.0,
    2
   ],
   [
    "M4-Einschmelzmutter Kupplung im Block",
    2.0,
-   3.0,
+   6.0,
    1
   ],
   [

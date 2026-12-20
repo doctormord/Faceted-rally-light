@@ -83,6 +83,11 @@ def build():
     x0s = (np.arange(n) - (n-1)/2) * pitch
     slabs = m3.Manifold.batch_boolean([box(x-FIN_T/2, x+FIN_T/2, -BIG, yF, -BIG, FIN_TOP_Z) for x in x0s], m3.OpType.Add)
     fins = (slabs ^ (env_f - env_s)) ^ box(-BIG, BIG, -BIG, yF - 0.3, -BIG, BIG)
+    fins = fins ^ yell(R + FRONT_W - 1.0, RZ + FRONT_W - 1.0)          # Rippen nicht über den Frontflansch hinaus (sonst Noppen am Rand)
+    if os.environ.get("FIN_CUT"):                                        # Rippen vor einer angeformten Tasche sauber enden lassen: x0,x1,y_max
+        fx0, fx1, fy = map(float, os.environ["FIN_CUT"].split(","))
+        fins = fins - box(fx0, fx1, -BIG, fy, -BIG, BIG)
+    if os.environ.get("NOFINS") == "1": fins = m3.Manifold()      # glatte Schale: ASA-Rippen bringen thermisch wenig (Wirkungsgrad ~0,4), machen das Teil unruhig
     shell = env_s
     # ---------------- Deckelrahmen (schmal, folgt der Öffnung) + Platinen-Lasche ----------------
     xr = np.linspace(-R, R, 241)
@@ -102,6 +107,14 @@ def build():
     def ycyl_at(x, z, y0, y1, dd, seg=40):
         return m3.Manifold.cylinder(y1-y0, dd/2, dd/2, seg).rotate([-90, 0, 0]).translate([x, y0, z])
     body = m3.Manifold.batch_boolean([shell, fins, frame, rcov, ring], m3.OpType.Add)
+    if os.environ.get("GUSSET", "0") == "1":
+        # 45°-Stützfase unter dem Frontflansch (Druck mit der Rückseite aufs Bett: Flanschunterseite ohne Stützen).
+        # D-Form konvex -> Hülle aus Flanschkontur (hinten am Flansch) und Schalenkontur FRONT_W weiter hinten.
+        def dslab(r, rz, ya, yb): return (yell(r, rz, ya, yb) ^ box(-BIG, BIG, -BIG, BIG, -BIG, ZP)) + box(-r, r, ya, yb, FRAME_Z0, ZP)
+        g0 = dslab(R + FRONT_W, RZ + FRONT_W, yF - FRONT_T - 0.01, yF - FRONT_T + 0.01)
+        GD = FRONT_W + 25.0; g1 = dslab(R + FRONT_W - GD, RZ + FRONT_W - GD, yF - FRONT_T - GD - 0.01, yF - FRONT_T - GD)   # Konus läuft überall in der Schale aus (keine Stufe)
+        gus = m3.Manifold.batch_hull([g0, g1]) ^ box(-BIG, BIG, -BIG, BIG, -BIG, ZP)
+        body = body + gus
     body = (body ^ box(-BIG, BIG, -BIG, yF, ZP - REFL_H, ZP)) + (ring ^ box(-BIG, BIG, -BIG, yF, ZP, ZP + LIP_H))
     # ---------------- Abzüge ----------------
     body = body - cav
@@ -209,8 +222,10 @@ def build():
     hp = HS_FIN_T + HS_FIN_GAP
     nh = int((2*(R + FRAME_W)) // hp)
     hx = (np.arange(nh) - (nh-1)/2) * hp
-    hfin = m3.Manifold.batch_boolean([box(x-HS_FIN_T/2, x+HS_FIN_T/2, -BIG, BIG, ZP + HS_BASE - 0.5, ZP + HS_BASE + HS_FIN_H) for x in hx], m3.OpType.Add)
-    hfin = hfin ^ (hs_cs.extrude(HS_FIN_H + 1).translate([0, 0, ZP + HS_BASE - 0.5]) ^ clipy)
+    hcl = hs_cs.extrude(HS_FIN_H + 1).translate([0, 0, ZP + HS_BASE - 0.5]) ^ clipy
+    hf_l = [box(x-HS_FIN_T/2, x+HS_FIN_T/2, -BIG, BIG, ZP + HS_BASE - 0.5, ZP + HS_BASE + HS_FIN_H) ^ hcl for x in hx]
+    vmax = max(f.volume() for f in hf_l)
+    hfin = m3.Manifold.batch_boolean([f for f in hf_l if f.volume() >= 0.6*vmax], m3.OpType.Add)   # keine kurzen Stummel-Rippen am Rand
     # Stangenblock hinten: Stopfbuchse (M6 Druckschraube hohl + O-Ring 2.8x1). Endlagen = Taschenwände (harte Anschläge)
     zr = ZP + ROD_Z
     rblock = box(-5, 5, yR - 10, yR + 0.5, ZP, ZP + HS_BASE)

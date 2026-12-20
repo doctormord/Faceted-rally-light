@@ -20,7 +20,7 @@ def cut(dy):
     return out
 views = [
     ([(body, GREY), (hs, ALU), (led, LEDC), (blk, BLK)], -18, 200, "von vorn: Facettenblock (orange) bündig, Abblendlicht"),
-    ([(body, GREY), (hs, ALU), (cov, COV)], -28, 35, f"von hinten unten: Taschendeckel ({os.environ.get(\"NCOV\", \"12\")}× M3), M8 + Druckausgleich"),
+    ([(body, GREY), (hs, ALU), (cov, COV)], -28, 35, f"von hinten unten: Taschendeckel ({os.environ.get('NCOV', '12')}× M3), M8 + Druckausgleich"),
     (cut(0.0), 8, 262, "Schnitt Mitte, Abblendlicht: Bund am Anschlag"),
     (cut(-6.0), 8, 262, "Schnitt Mitte, Fernlicht: Block 6 mm zurück (Magnet-Hubende)"),
 ]

@@ -20,8 +20,8 @@ Bund-Anschlag: Abstand Bund ↔ Schale in Abblendstellung [mm]: 0.0
 Luft Blockrücken ↔ Magnet in Fernlicht [mm]: 2.0
 Stellring ↔ Block (Abblend / Fern) [mm]: (6.5, 0.5)
 Stellring∩Reflektor / ∩Magnet [mm³]: (0.0, 0.0)
-Block Masse ASA [g]: 115.0
-Block Masse Alu [g]: 290.0
+Block Masse ASA [g]: 120.0
+Block Masse Alu [g]: 302.0
 Block x / z / y Facetten / y Rücken [mm]: (-43.3, 43.3, -57.1, -25.9, 23.9, -31.9)
 Deckel∩Reflektor / ∩Magnet / ∩Stäbe(ohne Presssitz) [mm³]: (0.0, 0.0, 0.0)
 Deckelschrauben M3 (Anzahl): 10
@@ -36,16 +36,16 @@ Stab Ø5 Presssitz im Deckel (ASA)                    Soll 3.0  Ist min  6.0  n=
 M3-Einschmelzmutter Deckel → Rand (ASA)              Soll 3.0  Ist min  3.2  n=10  ok
 M3-Durchgang Ø3.4 im Deckel (ASA)                    Soll 2.0  Ist min  3.7  n=10  ok
 M3-Einschmelzmutter Magnet im Deckel (ASA)           Soll 3.0  Ist min  6.0  n= 2  ok
-Gleitlager Ø7 im Block                               Soll 2.0  Ist min  4.3  n= 2  ok
-M4-Einschmelzmutter Kupplung im Block                Soll 2.0  Ist min  3.0  n= 1  ok
+Gleitlager Ø7 im Block                               Soll 2.0  Ist min  6.0  n= 2  ok
+M4-Einschmelzmutter Kupplung im Block                Soll 2.0  Ist min  6.0  n= 1  ok
 M8 Kabelverschraubung in der Tasche (ASA)            Soll 3.0  Ist min  6.0  n= 1  ok
 M6 Druckausgleich in der Tasche (ASA)                Soll 3.0  Ist min  6.0  n= 1  ok
 === Dichtheit ===
-Dichtheit Abblendstellung: DICHT | Luftteile: 16 | Innenvolumen 568.0 cm³
-Dichtheit Fernlichtstellung: DICHT | Luftteile: 16 | Innenvolumen 568.0 cm³
-reflektor_koerper      dicht True  Maße [165.  117.4 115. ]  Vol 259.6 cm³
-kuehlkoerper_alu       dicht True  Maße [165.  75.  40.]  Vol 230.6 cm³
-facettenblock          dicht True  Maße [92.7 55.8 60.1]  Vol 107.3 cm³
+Dichtheit Abblendstellung: DICHT | Luftteile: 16 | Innenvolumen 563.3 cm³
+Dichtheit Fernlichtstellung: DICHT | Luftteile: 16 | Innenvolumen 563.3 cm³
+reflektor_koerper      dicht True  Maße [165.  117.4 115. ]  Vol 289.3 cm³
+kuehlkoerper_alu       dicht True  Maße [165.  75.  40.]  Vol 227.8 cm³
+facettenblock          dicht True  Maße [92.7 55.8 60.1]  Vol 112.0 cm³
 fuehrungsstaebe        dicht True  Maße [69. 60.  5.]  Vol 2.3 cm³
 hubmagnet_huelle       dicht True  Maße [26. 47. 26.]  Vol 23.8 cm³
 gleitlager             dicht True  Maße [71. 10.  7.]  Vol 0.4 cm³

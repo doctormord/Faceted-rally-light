@@ -25,8 +25,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #keys{position:fixed;right:16px;bottom:14px;z-index:2;color:var(--mute);font-size:11.5px;text-align:right;line-height:1.6;pointer-events:none}
 #keys b{color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-weight:600}
 #count{position:fixed;inset:0;display:grid;place-items:center;font:900 160px/1 system-ui;color:#fff;z-index:4;pointer-events:none;text-shadow:0 0 40px var(--acc)}
-.panel{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 120%,rgba(255,61,154,.25),transparent 60%),linear-gradient(180deg,rgba(7,8,12,.82),rgba(7,8,12,.95));overflow:auto}
-.card{width:min(920px,94vw);padding:26px 28px;border-radius:18px;background:rgba(14,16,26,.9);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.panel{position:fixed;inset:0;z-index:10;display:flex;padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box;background:radial-gradient(ellipse at 50% 120%,rgba(255,61,154,.25),transparent 60%),linear-gradient(180deg,rgba(7,8,12,.82),rgba(7,8,12,.95));overflow:auto}
+.card{margin:auto;box-sizing:border-box;width:min(920px,100%);max-width:100%;padding:26px 28px;border-radius:18px;background:rgba(14,16,26,.9);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
 h1{margin:0;font:900 54px/1 system-ui;letter-spacing:-1px;background:linear-gradient(90deg,var(--acc),#ffb24d 45%,var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
 .sub{color:var(--mute);margin:6px 0 18px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -43,7 +43,7 @@ h1{margin:0;font:900 54px/1 system-ui;letter-spacing:-1px;background:linear-grad
 #fin .medal{font:900 22px system-ui;letter-spacing:3px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
 .stat{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line)}.stat b{display:block;font:800 20px ui-monospace,monospace}.stat span{color:var(--mute);font-size:11.5px}
-.btns{display:flex;gap:10px}.btns .go{flex:1}.btns .go.alt{background:rgba(255,255,255,.08);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btns .go{flex:1 1 150px;min-width:0}.btns .go.alt{background:rgba(255,255,255,.08);color:var(--ink)}
 #touch{position:fixed;inset:0;z-index:3;pointer-events:none;display:none;touch-action:none}
 #touch .tb{position:absolute;pointer-events:auto;display:grid;place-items:center;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;font:800 15px system-ui;letter-spacing:1px;-webkit-user-select:none;user-select:none;touch-action:none}
 #touch .tb.on{background:rgba(255,61,154,.35);border-color:var(--acc)}
@@ -58,15 +58,26 @@ h1{margin:0;font:900 54px/1 system-ui;letter-spacing:-1px;background:linear-grad
 #touch .br{width:clamp(60px,18vmin,92px);height:clamp(58px,21vmin,100px);font-size:13px}
 #touch .hb{width:clamp(60px,18vmin,92px);height:clamp(34px,10vmin,46px);font-size:11px}
 #touch .sm{width:44px;height:38px;border-radius:10px;font-size:13px}
+#touch .tz{position:relative;pointer-events:auto;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);touch-action:none;-webkit-user-select:none;user-select:none;overflow:hidden}
+#steer{width:clamp(170px,46vw,380px);height:clamp(62px,15vmin,88px)}
+#steer .trk{position:absolute;left:10%;right:10%;top:50%;height:4px;margin-top:-2px;border-radius:2px;background:rgba(255,255,255,.22)}
+#steer .mid{position:absolute;left:50%;top:22%;bottom:22%;width:2px;margin-left:-1px;background:rgba(255,255,255,.35)}
+#steer .knob{position:absolute;top:9%;bottom:9%;left:50%;width:clamp(48px,13vmin,70px);transform:translateX(-50%);display:grid;place-items:center;border-radius:14px;background:rgba(255,61,154,.3);border:1px solid var(--acc);color:#fff;font:800 12px system-ui;letter-spacing:1px}
+#steer.on .knob{background:rgba(255,61,154,.55)}
+#gasz{width:clamp(72px,20vmin,104px);height:clamp(150px,42vmin,250px)}
+#gasz .fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,rgba(255,61,154,.65),rgba(255,178,77,.65))}
+#gasz i{position:absolute;left:18%;right:18%;height:1px;background:rgba(255,255,255,.25)}
+#gasz span{position:absolute;left:0;right:0;top:8px;text-align:center;color:#fff;font:800 14px system-ui;letter-spacing:1px;pointer-events:none}
 @media (orientation:portrait){#touch .top{flex-direction:column;top:92px}}
 body.touch #keys{display:none}body.touch #map{width:110px;height:110px;bottom:auto;top:52px;left:auto;right:64px;display:none}
 body.touch #bc{bottom:auto;top:44px;left:50%}body.touch #speed{font-size:34px}body.touch #speed small{font-size:11px}body.touch #beam{font-size:11px;padding:2px 8px;margin-top:2px}
 body.touch #stage{font-size:10px;letter-spacing:1px;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.touch #time{font-size:24px}body.touch #note{top:auto;bottom:calc(clamp(96px,36vmin,160px) + 24px);font-size:16px}
-@media (orientation:portrait){body.touch #bc{top:auto;bottom:calc(clamp(64px,24vmin,118px) + 24px);left:28vw}}
+@media (orientation:portrait){body.touch #bc{top:auto;bottom:calc(clamp(62px,15vmin,88px) + 22px);left:26vw}}
 #load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);font:700 16px system-ui;color:var(--mute)}
 .hidden{display:none!important}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}#map,#keys{display:none}h1{font-size:40px}}
-#snd .card{width:min(1040px,96vw)}
+#snd .card{width:min(1040px,100%)}
+@media(max-width:560px){.card{padding:16px 14px;border-radius:14px}h1{font-size:34px}.go{font-size:16px;letter-spacing:1px;padding:14px 10px}.opt{min-width:0;flex:1 1 40%}.row:has(input[type=range]){flex-wrap:wrap}.row input[type=range]{order:3;flex:1 1 100%!important;margin:2px 0 4px}.row output{margin-left:auto}}
 .mix{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px;margin-top:6px}
 .lc{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
 .lc.muted{opacity:.4}.lc.soloed{border-color:var(--acc2)}
@@ -93,8 +104,8 @@ body.touch #stage{font-size:10px;letter-spacing:1px;max-width:52vw;white-space:n
 <div id="count" class="hidden"></div>
 <canvas id="map" width="380" height="380"></canvas>
 <div id="touch">
-  <div class="grp lft"><div class="tb st" data-k="ArrowLeft">◀</div><div class="tb st" data-k="ArrowRight">▶</div></div>
-  <div class="grp rgt"><div class="col"><div class="tb hb" data-k="Space">HANDBR.</div><div class="tb br" data-k="ArrowDown">BREMSE</div></div><div class="tb gas" data-k="ArrowUp">GAS</div></div>
+  <div class="grp lft"><div class="tz" id="steer" aria-label="Lenken"><div class="trk"></div><div class="mid"></div><div class="knob">◀ ▶</div></div></div>
+  <div class="grp rgt"><div class="col"><div class="tb hb" data-k="Space">HANDBR.</div><div class="tb br" data-k="ArrowDown">BREMSE</div></div><div class="tz" id="gasz" aria-label="Gas: weiter oben = mehr Gas"><div class="fill"></div><i style="bottom:25%"></i><i style="bottom:50%"></i><i style="bottom:75%"></i><span>GAS</span></div></div>
   <div class="grp top"><div class="tb sm" data-k="Escape" data-tap="1">II</div><div class="tb sm" data-k="KeyC" data-tap="1">C</div><div class="tb sm" data-k="KeyL" data-tap="1">L</div><div class="tb sm" data-k="KeyH" data-tap="1">H</div></div>
 </div>
 <div id="keys"><b>←→</b> lenken · <b>↑</b> Gas · <b>↓</b> Bremse · <b>Leer</b> Handbremse<br><b>H</b> Fernlicht · <b>C</b> Kamera · <b>R</b> zurück auf die Strecke · <b>M</b> Musik · <b>Esc</b> Menü</div>
@@ -2696,6 +2707,23 @@ $('oTilt').onchange = async e => { if (!e.target.checked) { TILT = null; return;
   TILT = 0; addEventListener('deviceorientation', ev => { if (TILT === null) return; const land = Math.abs(window.orientation ?? screen.orientation?.angle ?? 0) === 90; const a = land ? (ev.beta || 0)*Math.sign(window.orientation ?? screen.orientation?.angle ?? 90) : (ev.gamma || 0); TILT = clamp(a/22, -1, 1); }); };
 
 const PED = { thr: 0, brk: 0 };
+// Lenkbalken (federt zur Mitte zurück) und Gas-Zone (weiter oben = mehr Gas)
+const TS = { steer: 0, held: false, thr: 0, thrHeld: false };
+(() => {
+  const st = $('steer'), kn = st.querySelector('.knob'), gz = $('gasz'), fill = gz.querySelector('.fill');
+  const wake = () => { if (AU.ctx && AU.ctx.state === 'suspended') AU.ctx.resume(); };
+  const sv = e => { const r = st.getBoundingClientRect(); let v = (e.clientX - (r.left + r.width/2)) / (r.width*0.4); v = clamp(v, -1, 1);
+    TS.steer = Math.abs(v) < 0.04 ? 0 : Math.sign(v)*(Math.abs(v) - 0.04)/0.96; };
+  st.addEventListener('pointerdown', e => { e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch {} TS.held = true; st.classList.add('on'); sv(e); wake(); });
+  st.addEventListener('pointermove', e => { if (TS.held) sv(e); });
+  const su = () => { TS.held = false; st.classList.remove('on'); }; st.addEventListener('pointerup', su); st.addEventListener('pointercancel', su);
+  const gv = e => { const r = gz.getBoundingClientRect(); TS.thr = clamp((r.bottom - e.clientY)/r.height, 0, 1); TS.thr = clamp(0.1 + 0.95*TS.thr, 0, 1); };
+  gz.addEventListener('pointerdown', e => { e.preventDefault(); try { gz.setPointerCapture(e.pointerId); } catch {} TS.thrHeld = true; gv(e); wake(); });
+  gz.addEventListener('pointermove', e => { if (TS.thrHeld) gv(e); });
+  const gu = () => { TS.thrHeld = false; TS.thr = 0; }; gz.addEventListener('pointerup', gu); gz.addEventListener('pointercancel', gu);
+  TS.draw = dt => { if (!TS.held) TS.steer *= Math.exp(-dt/0.05); if (Math.abs(TS.steer) < 0.003) TS.steer = TS.held ? TS.steer : 0;
+    kn.style.left = (50 + TS.steer*40) + '%'; fill.style.height = (TS.thr*100).toFixed(1) + '%'; };
+})();
 // =================== Hauptschleife ===================
 let last = performance.now(), acc = 0;
 function frame(now) {
@@ -2706,6 +2734,9 @@ function frame(now) {
   PED.thr = inp.thr > PED.thr ? Math.min(inp.thr, PED.thr + dt*2.6) : Math.max(inp.thr, PED.thr - dt*7);
   PED.brk = inp.brk > PED.brk ? Math.min(inp.brk, PED.brk + dt*5) : Math.max(inp.brk, PED.brk - dt*9);
   if (TOUCH || true) { inp.thr = PED.thr; inp.brk = PED.brk; }
+  TS.draw(dt);
+  if (TILT === null && !keys.ArrowLeft && !keys.ArrowRight && !keys.KeyA && !keys.KeyD && (TS.held || TS.steer !== 0)) inp.steer = TS.steer;
+  if (TS.thrHeld) { inp.thr = Math.max(inp.thr, TS.thr); PED.thr = inp.thr; }
   if (GS.mode === 'count') { const before = Math.ceil(GS.cnt); GS.cnt -= dt; const now2 = Math.ceil(GS.cnt);
     if (now2 !== before && now2 > 0 && now2 <= 3) { blip(440, 0.15, 0.35); } if (GS.cnt <= 0) { GS.mode = 'run'; blip(880, 0.35, 0.4); $('count').classList.add('hidden'); say('Los!'); }
     $('count').textContent = GS.cnt > 0 && GS.cnt <= 3 ? Math.ceil(GS.cnt) : GS.cnt <= 0 ? '' : '';
@@ -2904,7 +2935,7 @@ $('load').remove(); $('oHQ').checked = OPT.hq; renderer.setPixelRatio(Math.min(d
 // Hintergrund im Menü: Strecke schon aufbauen, damit es nicht schwarz ist
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
-window.__game = { THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
+window.__game = { TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
 </script>
 </body>

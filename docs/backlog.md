@@ -23,4 +23,5 @@ Priorität von oben nach unten. Erledigtes in `history.md` eintragen und hier st
 - [ ] Lazer Sentinel 7" Elite (Boost/Low) als Lampe in Spiel und Lichttest-Strecke (Modell, gekennzeichnet).
 - [ ] Spiel: Fichtenzweige ganz nah an der Kamera wirken grob; Zuschauer einfache Figuren.
 - [ ] Spiel: Trabant eigene, kleinere Karosserie.
+- [ ] Spiel: Lenkbalken-Empfindlichkeit/Kennlinie nach Fahrgefühl am Handy anpassen (`TS` in index.html).
 - [ ] Spiel: Schaltknall-Lautstärke/-Häufigkeit nach Nutzer-Höreindruck feinjustieren (`ENG.bang.gain`, `renderBang`).

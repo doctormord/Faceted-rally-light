@@ -67,7 +67,8 @@ def build_variant():
     pk = B(-ROD_X + 7, ROD_X - 7, y_bk - 1, y_min - 4.0, z0 + 4, z1 - 4) - ycyl(0, zc, y_bk - 2, y_bk + INS4_L + 4, INS4_D + 6)
     if x1 - 4 > ROD_X + 7 + 3:                                                       # Seitentaschen nur, wenn genug Platz außerhalb der Stäbe
       for sx in (-1, 1): pk = pk + B(sx*(ROD_X + 7) if sx > 0 else x0 + 4, x1 - 4 if sx > 0 else -(ROD_X + 7), y_bk - 1, y_min - 4.0, z0 + 4, z1 - 4)
-    blk = blk - pk                                                                    # Gewicht sparen: Taschen im Rücken, mind. 4 mm unter den Facetten
+    if (y_min - 4.0) - (y_bk - 1) >= 8.0:                                            # nur wenn die Tasche wirklich tief wird (sonst flache Brücke beim Druck)
+      blk = blk - pk                                                                  # Gewicht sparen: Taschen im Rücken, mind. 4 mm unter den Facetten
     # ---------------- Reflektor: Durchbruch + angeformte Tasche ----------------
     hole = B(x0 - CL, x1 + CL, y_bk + FL_T, y_max + 2, z0 - CL, z1 + 0.2)
     y_s1 = y_bk - STROKE_B - GAP_SOL                       # Magnet-Vorderseite
@@ -78,7 +79,9 @@ def build_variant():
     xo0, xo1, zo0 = xi0 - WALL, xi1 + WALL, zi0 - WALL
     outer = B(xo0, xo1, y_end, y_bk + FL_T + WALL, zo0, ZP) + B(xo0, xo1, y_bk + FL_T + WALL - 0.01, y_max + 2.0, zo0, 0.0)
     lip = B(xi0 - LIP_W, xi1 + LIP_W, y_end, y_end + LIP_T, zi0 - LIP_W, zi1 + LIP_W)       # Rand hinten (Deckelflansch)
-    body2 = (body + outer + lip) - cav - inner - hole
+    # Druck (Rückseite aufs Bett): Stege vom Taschenrand bis unter die Lasche, damit dort nichts frei hängt
+    web = m3.Manifold.batch_boolean([B(min(sx*(xo1 - 0.01), sx*(xi1 + LIP_W)), max(sx*(xo1 - 0.01), sx*(xi1 + LIP_W)), y_end + LIP_T - 0.01, -41.3, FRAME_Z0, ZP) for sx in (-1, 1)], m3.OpType.Add)
+    body2 = (body + outer + lip + web) - cav - inner - hole
     # Deckel-Dichtung: Nut im Rand um den Innenraum (Silikonschnur Ø2,5), Schrauben M3 außerhalb der Nut
     rect = m3.CrossSection([[(xi0, zi0), (xi1, zi0), (xi1, zi1), (xi0, zi1)]])
     def xz_solid(cs2, ya, yb): return cs2.extrude(yb - ya).rotate([90, 0, 0]).mirror([0, 1, 0]).translate([0, ya, 0])
