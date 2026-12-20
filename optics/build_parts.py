@@ -85,8 +85,12 @@ def build():
     fins = (slabs ^ (env_f - env_s)) ^ box(-BIG, BIG, -BIG, yF - 0.3, -BIG, BIG)
     fins = fins ^ yell(R + FRONT_W - 1.0, RZ + FRONT_W - 1.0)          # Rippen nicht über den Frontflansch hinaus (sonst Noppen am Rand)
     if os.environ.get("FIN_CUT"):                                        # Rippen vor einer angeformten Tasche sauber enden lassen: x0,x1,y_max
-        fx0, fx1, fy = map(float, os.environ["FIN_CUT"].split(","))
-        fins = fins - box(fx0, fx1, -BIG, fy, -BIG, BIG)
+        fx0, fx1, fy, fz = map(float, os.environ["FIN_CUT"].split(","))
+        # Rippen enden unter dem Taschenboden (z = fz) unter 45°: entfernt wird y + z < fy + fz  -> Stirnflächen druckbar, kein Sägezahn
+        c = fy + fz
+        wedge = m3.CrossSection([[(-5000.0, -3000.0), (c + 3000.0, -3000.0), (c - 3000.0, 3000.0), (-5000.0, 3000.0)]]).extrude(fx1 - fx0)
+        wedge = wedge.transform([[0, 0, 1, fx0], [1, 0, 0, 0], [0, 1, 0, 0]])
+        fins = fins - wedge
     if os.environ.get("NOFINS") == "1": fins = m3.Manifold()      # glatte Schale: ASA-Rippen bringen thermisch wenig (Wirkungsgrad ~0,4), machen das Teil unruhig
     shell = env_s
     # ---------------- Deckelrahmen (schmal, folgt der Öffnung) + Platinen-Lasche ----------------

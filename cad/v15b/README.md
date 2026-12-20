@@ -1,6 +1,6 @@
 # v15b – Facettenreflektor 130 × 80 mm mit Bi-Funktion (Testdruck-Stand)
 
-Stand: 2026-12-20. Optik `optics/design_v15b.json`, Mechanik wie bei M1 (Taschendeckel trägt das Mechanik-Modul), für den kleineren Block angepasst. Kühlkörper mit kürzeren Rippen (25 statt 40 mm). Druckoptimiert (Stand 20.12. abends): glatte Schale ohne ASA-Rippen, 45°-Fase unter dem Frontflansch, Stege unter der Lasche, Block ohne flache Tasche.
+Stand: 2026-12-20. Optik `optics/design_v15b.json`, Mechanik wie bei M1 (Taschendeckel trägt das Mechanik-Modul), für den kleineren Block angepasst. Kühlkörper mit kürzeren Rippen (25 statt 40 mm). Druckoptimiert (Stand 20.12. abends): Schalenrippen enden innerhalb des Flanschs und unter der Tasche mit 45°-Schnitt, 45°-Fase unter dem Frontflansch, Stege unter der Lasche, Block ohne flache Tasche.
 
 ![Ansichten](../../docs/images/v15b_ansichten.png)
 
@@ -25,7 +25,7 @@ Gleiches Modell wie bisher (Kanalkonvektion nach Bar-Cohen/Rohsenow, Rippenwirku
 | 40 mm | 68 W | 159 W | 216 W | 55 mm |
 | **25 mm** | **54 W** | **113 W** | **154 W** | **40 mm** |
 
-Die Rippen auf der ASA-Schale sind entfallen: ASA leitet Wärme schlecht (Rippenwirkungsgrad grob 0,4), und im Reflektor fallen nur wenige Watt an (absorbiertes Licht). Die LED-Wärme geht über den Alu-Kühlkörper.
+Die Rippen auf der ASA-Schale sind vor allem Optik: ASA leitet Wärme schlecht (Rippenwirkungsgrad grob 0,4), im Reflektor fallen nur wenige Watt an. Sie drucken ohne Stützen mit.
 
 Die kürzeren Kanäle kühlen pro Fläche etwa 17 % besser, die kleinere Fläche überwiegt aber. Der Rippenwirkungsgrad liegt bei Alu schon bei 40 mm über 0,98, oben kommt also durchaus noch Wärme an. Trotzdem reichen 25 mm deutlich: Die Grenze setzt der verchromte ASA-Reflektor bei etwa 20–35 W.
 
@@ -97,7 +97,7 @@ Protokoll: `pruefung.json`, `v15b_pruefung.txt`.
 
 ```bash
 cd optics
-NOFINS=1 GUSSET=1 DESIGN=design_v15b.json REFL_H=100 HS_FIN_H=25 COV_PITCH=45 ROD_X=32 TAB_X=62.5 SCREW_KEEPOUT="-57,-88,57,32" OUT=v15b python3 build_m1.py export
+FIN_CUT="-53.2,53.2,-24.4,-64" GUSSET=1 DESIGN=design_v15b.json REFL_H=100 HS_FIN_H=25 COV_PITCH=45 ROD_X=32 TAB_X=62.5 SCREW_KEEPOUT="-57,-88,57,32" OUT=v15b python3 build_m1.py export
 OUT=v15b python3 check_insert_m1.py
 OUT=v15b NAME=v15b NCOV=10 python3 make_views_m1.py
 ```

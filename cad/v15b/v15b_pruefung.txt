@@ -43,7 +43,7 @@ M6 Druckausgleich in der Tasche (ASA)                Soll 3.0  Ist min  6.0  n= 
 === Dichtheit ===
 Dichtheit Abblendstellung: DICHT | Luftteile: 16 | Innenvolumen 563.3 cm³
 Dichtheit Fernlichtstellung: DICHT | Luftteile: 16 | Innenvolumen 563.3 cm³
-reflektor_koerper      dicht True  Maße [165.  117.4 115. ]  Vol 289.3 cm³
+reflektor_koerper      dicht True  Maße [165.  117.4 115. ]  Vol 296.0 cm³
 kuehlkoerper_alu       dicht True  Maße [165.  75.  40.]  Vol 227.8 cm³
 facettenblock          dicht True  Maße [92.7 55.8 60.1]  Vol 112.0 cm³
 fuehrungsstaebe        dicht True  Maße [69. 60.  5.]  Vol 2.3 cm³
