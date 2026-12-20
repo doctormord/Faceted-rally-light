@@ -2579,10 +2579,19 @@ function vertical(dt) {
     else { V.vy = clamp(vyRoad, -30, 30); V.y = gy; } }
   if (V.air) { GS.air += dt; } else if (GS.air > 0) { if (GS.air > 0.35) { const pts = Math.round(GS.air*400)*GS.combo; addScore(pts, `AIR ${GS.air.toFixed(1)} s`); GS.maxAir = Math.max(GS.maxAir, GS.air); } GS.air = 0; }
   // Waldrand: Bäume
-  const lim = tr.W/2 + (OPT.veh === 'bike' ? 1.4 : tr.T.open ? 45 : 2.9);
-  if (Math.abs(V.lat) > lim) { const n = Math.sign(V.lat), H = tr.H[V.si], nx = Math.cos(H), nz = Math.sin(H);
-    V.x -= nx*n*(Math.abs(V.lat) - lim + 0.05); V.z -= nz*n*(Math.abs(V.lat) - lim + 0.05);
-    const sp = Math.hypot(V.u, V.v); if (sp > 4) crash(OPT.veh === 'bike' ? 'Baum! Abgestiegen.' : 'Baumkontakt!'); V.u *= 0.35; V.v *= -0.2; V.r *= 0.3; }
+  // Waldrand wie eine Leitplanke an der ersten Baumreihe (Bäume ab W/2 + 3,2 m; Auto halbe Breite ~1 m): Büsche davor sind durchfahrbar.
+  const lim = tr.W/2 + (OPT.veh === 'bike' ? 1.4 : tr.T.open ? 45 : 2.3);
+  if (Math.abs(V.lat) > lim) { const n = Math.sign(V.lat), H = tr.H[V.si], Nx = Math.cos(H)*n, Nz = Math.sin(H)*n, pen = Math.abs(V.lat) - lim;
+    V.x -= Nx*pen; V.z -= Nz*pen; V.lat = n*lim;
+    const sp = Math.sin(V.psi), cp = Math.cos(V.psi), wx = sp*V.u + cp*V.v, wz = -cp*V.u + sp*V.v, vn = wx*Nx + wz*Nz;
+    if (vn > 0) {                                   // nur die Bewegung in die Wand hinein abbauen (leichter Rückprall), entlang der Wand weiter
+      let tx = wx - vn*Nx, tz = wz - vn*Nz; const scrub = clamp(0.02 + vn*0.035, 0, 0.45); tx *= 1 - scrub; tz *= 1 - scrub;
+      const ox = tx - 0.15*vn*Nx, oz = tz - 0.15*vn*Nz; V.u = ox*sp - oz*cp; V.v = ox*cp + oz*sp;
+      const fx = sp, fz = -cp; if (fx*Nx + fz*Nz > 0) {   // Schnauze zeigt in die Wand: Richtung Wand-Tangente drehen statt festkleben
+        let Tx = Nz, Tz = -Nx; if (Tx*fx + Tz*fz < 0) { Tx = -Tx; Tz = -Tz; }
+        const psiT = Math.atan2(Tx, -Tz); let d = psiT - V.psi; d = Math.atan2(Math.sin(d), Math.cos(d)); V.psi += d*clamp(0.12 + vn*0.05, 0, 0.6); }
+      V.r *= 1 - clamp(vn*0.08, 0, 0.6);
+      if (vn > 6) crash(OPT.veh === 'bike' ? 'Baum! Abgestiegen.' : 'Baumkontakt!'); else if (vn > 1.5) thump(Math.min(0.6, vn/8)); } }
 }
 function crash(txt) { if (GS.crashCD > 0) return; GS.crashCD = 1.2; GS.hits++; GS.penalty += 2; GS.shake = 1; GS.combo = 1; GS.comboT = 0; GS.cleanSince = GS.t; thump(1); pop(txt + '  +2 s', '#ff4d6a'); if (navigator.vibrate) navigator.vibrate(80); }
 
@@ -2710,6 +2719,14 @@ $('oTilt').onchange = async e => { if (!e.target.checked) { TILT = null; return;
   TILT = 0; addEventListener('deviceorientation', ev => { if (TILT === null) return; const land = Math.abs(window.orientation ?? screen.orientation?.angle ?? 0) === 90; const a = land ? (ev.beta || 0)*Math.sign(window.orientation ?? screen.orientation?.angle ?? 90) : (ev.gamma || 0); TILT = clamp(a/22, -1, 1); }); };
 
 const PED = { thr: 0, brk: 0 };
+// Adaptive Auflösung: so scharf, wie das Gerät flüssig schafft (Handy-Displays haben DPR 2,5–3; fest 1 war matschig)
+const DYN = { pr: 0, t: 0, n: 0, acc: 0,
+  max() { return Math.min(devicePixelRatio || 1, OPT.hq ? 2.25 : 2.0); }, min: 0.85,
+  init() { this.pr = Math.min(this.max(), TOUCH ? 1.5 : (OPT.hq ? 1.5 : 1.25)); renderer.setPixelRatio(this.pr); resize(); },
+  step(dt) { if (GS.mode !== 'run') return; this.t += dt; this.acc += dt; this.n++; if (this.t < 2) return;
+    const fps = this.n/this.acc; let pr = this.pr; if (fps < 45) pr -= fps < 30 ? 0.25 : 0.12; else if (fps > 57) pr += 0.1;
+    pr = clamp(Math.round(pr*20)/20, this.min, this.max()); if (pr !== this.pr) { this.pr = pr; renderer.setPixelRatio(pr); resize(); }
+    this.t = 0; this.n = 0; this.acc = 0; } };
 // Lenkbalken (federt zur Mitte zurück) und Gas-Zone (weiter oben = mehr Gas)
 const TS = { steer: 0, held: false, thr: 0, thrHeld: false };
 (() => {
@@ -2737,7 +2754,7 @@ function frame(now) {
   PED.thr = inp.thr > PED.thr ? Math.min(inp.thr, PED.thr + dt*2.6) : Math.max(inp.thr, PED.thr - dt*7);
   PED.brk = inp.brk > PED.brk ? Math.min(inp.brk, PED.brk + dt*5) : Math.max(inp.brk, PED.brk - dt*9);
   if (TOUCH || true) { inp.thr = PED.thr; inp.brk = PED.brk; }
-  TS.draw(dt); if (TOUCH) { TS.brEl ??= document.querySelector('#touch .br'); TS.brEl.classList.toggle('rev', !!V.reverse); }
+  TS.draw(dt); DYN.step(dt); if (TOUCH) { TS.brEl ??= document.querySelector('#touch .br'); TS.brEl.classList.toggle('rev', !!V.reverse); }
   if (TILT === null && !keys.ArrowLeft && !keys.ArrowRight && !keys.KeyA && !keys.KeyD && (TS.held || TS.steer !== 0)) inp.steer = TS.steer;
   if (TS.thrHeld) { inp.thr = Math.max(inp.thr, TS.thr); PED.thr = inp.thr; }
   if (GS.mode === 'count') { const before = Math.ceil(GS.cnt); GS.cnt -= dt; const now2 = Math.ceil(GS.cnt);
@@ -2880,7 +2897,7 @@ function showMenu() {
   $('keys').innerHTML = OPT.veh === 'car' ? '<b>←→</b> lenken · <b>↑</b> Gas · <b>↓</b> Bremse · <b>Leer</b> Handbremse · <b>↓</b> im Stand halten = rückwärts<br><b>H</b> Fernlicht · <b>L</b> Lampe wechseln · <b>C</b> Kamera · <b>R</b> zurücksetzen · <b>M</b> Musik · <b>Esc</b> Menü'
     : '<b>←→</b> lenken · <b>↑</b> treten · <b>↓</b> bremsen · <b>Leer</b> Hinterrad blockieren<br><b>H</b> Fernlicht · <b>L</b> Lampe wechseln · <b>C</b> Kamera · <b>R</b> zurücksetzen · <b>M</b> Musik · <b>Esc</b> Menü';
 }
-$('go').onclick = () => { closeSnd(); GS.paused = null; OPT.voice = $('oVoice').checked; OPT.music = MUS.on = $('oMusic').checked; OPT.hq = $('oHQ').checked; store.set('hq', OPT.hq); renderer.setPixelRatio(Math.min(devicePixelRatio, OPT.hq ? 1.5 : 1)); resize(); audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); startStage(); };
+$('go').onclick = () => { closeSnd(); GS.paused = null; OPT.voice = $('oVoice').checked; OPT.music = MUS.on = $('oMusic').checked; OPT.hq = $('oHQ').checked; store.set('hq', OPT.hq); DYN.init(); audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); startStage(); };
 $('again').onclick = () => startStage(); $('toMenu').onclick = () => { $('fin').classList.add('hidden'); GS.mode = 'menu'; showMenu(); };
 $('oMusic').onchange = e => { MUS.on = e.target.checked; };
 $('oMist').oninput = e => { OPT.mist = +e.target.value; store.set('mist2', OPT.mist); $('oMistO').textContent = OPT.mist + ' %'; applyConditions(); };
@@ -2934,11 +2951,11 @@ sndLabels(); setInterval(sndMeters, 60);
 
 // =================== Start ===================
 const data = await fetch('lamps.json').then(r => r.json()); for (const d of data.lamps) LAMPS[d.id] = new Lamp(d);
-$('load').remove(); $('oHQ').checked = OPT.hq; renderer.setPixelRatio(Math.min(devicePixelRatio, OPT.hq ? 1.5 : 1)); resize(); showMenu();
+$('load').remove(); $('oHQ').checked = OPT.hq; DYN.init(); showMenu();
 // Hintergrund im Menü: Strecke schon aufbauen, damit es nicht schwarz ist
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
-window.__game = { frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
+window.__game = { DYN, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
 </script>
 </body>
