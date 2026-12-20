@@ -3,14 +3,15 @@
 Priorität von oben nach unten. Erledigtes in `history.md` eintragen und hier streichen.
 
 ## Optik
-- [ ] Entscheidung v15b oder W1s (breite Öffnung 200 × 90 mm). W1s weiter verfeinern: Seitenlicht ±20° im Abblendlicht wieder auf v15b-Niveau, Wert über +3,4° prüfen; Zwischengrößen (z. B. 170 × 85 mm) rechnen.
-- [ ] W1s als Lampe in Spiel, Lichttest-Strecke und Reflektor-Simulation einpflegen.
+- [ ] M1 in die Reflektor-Simulation übernehmen (Geometrie 170 × 85, Block 10 × 5).
+- [ ] Optional M3 (mehr Reichweite, weniger Seitenlicht) als zweite Facettenblock-Version: gleiche Mechanik, nur Reflektor und Block neu drucken.
 - [ ] Zwei Leistungsstufen (wie Lazer E-Boost) mit der Blockumschaltung kombinieren; Leistung je Stellung festlegen.
 - [ ] Reflexionsgrad und Formfehler realistisch ansetzen (60–75 %, Facettenunschärfe) und die Tabellen fürs Spiel entsprechend als „real“ zusätzlich ablegen.
 
 ## CAD
-- [ ] CAD-Satz für die gewählte Bi-Funktions-Variante (v15b oder breit): Block 87 mm breit (v15b), Führung, Antrieb, Dichtheit, Kollisionen, Schraubenprüfung, Stückliste neu.
-- [ ] Antrieb der Blockverschiebung einfach und robust mit Normteilen (Nutzerwunsch: Schalter, zwei Rastpositionen, „schnick-schnack“).
+- [ ] Hubmagnet konkret auswählen (Anforderungen `cad/m1/README.md`), Bohrbild im Deckel ggf. anpassen (`msx`).
+- [ ] Ansteuerung bistabiler Magnet: Impuls-Schaltung (H-Brücke oder Relais-Umpolung) am Fernlicht-Schalter.
+- [ ] Probedruck M1: Passung Block/Öffnung (0,2 mm Spalt), Presssitz der Stäbe, Dichtheit (Wasser/Druck), Temperatur am Block messen.
 - [ ] Reflektorwerkstoff nach Zielleistung (Wärmebilanz `optics/thermal.py`).
 
 ## Messen
@@ -20,7 +21,6 @@ Priorität von oben nach unten. Erledigtes in `history.md` eintragen und hier st
 
 ## Werkzeuge
 - [ ] Nachtrally auf dem Handy testen (Grafik „Mobil“): Bildrate; bei Bedarf weiter reduzieren.
-- [ ] v15 (und gewählte Variante) in Lichttest-Strecke und Reflektor-Simulation übernehmen.
 - [ ] Lazer Sentinel 7" Elite (Boost/Low) als Lampe in Spiel und Lichttest-Strecke (Modell, gekennzeichnet).
 - [ ] Spiel: Fichtenzweige ganz nah an der Kamera wirken grob; Zuschauer einfache Figuren.
 - [ ] Spiel: Trabant eigene, kleinere Karosserie.

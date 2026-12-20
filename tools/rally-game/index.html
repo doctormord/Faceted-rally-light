@@ -1577,6 +1577,7 @@ function spotMap(L) {
 // Lampensätze: Abblend- und Fernlicht, Anbau je Fahrzeug
 const KITS = {
   own:   { name: 'Eigenbau Facettenreflektor', carName: '2× Eigenbau Facettenreflektor', sub: 'v14 · Fernlicht per Facettenblock', lo: 'own', hi: 'own_hb', veh: ['car', 'bike'], cct: [1, 0.97, 0.93] },
+  m1:    { name: 'Eigenbau M1 · 170 × 85', carName: '2× Eigenbau M1 · 170 × 85', sub: 'Halbellipse, Block 6 mm Hub per Hubmagnet', lo: 'own_m1', hi: 'own_m1_hb', veh: ['car', 'bike'], cct: [1, 0.97, 0.93] },
   own15: { name: 'Eigenbau v15 · großer Block', carName: '2× Eigenbau v15 · großer Block', sub: 'Fernlicht-Block 8 × 5, auf den Horizont gebündelt', lo: 'own15', hi: 'own15_hb', veh: ['car', 'bike'], cct: [1, 0.97, 0.93] },
   m99:   { name: 'Supernova M99 Mini', sub: 'Pure (Abblend) / Pro (Fern)', lo: 'm99mini', hi: 'm99pro_hb', veh: ['bike'], cct: [0.95, 0.98, 1] },
   iqxl:  { name: 'B&M IQ-XL', sub: '300 lx, kein Fernlicht', lo: 'iqxl', hi: null, veh: ['bike'], cct: [0.95, 0.98, 1] },
@@ -1587,7 +1588,7 @@ const KITS = {
   led:   { name: 'Pkw LED', sub: 'Serie, Fernlicht H7', lo: 'ledlb', hi: 'h7hb', veh: ['car'], cct: [0.93, 0.97, 1] },
 };
 const VEH = {
-  car:  { name: 'Rallyauto', sub: 'Allrad, Handbremse, driftet', units: { own: [-0.45, 0.45], own15: [-0.45, 0.45], def: [-0.7, 0.7] }, h: { own: 0.62, own15: 0.62, def: 0.65 } },
+  car:  { name: 'Rallyauto', sub: 'Allrad, Handbremse, driftet', units: { own: [-0.45, 0.45], own15: [-0.45, 0.45], m1: [-0.45, 0.45], def: [-0.7, 0.7] }, h: { own: 0.62, own15: 0.62, m1: 0.62, def: 0.65 } },
   bike: { name: 'Downhill-Bike', sub: 'Lampe am Lenker, 1,0 m', units: { def: [0] }, h: { def: 1.05 } },
 };
 const TRACKS = {
@@ -2760,7 +2761,7 @@ function opts(id, list, sel, onSel) { const el = $(id); el.innerHTML = ''; for (
 function showMenu() {
   $('menu').classList.remove('hidden');
   const tl = TRACKS[OPT.veh]; if (!tl.some(t => t.id === OPT.track)) OPT.track = store.get('track:' + OPT.veh, tl[0].id);
-  const kl = Object.entries(KITS).filter(([, v]) => v.veh.includes(OPT.veh)); if (!kl.some(([k]) => k === OPT.kit)) OPT.kit = store.get('kit:' + OPT.veh, 'own');
+  const kl = Object.entries(KITS).filter(([, v]) => v.veh.includes(OPT.veh)); if (!kl.some(([k]) => k === OPT.kit)) OPT.kit = store.get('kit:' + OPT.veh, 'm1');
   opts('oVeh', Object.entries(VEH), OPT.veh, k => { OPT.veh = k; store.set('veh', k); showMenu(); });
   opts('oTrack', tl.map(t => [t.id, t]), OPT.track, k => { OPT.track = k; store.set('track:' + OPT.veh, k); showMenu(); });
   opts('oLamp', kl.map(([k, v]) => [k, OPT.veh === 'car' && v.carName ? { ...v, name: v.carName } : v]), OPT.kit, k => { OPT.kit = k; store.set('kit:' + OPT.veh, k); showMenu(); });

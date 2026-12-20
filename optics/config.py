@@ -62,7 +62,8 @@ FRONT_CLOSE = 17.0       # vorderster Streifen der Deckelebene ist Reflektormate
 
 # ---- Rastermaße (auf 5 mm gerundet) -------------------------------------------
 REFL_DEPTH = 85.0        # Reflektorkörper Tiefe (y)
-REFL_H    = 100.0        # unter der Deckelebene; mit Frontlippe (15 mm) gesamt 115 mm
+import os as _os0
+REFL_H    = float(_os0.environ.get('REFL_H', 100.0))   # unter der Deckelebene; mit Frontlippe (15 mm) gesamt 115 mm (M1: 110)
 HS_DEPTH  = 83.0         # Rückseite Lasche/Kühlkörper ab Front; Kühlkörper selbst 75 mm (endet hinter der 8-mm-Lippe)
 import os as _os
 TAB_X     = float(_os.environ.get("TAB_X", 42.5))   # Lasche hinten: Breite 85 mm (Block-Variante: 95 mm)

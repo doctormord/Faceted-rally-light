@@ -186,7 +186,7 @@ class Lamp {
   }
   imax() { return this.d.cdPerKlm ? this.d.cdPerKlm*S.flux/1000 : this.d.Imax; }
 }
-const S = { world: 'land', a: 'own', b: 'm99mini', active: 'a', flux: 3000, h: 1.0, aim: 'cut', tilt: -0.57, sunEl: -18, sunAz: 220, ev: 0, moon: false,
+const S = { world: 'land', a: 'own_m1', b: 'm99mini', active: 'a', flux: 3000, h: 1.0, aim: 'cut', tilt: -0.57, sunEl: -18, sunAz: 220, ev: 0, moon: false,
   cam: 'drv', luxAir: false, speed: 0, mount: 'bike', lobe: false, lobeAuto: false, exag: 4, sideW: 150, sideOff: 0, iso: false, isoMode: 0, peds: true, shad: true, s: 60, yaw: 0, pitch: -3, topH: 60, topOff: 30,
   hdr: 0.75, bloom: 0.05, hq: false, expo: 1, weather: 'clear', street: true };
 let LAMPS = {}, ORDER = [];
@@ -919,7 +919,8 @@ function syncUI() {
   $('exag').value = S.exag; $('exagO').textContent = `×${f(S.exag, 1)}`; $('exagRow').style.display = S.cam === 'side' ? '' : 'none';
   const ci = S[S.active]; $('hbSeg').style.display = ci.startsWith('own') ? '' : 'none'; $('mountSeg').style.display = ci.startsWith('own') ? '' : 'none';
   $('mountSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.mount)));
-  $('hbSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ci)));
+  const base = ci.replace(/_hb$/, ''), hbB = $('hbSeg').querySelectorAll('button'); hbB[0].dataset.v = base; hbB[1].dataset.v = base + '_hb';
+  hbB.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ci)));
   $('hdr').value = S.hdr; $('hdrO').textContent = S.hdr >= 0.99 ? 'aus' : `${Math.round((1 - S.hdr)*100/0.6)} %`;
   $('bloom').value = S.bloom; $('bloomO').textContent = f(S.bloom, 3);
 }
@@ -948,7 +949,7 @@ on('luxAir', 'change', e => { S.luxAir = e.target.checked; if (S.luxAir) { if (S
   for (let x = 0; x < 230; x++) { const t = 0.08 + 0.92*x/229, c = [0, 1, 2].map(k => { let v = 0; for (let i = 6; i >= 0; i--) v = v*t + C[i][k]; return Math.round(255*Math.min(1, Math.max(0, v))); }); g.fillStyle = `rgb(${c})`; g.fillRect(x, 0, 1, 12); } }
 on('exag', 'input', e => { S.exag = +e.target.value; syncUI(); });
 function applyMount() { const m = MOUNTS[S.mount];
-  for (const id of ['own', 'own_hb']) if (LAMPS[id]) Object.assign(LAMPS[id].d, { vehicle: m.vehicle, units: m.units.slice(), height: m.height }); }
+  for (const id of ORDER.filter(i => i.startsWith('own'))) if (LAMPS[id]) Object.assign(LAMPS[id].d, { vehicle: m.vehicle, units: m.units.slice(), height: m.height }); }
 segClick('mountSeg', b => { S.mount = b.dataset.v; applyMount(); setLampHeightPreset(); if (S.aim === 'man') S.aim = 'cut'; applyLamp(); setCam(true); });
 segClick('hbSeg', b => { S[S.active] = b.dataset.v; fill($('selA'), S.a); fill($('selB'), S.b); applyLamp(); });
 segClick('isoMode', b => { S.isoMode = +b.dataset.v; isoMat.uniforms.mode.value = S.isoMode; if (!S.iso) { S.iso = true; S.isoAuto = false; } syncUI(); });

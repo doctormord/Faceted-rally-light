@@ -1,0 +1,56 @@
+=== Kollisionen, Spalte, Anschläge ===
+Block∩Reflektor (Abblend / Fern) [mm³]: (0.0, 0.0)
+Block∩LED / ∩Kühlkörper / ∩Scheibe [mm³]: (0.0, 0.0, 0.0)
+Magnet∩Block (Abblend / Fern) / ∩Reflektor [mm³]: (0.0, 0.0, 0.0)
+Stößel∩Reflektor (Abblend / Fern) [mm³]: (0.0, 0.0)
+Stäbe∩Block (Abblend / Fern) [mm³]: (0.0, 0.0)
+Lager∩Block / Lager∩Stäbe [mm³]: (0.0, 0.0)
+Lager-Überdeckung auf dem Stab (Abblend / Fern) [mm]: (10.0, 10.0)
+Stab-Ende ↔ Freigang im Block in Fernlicht [mm]: 1.0
+Restwand Freigang ↔ Facettenfläche [mm]: 5.8
+LED∩Kühlkörper / ∩Reflektor [mm³]: (0.0, 0.0)
+Reflektor∩Kühlkörper / ∩Scheibe / ∩Klemmrahmen [mm³]: (0.0, 0.0, 0.0)
+Spalt Block (ohne Bund) ↔ Reflektor (Abblend / Fern) [mm]: (0.2, 0.2)
+Spalt Block ↔ LED conn (Abblend) [mm]: 0.5
+Spalt Block ↔ LED pads (Abblend) [mm]: 1.17
+Spalt Block ↔ LED screws (Abblend) [mm]: 10.0
+Spalt Block ↔ LED board (Abblend) [mm]: 0.6
+Spalt Block ↔ LED dam (Abblend) [mm]: 10.0
+Bund-Anschlag: Abstand Bund ↔ Schale in Abblendstellung [mm]: 0.0
+Luft Blockrücken ↔ Magnet in Fernlicht [mm]: 2.0
+Stellring ↔ Block (Abblend / Fern) [mm]: (6.5, 0.5)
+Stellring∩Reflektor / ∩Magnet [mm³]: (0.0, 0.0)
+Block Masse ASA [g]: 140.0
+Block Masse Alu [g]: 353.0
+Block x / z / y Facetten / y Rücken [mm]: (-53.1, 53.1, -53.1, -25.9, 29.2, -31.9)
+Deckel∩Reflektor / ∩Magnet / ∩Stäbe(ohne Presssitz) [mm³]: (0.0, 0.0, 0.0)
+Deckelschrauben M3 (Anzahl): 12
+Tasche y (Deckel außen … Front) / x / z [mm]: (-84.9, -24.4, -60.0, 60.0, -60.0)
+=== Wandstärken ===
+M3-Einschmelzmutter Kühlkörper → Reflektor (ASA)     Soll 3.0  Ist min  4.3  n= 6  ok
+M3-Durchgang Ø3.4 im Kühlkörper (Alu)                Soll 1.5  Ist min  4.0  n= 6  ok
+M3-Einschmelzmutter Klemmrahmen → Frontring (ASA)    Soll 3.0  Ist min  3.6  n=12  ok
+M3-Bohrung Ø3.4 im Klemmrahmen (Alu 2 mm)            Soll 1.5  Ist min  4.2  n=12  ok
+M3-Gewinde LED im Kühlkörper (Alu)                   Soll 1.5  Ist min  6.0  n= 2  ok
+Stab Ø5 Presssitz im Deckel (ASA)                    Soll 3.0  Ist min  6.0  n= 2  ok
+M3-Einschmelzmutter Deckel → Rand (ASA)              Soll 3.0  Ist min  3.2  n=12  ok
+M3-Durchgang Ø3.4 im Deckel (ASA)                    Soll 2.0  Ist min  3.7  n=12  ok
+M3-Einschmelzmutter Magnet im Deckel (ASA)           Soll 3.0  Ist min  6.0  n= 2  ok
+Gleitlager Ø7 im Block                               Soll 2.0  Ist min  4.0  n= 2  ok
+M4-Einschmelzmutter Kupplung im Block                Soll 2.0  Ist min  3.0  n= 1  ok
+M8 Kabelverschraubung in der Tasche (ASA)            Soll 3.0  Ist min  6.0  n= 1  ok
+M6 Druckausgleich in der Tasche (ASA)                Soll 3.0  Ist min  6.0  n= 1  ok
+=== Dichtheit ===
+Dichtheit Abblendstellung: DICHT | Luftteile: 18 | Innenvolumen 695.7 cm³
+Dichtheit Fernlichtstellung: DICHT | Luftteile: 18 | Innenvolumen 695.8 cm³
+reflektor_koerper      dicht True  Maße [205.  123.5 120.1]  Vol 294.9 cm³
+kuehlkoerper_alu       dicht True  Maße [204.8  75.   55. ]  Vol 306.7 cm³
+facettenblock          dicht True  Maße [112.2  61.1  56.1]  Vol 130.6 cm³
+fuehrungsstaebe        dicht True  Maße [77. 60.  5.]  Vol 2.3 cm³
+hubmagnet_huelle       dicht True  Maße [26. 47. 26.]  Vol 23.8 cm³
+gleitlager             dicht True  Maße [79. 10.  7.]  Vol 0.4 cm³
+stellringe             dicht True  Maße [82.  6. 10.]  Vol 0.7 cm³
+taschendeckel          dicht True  Maße [144.1   9.   87.7]  Vol 112.3 cm³
+led_2833_200W          dicht True  Maße [33.5 27.8  8. ]  Vol 2.4 cm³
+frontscheibe_pc        dicht True  Maße [181.   3.  96.]  Vol 41.5 cm³
+klemmrahmen_alu        dicht True  Maße [205.   2. 120.]  Vol 14.3 cm³

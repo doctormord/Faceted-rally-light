@@ -81,3 +81,11 @@ Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatve
 - Feste Vorgabe „Spot aus LED-fernen Facetten“ (W2/W2s, Block = untere Reihen über die volle Breite, 41 % Lichtstrom) schlechter als freie Zuordnung → verworfen.
 - Gegen Lazer Boost bei 116 W: W1s Spitze 76 %, Reichweite 87 %, aber 35 % mehr Fläche ≥ 3 lx und 43 % mehr Licht auf Straße und Rand.
 - Kosten: Lampe 200 statt 130 mm breit, Reflektor bis 70 statt 36 mm tief.
+
+### M1 – Öffnung 170 × 85 mm, kompletter CAD-Satz
+- Nutzer: „ganz schöner öcken. 170x85 klingt gut, mache dafür das komplette design fertig, auch mit unserer verstellung, das alles passt.“
+- Zwischengrößen gerechnet (Öffnung 170 × 85 mm, 16 × 8 Facetten, Block 10 × 5 mittig): **M1** (SPF 0,12 / SPW 60, HSIG 7), M2 (SPF 0,08 / SPW 40), M3 (wie M2, HSIG 6). Bei 116 W: M1 Fernlicht 257 kcd, Abblend 216 kcd, nutzbar 56,3 %, Fernlicht auf der Fläche 4801 lm (v15b 4231 lm); M3 290/245 kcd, aber Seitenlicht ±20° −31 %. **M1 für die Konstruktion gewählt** (ausgewogen). Mechanik ist für M1–M3 gleich.
+- `optics/build_m1.py`: Reflektor 110 mm tief, Facettenblock mit Bund als Abblend-Anschlag, 2 Führungsstäbe Ø5 mit Gleitlagern, bistabiler Hubmagnet (Hüllmaß 26 × 26 × 35, Hub 6), M4-Kupplung, Stellringe als Überhubschutz, Kühlkörperschrauben aus Tasche und Durchbruch herausgelegt.
+- Gefunden: Der Block war nicht montierbar (Bund größer als die Öffnung, Tasche hinten geschlossen – Fehler auch schon in v14). Lösung: Tasche hinten offen, **verschraubter Taschendeckel** (ASA, 12 × M3 in Einschmelzmuttern, Silikonschnur Ø2,5) trägt die ganze Mechanik als Modul, das von hinten eingesetzt wird.
+- Prüfungen alle bestanden: keine Kollisionen in beiden Stellungen, Einschiebeweg des Moduls kollisionsfrei (`optics/check_insert_m1.py`), Wandstärken (Deckelrand nach Korrektur 3,2 mm), dicht in beiden Stellungen (696 cm³), alle STLs geschlossen. Daten, Stückliste, Magnet-Anforderungen, Montage/Justage: `cad/m1/`.
+- M1 als Lampe in Nachtrally (Standard-Bausatz „Eigenbau M1 · 170 × 85“) und Lichttest-Strecke (Standard Lampe A, Abblend/Fernlicht-Umschalter jetzt für jede Eigenbau-Lampe) eingepflegt und im Browser geprüft.

@@ -1,0 +1,324 @@
+{
+ "checks": {
+  "Block\u2229Reflektor (Abblend / Fern) [mm\u00b3]": [
+   0.0,
+   0.0
+  ],
+  "Block\u2229LED / \u2229K\u00fchlk\u00f6rper / \u2229Scheibe [mm\u00b3]": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "Magnet\u2229Block (Abblend / Fern) / \u2229Reflektor [mm\u00b3]": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "St\u00f6\u00dfel\u2229Reflektor (Abblend / Fern) [mm\u00b3]": [
+   0.0,
+   0.0
+  ],
+  "St\u00e4be\u2229Block (Abblend / Fern) [mm\u00b3]": [
+   0.0,
+   0.0
+  ],
+  "Lager\u2229Block / Lager\u2229St\u00e4be [mm\u00b3]": [
+   0.0,
+   0.0
+  ],
+  "Lager-\u00dcberdeckung auf dem Stab (Abblend / Fern) [mm]": [
+   10.0,
+   10.0
+  ],
+  "Stab-Ende \u2194 Freigang im Block in Fernlicht [mm]": 1.0,
+  "Restwand Freigang \u2194 Facettenfl\u00e4che [mm]": 5.8,
+  "LED\u2229K\u00fchlk\u00f6rper / \u2229Reflektor [mm\u00b3]": [
+   0.0,
+   0.0
+  ],
+  "Reflektor\u2229K\u00fchlk\u00f6rper / \u2229Scheibe / \u2229Klemmrahmen [mm\u00b3]": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "Spalt Block (ohne Bund) \u2194 Reflektor (Abblend / Fern) [mm]": [
+   0.2,
+   0.2
+  ],
+  "Spalt Block \u2194 LED conn (Abblend) [mm]": 0.5,
+  "Spalt Block \u2194 LED pads (Abblend) [mm]": 1.17,
+  "Spalt Block \u2194 LED screws (Abblend) [mm]": 10.0,
+  "Spalt Block \u2194 LED board (Abblend) [mm]": 0.6,
+  "Spalt Block \u2194 LED dam (Abblend) [mm]": 10.0,
+  "Bund-Anschlag: Abstand Bund \u2194 Schale in Abblendstellung [mm]": 0.0,
+  "Luft Blockr\u00fccken \u2194 Magnet in Fernlicht [mm]": 2.0,
+  "Stellring \u2194 Block (Abblend / Fern) [mm]": [
+   6.5,
+   0.5
+  ],
+  "Stellring\u2229Reflektor / \u2229Magnet [mm\u00b3]": [
+   0.0,
+   0.0
+  ],
+  "Block Masse ASA [g]": 140.0,
+  "Block Masse Alu [g]": 353.0,
+  "Block x / z / y Facetten / y R\u00fccken [mm]": [
+   -53.1,
+   53.1,
+   -53.1,
+   -25.9,
+   29.2,
+   -31.9
+  ],
+  "Deckel\u2229Reflektor / \u2229Magnet / \u2229St\u00e4be(ohne Presssitz) [mm\u00b3]": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "Deckelschrauben M3 (Anzahl)": 12,
+  "Tasche y (Deckel au\u00dfen \u2026 Front) / x / z [mm]": [
+   -84.9,
+   -24.4,
+   -60.0,
+   60.0,
+   -60.0
+  ]
+ },
+ "walls": [
+  [
+   "M3-Einschmelzmutter K\u00fchlk\u00f6rper \u2192 Reflektor (ASA)",
+   3.0,
+   4.3,
+   6
+  ],
+  [
+   "M3-Durchgang \u00d83.4 im K\u00fchlk\u00f6rper (Alu)",
+   1.5,
+   4.0,
+   6
+  ],
+  [
+   "M3-Einschmelzmutter Klemmrahmen \u2192 Frontring (ASA)",
+   3.0,
+   3.6,
+   12
+  ],
+  [
+   "M3-Bohrung \u00d83.4 im Klemmrahmen (Alu 2 mm)",
+   1.5,
+   4.2,
+   12
+  ],
+  [
+   "M3-Gewinde LED im K\u00fchlk\u00f6rper (Alu)",
+   1.5,
+   6.0,
+   2
+  ],
+  [
+   "Stab \u00d85 Presssitz im Deckel (ASA)",
+   3.0,
+   6.0,
+   2
+  ],
+  [
+   "M3-Einschmelzmutter Deckel \u2192 Rand (ASA)",
+   3.0,
+   3.2,
+   12
+  ],
+  [
+   "M3-Durchgang \u00d83.4 im Deckel (ASA)",
+   2.0,
+   3.7,
+   12
+  ],
+  [
+   "M3-Einschmelzmutter Magnet im Deckel (ASA)",
+   3.0,
+   6.0,
+   2
+  ],
+  [
+   "Gleitlager \u00d87 im Block",
+   2.0,
+   4.0,
+   2
+  ],
+  [
+   "M4-Einschmelzmutter Kupplung im Block",
+   2.0,
+   3.0,
+   1
+  ],
+  [
+   "M8 Kabelverschraubung in der Tasche (ASA)",
+   3.0,
+   6.0,
+   1
+  ],
+  [
+   "M6 Druckausgleich in der Tasche (ASA)",
+   3.0,
+   6.0,
+   1
+  ]
+ ],
+ "tpos": [
+  [
+   62.37360766902654,
+   -25.640010206509565
+  ],
+  [
+   76.8486082266377,
+   9.229145817446176
+  ],
+  [
+   91.05944574376983,
+   34.087767783289955
+  ],
+  [
+   -62.37360766902654,
+   -25.640010206509565
+  ],
+  [
+   -76.8486082266377,
+   9.229145817446176
+  ],
+  [
+   -91.05944574376983,
+   34.087767783289955
+  ]
+ ],
+ "fpos": [
+  [
+   21.112513985978012,
+   -94.41519622310936
+  ],
+  [
+   59.31666986507875,
+   -76.43134486216596
+  ],
+  [
+   86.22267856555912,
+   -43.88766609108557
+  ],
+  [
+   96.7018190082751,
+   -2.9828438920173044
+  ],
+  [
+   63.85254666313796,
+   11.749999999999982
+  ],
+  [
+   21.284182221045917,
+   11.749999999999991
+  ],
+  [
+   -21.284182221046137,
+   11.749999999999998
+  ],
+  [
+   -63.852546663138185,
+   11.750000000000007
+  ],
+  [
+   -96.70181900827508,
+   -2.9828438920176596
+  ],
+  [
+   -86.22267856555905,
+   -43.88766609108568
+  ],
+  [
+   -59.31666986507865,
+   -76.43134486216603
+  ],
+  [
+   -21.11251398597798,
+   -94.41519622310936
+  ]
+ ],
+ "block": {
+  "x0": -53.125,
+  "x1": 53.125,
+  "z0": -53.125,
+  "y_min": -25.89664411954167,
+  "y_max": 29.17736736463041,
+  "y_bk": -31.89664411954167,
+  "zc": -26.5625,
+  "y_end": -75.89664411954166,
+  "y_s0": -74.89664411954166,
+  "y_s1": -39.89664411954167,
+  "msx": 11.0,
+  "gland": [
+   12.0,
+   -53.89664411954166
+  ],
+  "vent": [
+   -12.0,
+   -53.89664411954166
+  ],
+  "zb": -60.025,
+  "pocket": [
+   -60.025,
+   60.025,
+   -60.025,
+   -84.89664411954166,
+   -24.39664411954167
+  ],
+  "cpos": [
+   [
+    16.827955756157145,
+    -66.775
+   ],
+   [
+    50.48386726847145,
+    -66.775
+   ],
+   [
+    66.775,
+    -44.99045575615727
+   ],
+   [
+    66.775,
+    -11.334544243842991
+   ],
+   [
+    50.48386726847152,
+    10.45
+   ],
+   [
+    16.827955756157188,
+    10.45
+   ],
+   [
+    -16.82795575615709,
+    10.45
+   ],
+   [
+    -50.48386726847142,
+    10.45
+   ],
+   [
+    -66.775,
+    -11.334544243842902
+   ],
+   [
+    -66.775,
+    -44.99045575615723
+   ],
+   [
+    -50.483867268471464,
+    -66.775
+   ],
+   [
+    -16.82795575615713,
+    -66.775
+   ]
+  ]
+ },
+ "yF": 47.63380881721165,
+ "yR": -35.36619118278835
+}
