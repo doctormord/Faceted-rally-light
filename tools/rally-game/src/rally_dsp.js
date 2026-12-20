@@ -70,6 +70,7 @@
           // Rev-limiter / Flat-shift Ignition Cut gate (ramped -> zero clicks)
           this.cutPhase = 0.0;
           this.cutGate = 1.0;
+          this.prevCut = false; this.shiftPops = 0; this.shiftPopT = 0.0; this.shiftDuck = 0.0; this.shiftHold = 0.0; this.sbCrack = 0.0; this.sbSub = 0.0; this.sbLp = 0.0; this.sbPh = 0.0; this.sbF = 80.0;   // Schaltknall beim Hochschalten (Zündunterbrechung)
           this.cutGateTarget = 1.0;
 
           // --- TRABANT 601 / 800 RS 2-STROKE HYBRID MODEL ---
@@ -283,6 +284,7 @@
           if (p.wheelRpm !== undefined) this.target.wheelRpm = p.wheelRpm;
           if (p.clutch !== undefined) this.target.clutch = p.clutch;
           if (p.ignitionCut !== undefined) this.target.ignitionCut = !!p.ignitionCut;
+          if (p.shiftCut !== undefined) this.target.shiftCut = !!p.shiftCut;   // Schaltvorgang (unabhängig vom Begrenzer)
           if (p.gravel !== undefined) this.target.gravel = p.gravel;
           if (p.alsAmount !== undefined) this.target.alsAmount = p.alsAmount;
           if (p.cameraMode !== undefined) this.target.cameraMode = p.cameraMode;
@@ -607,6 +609,35 @@
 
             // Ignition Cut / Rev-Limiter stuttering (18-22 Hz, smoothly ramped)
             const inCut = this.target.ignitionCut || effectiveRpm >= (maxRpm - 35.0);
+            // Schaltknall: Beginn einer Zündunterbrechung unterhalb des Begrenzers = Hochschalten unter Last.
+            // Sofort ein harter Knall, danach 1–3 Nachknaller in 25–70 ms Abstand (nicht beim Zweitakter).
+            const hasShift = this.target.shiftCut !== undefined;
+            const cutNow = hasShift ? this.target.shiftCut : this.target.ignitionCut;
+            const shiftCutEdge = cutNow && !this.prevCut && (hasShift || effectiveRpm < maxRpm - 150.0);
+            this.prevCut = cutNow;
+            if (!is2T) {
+              if (shiftCutEdge) {
+                // Zündung weg: Motor und Auspuffton brechen kurz ein (Loch), der Knall kommt ~8 ms später hinein
+                this.shiftDuck = 1.0; this.shiftHold = 0.05 + 0.03 * this.rand();
+                this.shiftPops = 2 + Math.floor(this.rand() * (1.5 + 2.0 * this.smAls));
+                this.shiftPopT = 0.006 + 0.006 * this.rand();
+                this.shiftFirst = true;
+              }
+              if (this.shiftPops > 0) {
+                this.shiftPopT -= dt;
+                if (this.shiftPopT <= 0.0) {
+                  this.shiftPops--;
+                  const a = this.shiftFirst ? 1.0 : (0.35 + 0.45 * this.rand());
+                  this.triggerAlsVoice((this.shiftFirst ? 1.15 : 0.7) * (0.75 + 0.4 * this.smAls), this.shiftFirst || this.rand() < 0.6);
+                  this.shiftFirst = false;
+                  // eigener Knall-Weg (am Kompressor vorbei): Riss + tiefer Wumms mit fallender Tonhöhe, jedes Mal anders
+                  this.sbCrack = Math.max(this.sbCrack, a * (0.8 + 0.4 * this.rand()));
+                  this.sbSub = Math.max(this.sbSub, a * (0.75 + 0.35 * this.rand()));
+                  this.sbF = 62.0 + 48.0 * this.rand(); this.sbPh = 0.0;
+                  this.shiftPopT = 0.025 + 0.045 * this.rand();
+                }
+              }
+            }
             if (inCut) {
               this.cutPhase += (19.0 + this.rand() * 3.0) * dt;
               if (this.cutPhase >= 1.0) {
@@ -620,6 +651,8 @@
               this.cutGateTarget = 1.0;
             }
             this.cutGate += (this.cutGateTarget - this.cutGate) * cutSmooth;
+            if (this.shiftHold > 0.0) this.shiftHold -= dt; else this.shiftDuck *= Math.exp(-dt / 0.045);
+            const duckK = 1.0 - 0.82 * this.shiftDuck;
 
             const p = this.phaseHalf * twoPi;
             const white = this.randBipolar();
@@ -1116,7 +1149,7 @@
             // SUB-BUS DSP PROCESSING
             // ===================================================================
             // 1) Engine Core Bus (L1 + L2 + L5; L8 stays OUT of clipper -> zero IMD crackle!)
-            let busCore = l1Out + l2Out + l5Out;
+            let busCore = (l1Out + l2Out + l5Out) * duckK;
             const dynCutoff = is2T
               ? Math.min(9200.0, 3800.0 + 5400.0 * this.smThrottle)
               : Math.min(6800.0, 680.0 + 5800.0 * this.smThrottle * (0.35 + 0.65 * rpmNorm));
@@ -1148,7 +1181,7 @@
             busCore += (is2T ? 0.0 : this.formant1s1 * 0.24) + this.formant2s1 * (is2T ? 0.22 : 0.18) + l8Out;
 
             // 2) Exhaust Bus (L3 + L4) -> HPF 55 Hz + Soft-Hard Saturation + Post-LPF
-            let busExh = l3Out + l4Out;
+            let busExh = l3Out * duckK + l4Out;
             this.exhHpOut = exhHpAlpha * (this.exhHpOut + busExh - this.exhHpPrev);
             this.exhHpPrev = busExh;
             busExh = Math.tanh(this.exhHpOut * (1.28 + 0.55 * loadPos));
@@ -1209,6 +1242,15 @@
 
             let outSampleL = (this.lowSplitL * lowComp + hiL) * this.smMaster;
             let outSampleR = (this.lowSplitR * lowComp + hiR) * this.smMaster;
+            // Schaltknall direkt vor dem Mikrofon-Limiter (nicht vom Tiefton-Kompressor plattgedrückt)
+            if (this.sbCrack > 1e-4 || this.sbSub > 1e-4) {
+              this.sbLp += (this.randBipolar() - this.sbLp) * 0.45;
+              this.sbPh += twoPi * this.sbF * dt; this.sbF = Math.max(38.0, this.sbF * (1.0 - 3.2 * dt));
+              const camG = cam === 'COCKPIT' ? 0.6 : cam === 'HOOD' ? 0.8 : 1.0;
+              const sb = (this.sbLp * this.sbCrack * 2.4 + Math.sin(this.sbPh) * this.sbSub * 1.6) * camG * effGain[3] * this.smMaster;
+              outSampleL += sb; outSampleR += sb;
+              this.sbCrack *= Math.exp(-dt / 0.011); this.sbSub *= Math.exp(-dt / 0.055);
+            }
 
             // Soft-to-Hard Onboard Mic Limiter (-0.45 dBFS)
             const clipSample = (x) => {
