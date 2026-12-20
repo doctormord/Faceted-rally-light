@@ -4,13 +4,16 @@ __file__ = os.path.join(HERE, 'bench2.py'); exec(open(os.path.join(HERE, 'bench2
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True); import evbi2
 VAR = [('v15b (rund 130×80, Block mittig)', 'design_v15b.json', '2-6', '2-9', {}),
        ('W1 (200×90, Block mittig)', 'design_w1.json', '3-7', '4-13', dict(RR='100', RRZ='90', RNX='18', RNZ='8')),
-       ('W2 (200×90, Block unten volle Breite)', 'design_w2.json', '0-4', '0-17', dict(RR='100', RRZ='90', RNX='18', RNZ='8'))]
+       ('W2 (200×90, Block unten volle Breite)', 'design_w2.json', '0-4', '0-17', dict(RR='100', RRZ='90', RNX='18', RNZ='8')),
+       ('W1s (wie W1, Seitenlicht stärker)', 'design_w1s.json', '3-7', '4-13', {}), ('W2s (wie W2, Seitenlicht stärker)', 'design_w2s.json', '0-4', '0-17', {})]
 out = {}
+SKIP = set()   # Designs, deren Tabellen schon in benchmark/out liegen, hier eintragen
 for name, fn, bz, bx, env in VAR:
     if not os.path.exists(fn): print('fehlt', fn); continue
     evbi2.CELLS = [(iz, ix) for iz in range(int(bz.split('-')[0]), int(bz.split('-')[1]) + 1) for ix in range(int(bx.split('-')[0]), int(bx.split('-')[1]) + 1)]
-    tag = fn.replace('.json', ''); print('\n' + name); evbi2.report(fn, n=3_000_000, save=os.path.join(HERE, 'out', tag))
-    lo = np.load(os.path.join(HERE, 'out', tag) + '_lo.npy'); hi = np.load(os.path.join(HERE, 'out', tag) + '_hi.npy'); out[name] = (lo, hi)
+    tag = fn.replace('.json', '')
+    if fn not in SKIP: print('\n' + name); evbi2.report(fn, n=3_000_000, save=os.path.join(HERE, 'out', tag))
+    lo = np.load(os.path.join(HERE, 'out', tag) + '_lo.npy'); hi = np.load(os.path.join(HERE, 'out', tag) + '_hi.npy'); out[name] = (lo[:len(vs), :len(hs)], hi[:len(vs), :len(hs)])   # Raytracer-Raster 201 × 240 → Vergleichsraster
 print('\n=== faire Kennzahlen je Lampe (Tabellen in cd/klm × Lichtstrom) ===')
 print(f"{'':52s} {'kcd':>6} {'1lx m':>5} | {'Str ≥1':>6} {'≥3':>6} | {'Korr ≥1':>6} {'≥3':>6} {'≥10':>6} | {'lm auf':>6} {'Ant.':>6} | {'Obj 0/5/10 m':>17} | {'oben':>4}")
 for lm, lab in ((2760, '23 W'), (6000, '6000 lm'), (12180, '116 W')):

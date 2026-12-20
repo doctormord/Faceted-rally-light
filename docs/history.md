@@ -74,3 +74,10 @@ Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatve
 
 ### Repository
 - Repo `doctormord/Faceted-rally-light` angelegt: Werkzeuge, Optik, CAD, Benchmark, Doku (README, CLAUDE.md, history, handover, backlog). Alle Werkzeuge aus der neuen Struktur geladen und geprüft.
+
+### Varianten breite, flache Öffnung – Ergebnis
+- W1/W2 (200 × 90 mm, 18 × 8 Facetten) mit den Seitenlicht-Gewichten von v15b: +26–33 % Fernlicht-Spitze, aber Seitenlicht bei ±30° fast weg (0,88 → 0,09 kcd bei 3000 lm). Breite Öffnung bündelt ohne stärkere Gewichtung zu stark.
+- W1s/W2s mit SPF 0,12 / SPW 60: **W1s** (Block 10 × 5 mittig, 72 % Lichtstrom) gegenüber v15b: Fernlicht-Spitze +17 %, Abblend-Spitze +28 %, Abblend nutzbar 56,5 → 64 %, Fläche ≥ 3 lx +14–15 %, Seitenlicht ±30° +55 % (Abblend) / +84 % (Fern), Blendpunkt niedriger; Abblend ±20° −8 %.
+- Feste Vorgabe „Spot aus LED-fernen Facetten“ (W2/W2s, Block = untere Reihen über die volle Breite, 41 % Lichtstrom) schlechter als freie Zuordnung → verworfen.
+- Gegen Lazer Boost bei 116 W: W1s Spitze 76 %, Reichweite 87 %, aber 35 % mehr Fläche ≥ 3 lx und 43 % mehr Licht auf Straße und Rand.
+- Kosten: Lampe 200 statt 130 mm breit, Reflektor bis 70 statt 36 mm tief.

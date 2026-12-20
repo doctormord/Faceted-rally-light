@@ -1,0 +1,85 @@
+Basisbild Gier -45.0
+Basisbild Gier -42.5
+Basisbild Gier -40.0
+Basisbild Gier -37.5
+Basisbild Gier -35.0
+Basisbild Gier -32.5
+Basisbild Gier -30.0
+Basisbild Gier -27.5
+Basisbild Gier -25.0
+Basisbild Gier -22.5
+Basisbild Gier -20.0
+Basisbild Gier -17.5
+Basisbild Gier -15.0
+Basisbild Gier -12.5
+Basisbild Gier -10.0
+Basisbild Gier -7.5
+Basisbild Gier -5.0
+Basisbild Gier -2.5
+Basisbild Gier 0.0
+Basisbild Gier 2.5
+Basisbild Gier 5.0
+Basisbild Gier 7.5
+Basisbild Gier 10.0
+Basisbild Gier 12.5
+Basisbild Gier 15.0
+Basisbild Gier 17.5
+Basisbild Gier 20.0
+Basisbild Gier 22.5
+Basisbild Gier 25.0
+Basisbild Gier 27.5
+Basisbild Gier 30.0
+Basisbild Gier 32.5
+Basisbild Gier 35.0
+Basisbild Gier 37.5
+Basisbild Gier 40.0
+Basisbild Gier 42.5
+Basisbild Gier 45.0
+Fernlicht-Bild Gier -45.0
+Fernlicht-Bild Gier -42.5
+Fernlicht-Bild Gier -40.0
+Fernlicht-Bild Gier -37.5
+Fernlicht-Bild Gier -35.0
+Fernlicht-Bild Gier -32.5
+Fernlicht-Bild Gier -30.0
+Fernlicht-Bild Gier -27.5
+Fernlicht-Bild Gier -25.0
+Fernlicht-Bild Gier -22.5
+Fernlicht-Bild Gier -20.0
+Fernlicht-Bild Gier -17.5
+Fernlicht-Bild Gier -15.0
+Fernlicht-Bild Gier -12.5
+Fernlicht-Bild Gier -10.0
+Fernlicht-Bild Gier -7.5
+Fernlicht-Bild Gier -5.0
+Fernlicht-Bild Gier -2.5
+Fernlicht-Bild Gier 0.0
+Fernlicht-Bild Gier 2.5
+Fernlicht-Bild Gier 5.0
+Fernlicht-Bild Gier 7.5
+Fernlicht-Bild Gier 10.0
+Fernlicht-Bild Gier 12.5
+Fernlicht-Bild Gier 15.0
+Fernlicht-Bild Gier 17.5
+Fernlicht-Bild Gier 20.0
+Fernlicht-Bild Gier 22.5
+Fernlicht-Bild Gier 25.0
+Fernlicht-Bild Gier 27.5
+Fernlicht-Bild Gier 30.0
+Fernlicht-Bild Gier 32.5
+Fernlicht-Bild Gier 35.0
+Fernlicht-Bild Gier 37.5
+Fernlicht-Bild Gier 40.0
+Fernlicht-Bild Gier 42.5
+Fernlicht-Bild Gier 45.0
+Block: 25 Paare, 72 % des Lichtstroms; ALPHA 1.0, Hub -6.0 mm
+start 0.03652335915649958
+sweep 0 E 0.0 geändert 59
+sweep 1 E 0.0 geändert 45
+sweep 2 E 0.0 geändert 17
+sweep 3 E 0.0 geändert 7
+sweep 4 E 0.0 geändert 4
+sweep 5 E 0.0 geändert 1
+sweep 6 E 0.0 geändert 2
+sweep 7 E 0.0 geändert 2
+geschrieben design_w1.json

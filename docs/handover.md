@@ -17,15 +17,14 @@ Stand: 2026-12-20. Zum Weitermachen: dieses Dokument, dann `backlog.md`. Arbeits
 
 **Benchmark.** Lazer Sentinel 7" Elite: `docs/benchmark_lazer.md`, Skripte in `benchmark/`. Lazer-Werte sind ein Modell aus Herstellerdaten (Spitze, Lichtstrom, Streuwinkel sicher; Feinverteilung angenommen).
 
-## Was gerade lief
+## Neueste Ergebnisse: breite, flache Öffnung
 
-Varianten mit breiter, flacher Öffnung (Ergebnis siehe `benchmark_lazer.md`, Abschnitt Varianten):
-- **W1**: Öffnung 200 × 90 mm (`RR=100 RRZ=90 RNX=18 RNZ=8`), Block mittig nahe LED (`BLOCKZ=3-7 BLOCKX=4-13`), `HSIG=7`.
-- **W2**: gleiche Öffnung, Block = LED-ferne untere Reihen über die volle Breite (`BLOCKZ=0-4 BLOCKX=0-17`), `HSIG=5`.
-- Aufruf: `optics/run_w.sh`. Die neue Geometrie braucht eigene Bild-Caches (~1 GB, werden erzeugt).
+**W1s** (`optics/design_w1s.json`) ist der beste gerechnete Stand: Öffnung 200 × 90 mm (`RR=100 RRZ=90 RNX=18 RNZ=8`), Block 10 × 5 mittig (`BLOCKZ=3-7 BLOCKX=4-13`, 72 % Lichtstrom), `HSIG=7`, Seitenlicht `SPF=0.12 SPW=60`. Gegenüber v15b mehr Spitze, mehr Seitenlicht, mehr Fläche. Tabellen `optics/tables/cd_w1s_lo/hi.npy`, Vergleich in `benchmark_lazer.md`. Aufruf: `optics/run_ws.sh`. Noch **nicht** im Spiel und in den Werkzeugen eingepflegt, noch kein CAD.
+
+Bild-Caches für die neue Geometrie (`base_v5_100_90_f26_y45_n18x8.npz` ~1 GB und Block-Caches) sind nicht im Repo; der erste Lauf erzeugt sie (~10 min).
 
 ## Offene Entscheidungen beim Nutzer
-- Welche Variante (v15b oder breite Öffnung) wird konstruiert?
+- Wird W1s (200 × 90 mm, tiefer) statt v15b (130 × 80 mm) konstruiert? Baugröße gegen Lichtgewinn abwägen.
 - Reflektormaterial für die Zielleistung (ASA verchromt / alu-bedampft / Aluminium).
 - Lazer als Lampe ins Spiel und in die Lichttest-Strecke aufnehmen (angeboten).
 

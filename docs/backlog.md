@@ -3,8 +3,8 @@
 Priorität von oben nach unten. Erledigtes in `history.md` eintragen und hier streichen.
 
 ## Optik
-- [ ] Ergebnis W1/W2 (breite, flache Öffnung) bewerten; bei Gewinn ohne Verlust beim Abblendlicht Variante festlegen.
-- [ ] Spot/Breit-Zuordnung als Vorgabe im Optimierer: LED-ferne Facetten → Fernlicht-Hotspot, LED-nahe → Breite/Vorfeld (statt freier Mischung).
+- [ ] Entscheidung v15b oder W1s (breite Öffnung 200 × 90 mm). W1s weiter verfeinern: Seitenlicht ±20° im Abblendlicht wieder auf v15b-Niveau, Wert über +3,4° prüfen; Zwischengrößen (z. B. 170 × 85 mm) rechnen.
+- [ ] W1s als Lampe in Spiel, Lichttest-Strecke und Reflektor-Simulation einpflegen.
 - [ ] Zwei Leistungsstufen (wie Lazer E-Boost) mit der Blockumschaltung kombinieren; Leistung je Stellung festlegen.
 - [ ] Reflexionsgrad und Formfehler realistisch ansetzen (60–75 %, Facettenunschärfe) und die Tabellen fürs Spiel entsprechend als „real“ zusätzlich ablegen.
 

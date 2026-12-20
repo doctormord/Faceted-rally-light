@@ -10,7 +10,7 @@ Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und
 
 | Bereich | Stand |
 |---|---|
-| Optik | **v15b**: Bi-Funktion, Facettenblock 8 × 5 (74 % des Lichtstroms) fährt 6 mm zurück. Raytrace-Ergebnis siehe unten |
+| Optik | **v15b**: Bi-Funktion, Facettenblock 8 × 5 (74 % des Lichtstroms) fährt 6 mm zurück. Neu gerechnet: **W1s** mit breiter, flacher Öffnung 200 × 90 mm, +17 % Fernlicht-Spitze, +28 % Abblend-Spitze, mehr Seitenlicht (`docs/benchmark_lazer.md`) |
 | CAD | Druckfertig für **v13** (Fernlicht noch über verschiebbaren LED-Schlitten). Erste Block-Konstruktion (v14, Hubmagnet) in `cad/alternative_blockverschiebung_v14/`. **CAD für v15b offen** |
 | Werkzeuge | Lichttest-Strecke, Reflektor-Simulation, Nachtrally (Spiel), Sound-Generator: alle lauffähig |
 | Vergleich | Benchmark gegen Lazer Sentinel 7" Elite bei gleicher Leistung: `docs/benchmark_lazer.md` |

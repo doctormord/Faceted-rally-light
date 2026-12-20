@@ -1,0 +1,11 @@
+Block: 25 Paare, 72 % des Lichtstroms; ALPHA 1.0, Hub -6.0 mm
+start 0.03692351564657715
+sweep 0 E 0.0 geändert 60
+sweep 1 E 0.0 geändert 44
+sweep 2 E 0.0 geändert 13
+sweep 3 E 0.0 geändert 8
+sweep 4 E 0.0 geändert 7
+sweep 5 E 0.0 geändert 3
+sweep 6 E 0.0 geändert 1
+sweep 7 E 0.0 geändert 0
+geschrieben design_w1s.json
