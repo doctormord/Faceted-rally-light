@@ -186,7 +186,7 @@ class Lamp {
   }
   imax() { return this.d.cdPerKlm ? this.d.cdPerKlm*S.flux/1000 : this.d.Imax; }
 }
-const S = { world: 'land', a: 'own_m1', b: 'm99mini', active: 'a', flux: 3000, h: 1.0, aim: 'cut', tilt: -0.57, sunEl: -18, sunAz: 220, ev: 0, moon: false,
+const S = { world: 'land', a: 'own15', b: 'm99mini', active: 'a', flux: 3000, h: 1.0, aim: 'cut', tilt: -0.57, sunEl: -18, sunAz: 220, ev: 0, moon: false,
   cam: 'drv', luxAir: false, speed: 0, mount: 'bike', lobe: false, lobeAuto: false, exag: 4, sideW: 150, sideOff: 0, iso: false, isoMode: 0, peds: true, shad: true, s: 60, yaw: 0, pitch: -3, topH: 60, topOff: 30,
   hdr: 0.75, bloom: 0.05, hq: false, expo: 1, weather: 'clear', street: true };
 let LAMPS = {}, ORDER = [];

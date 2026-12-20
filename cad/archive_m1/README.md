@@ -1,3 +1,5 @@
+> **Verworfen (2026-12-20):** M1 bringt in der Simulation nur 3–7 % mehr Reichweite bei deutlich größerer Lampe. Weiter mit v15b (`cad/v15b/`). Mechanik-Konzept wurde übernommen.
+
 # M1 – Facettenreflektor 170 × 85 mm mit Bi-Funktion (Hubmagnet)
 
 Stand: 2026-12-20. Konstruktionsstand für Variante **M1** (`optics/design_m1.json`).

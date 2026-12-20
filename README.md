@@ -10,8 +10,8 @@ Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und
 
 | Bereich | Stand |
 |---|---|
-| Optik | **M1** (gewählt): Öffnung 170 × 85 mm, Facettenblock 10 × 5 fährt für das Fernlicht 6 mm zurück. Bei 116 W: Fernlicht 257 kcd, Abblendlicht 216 kcd, 14 % mehr Licht auf der Fläche als v15b (130 × 80 mm). Weitere gerechnete Varianten: v15b, W1s (200 × 90), M2/M3 |
-| CAD | **M1 komplett** in `cad/m1/`: Reflektor, Kühlkörper, Facettenblock, Mechanik-Modul auf verschraubtem Taschendeckel (Hubmagnet, Führungsstäbe, Gleitlager), Stückliste, Montage. Kollisionen, Wandstärken, Montageweg und Dichtheit geprüft. Ältere Stände: v13 in `cad/stl/`, v14 als Archiv |
+| Optik | **v15b** (gewählt): Öffnung 130 × 80 mm, Facettenblock 8 × 5 fährt für das Fernlicht 6 mm zurück. Größere Öffnungen (W1s 200 × 90, M1 170 × 85) gerechnet: kaum mehr Reichweite, deutlich größer → verworfen |
+| CAD | **v15b komplett für den Testdruck** in `cad/v15b/`: Reflektor, Kühlkörper (Rippen 25 mm), Facettenblock, Mechanik-Modul auf verschraubtem Taschendeckel (Hubmagnet, Führungsstäbe, Gleitlager), Stückliste, Druckanleitung. Kollisionen, Wandstärken, Montageweg und Dichtheit geprüft |
 | Werkzeuge | Lichttest-Strecke, Reflektor-Simulation, Nachtrally (Spiel), Sound-Generator: alle lauffähig |
 | Vergleich | Benchmark gegen Lazer Sentinel 7" Elite bei gleicher Leistung: `docs/benchmark_lazer.md` |
 | Nächste Schritte | `docs/backlog.md`, Übergabe: `docs/handover.md`, Verlauf: `docs/history.md` |
@@ -20,19 +20,15 @@ Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und
 
 Raytracer mit 85 % Spiegelreflexion, Lambert-Strahler 8,2 × 8,2 mm (6 × 6 Chips), Brennweite 26 mm.
 
-| M1 (170 × 85 mm, 16 × 8 Facetten) | je 1000 lm LED | bei 3000 lm | bei 6000 lm |
-|---|---|---|---|
-| Fernlicht Spitze | 21,1 kcd | 63,4 kcd | 127 kcd |
-| Abblendlicht Spitze (unter der Hell-Dunkel-Grenze) | 17,8 kcd | 53,3 kcd | 107 kcd |
-| 1 lx Reichweite Fernlicht (Paar, senkrecht) | | 356 m | 504 m |
-
-Vorgänger v15b: Öffnung Halbellipse 130 × 80 mm, 12 × 7 Facetten (spiegelsymmetrische Paare).
+Öffnung Halbellipse 130 × 80 mm, 12 × 7 Facetten (spiegelsymmetrische Paare).
 
 | v15b | je 1000 lm LED | bei 3000 lm | bei 6000 lm |
 |---|---|---|---|
 | Fernlicht Spitze | 18,5 kcd | 55,6 kcd | 111 kcd |
 | Abblendlicht Spitze (unter der Hell-Dunkel-Grenze) | 13,4 kcd | 40,3 kcd | 81 kcd |
 | 1 lx Reichweite Fernlicht (Paar, senkrecht) | | 333 m | 471 m |
+
+Größere Öffnung M1 (170 × 85 mm) gerechnet: Fernlicht 21,1 kcd je 1000 lm, also nur 3–7 % mehr Reichweite bei 40 mm mehr Breite → verworfen.
 
 Zum Vergleich ein H7-Fernlicht (Tabelle, Paar): 148 kcd, 1 lx bis 385 m. Ab etwa 2 × 4000 lm liegt das Eigenbau-Fernlicht über H7.
 
@@ -53,7 +49,8 @@ optics/                Raytracer (trace.c), Geometrie, Optimierer, Auswertung, L
   tables/              Lichtstärketabellen (cd je 1000 lm) der wichtigsten Stände
   logs/                Optimierer-Logs
 cad/
-  m1/                  aktueller Satz M1: STL, DXF, Prüfprotokoll, Stückliste, Montage (README)
+  v15b/                aktueller Satz (Testdruck): STL (Design + Druck), DXF, Prüfprotokoll, Stückliste, Druckanleitung
+  archive_m1/          verworfene Variante 170 × 85 mm
   stl/                 ältere druckfertige / Design-STLs Stand v13 (Reflektor, Kühlkörper, LED-Modell, Scheibe, Rahmen, Schlitten)
   dxf/                 Laserzuschnitt Frontscheibe PC 3 mm, Klemmrahmen Alu 2 mm
   checks/              Stückliste Schrauben/Normteile, Prüfung Einschraubtiefen und Wandstärken
@@ -96,7 +93,6 @@ Wertungsprüfungen bei Nacht mit den im Raytracer gerechneten Lichtverteilungen:
 cd optics
 gcc -O3 -o trace trace.c -lm
 pip install numpy scipy matplotlib pillow trimesh manifold3d
-# M1 neu rechnen: ./run_m.sh  (Öffnung 170 × 85, Bild-Caches ~1 GB beim ersten Lauf)
 # Bi-Funktion optimieren (Stand v15b), ca. 2–5 min; Bild-Caches (*.npz, mehrere 100 MB) werden beim ersten Lauf erzeugt
 RF=26 YMAX=45 SPF=0.05 SPW=20 GLW=20000 LAMB=0.05 BLOCKZ=2-6 BLOCKX=2-9 HSIG=7 HV0=0.8 HVS=1.8 \
   python3 optimize_bi2.py design_neu.json
@@ -111,15 +107,15 @@ BLOCKZ=2-6 BLOCKX=2-9 python3 evbi2.py design_neu.json
 - LED: COB 2833-6C6B-200 (200 W, 6 × 6 Chips, Feld 8,2 mm), auf massivem Kupfer-Heatspreader, Lochabstand 18 mm
 - Reflektor: ASA gedruckt, gefüllert, verchromt (Test); für hohe Leistung Aluminium
 - Kühlkörper Alu CNC, Frontscheibe PC 3 mm hartbeschichtet, Klemmrahmen Alu 2 mm, Silikon-Rundschnur, Druckausgleich M6 × 0,75
-- Stückliste und Prüfungen M1: `cad/m1/` (ältere Stände: `cad/checks/`)
+- Stückliste, Prüfungen und Druckanleitung: `cad/v15b/` (ältere Stände: `cad/checks/`, `cad/archive_m1/`)
 
-### M1 (aktuell)
+### v15b (aktuell, Testdruck)
 
-![M1 Ansichten](docs/images/m1_ansichten.png)
+![v15b Ansichten](docs/images/v15b_ansichten.png)
 
-Stückliste, Anforderungen an den Hubmagneten, Montage und Justage: [`cad/m1/README.md`](cad/m1/README.md). Im Spiel (Abblend oben, Fernlicht unten):
+Stückliste, Hubmagnet, Montage, Druckanleitung: [`cad/v15b/README.md`](cad/v15b/README.md). Reflektor-Simulation (Fernlicht, Schnitt):
 
-![M1 im Spiel](docs/images/m1_spiel_abblend_fern.png)
+![Reflektor-Simulation v15b](docs/images/tool_reflektor_sim_v15b.png)
 
 Älterer Stand v13:
 

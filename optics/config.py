@@ -44,7 +44,8 @@ INSERT_D, INSERT_L = 4.5, 6.5   # M3 Einschmelzmutter (Ruthex M3x5.7 o.ä.)
 HS_BASE   = 15.0
 HS_FIN_T  = 2.0
 HS_FIN_GAP = 6.0
-HS_FIN_H  = 40.0
+import os as _osf
+HS_FIN_H  = float(_osf.environ.get("HS_FIN_H", 40.0))   # Rippenhöhe Kühlkörper (v15b-Satz: kürzer)
 
 # ---- Fernlicht-Schlitten ------------------------------------------------------
 # LED sitzt auf einem Kupferschlitten in einer Tasche unter dem Kühlkörper (innen, im dichten Raum).

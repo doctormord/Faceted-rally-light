@@ -20,7 +20,7 @@ def cut(dy):
     return out
 views = [
     ([(body, GREY), (hs, ALU), (led, LEDC), (blk, BLK)], -18, 200, "von vorn: Facettenblock (orange) bündig, Abblendlicht"),
-    ([(body, GREY), (hs, ALU), (cov, COV)], -28, 35, "von hinten unten: Taschendeckel (12× M3), M8 + Druckausgleich"),
+    ([(body, GREY), (hs, ALU), (cov, COV)], -28, 35, f"von hinten unten: Taschendeckel ({os.environ.get(\"NCOV\", \"12\")}× M3), M8 + Druckausgleich"),
     (cut(0.0), 8, 262, "Schnitt Mitte, Abblendlicht: Bund am Anschlag"),
     (cut(-6.0), 8, 262, "Schnitt Mitte, Fernlicht: Block 6 mm zurück (Magnet-Hubende)"),
 ]
@@ -34,4 +34,4 @@ for meshes, el, az, title in views:
     im = render_col(meshes, el, az, W); dr = ImageDraw.Draw(im); dr.rectangle([0, 0, W, 26], fill=(255, 255, 255)); dr.text((8, 4), title, fill=(0, 0, 0), font=font); tiles.append(im)
 out = Image.new("RGB", (2*W, 3*W), (255, 255, 255))
 for i, t in enumerate(tiles): out.paste(t, ((i % 2)*W, (i//2)*W))
-out.save(f"{D}/m1_ansichten.png"); print("ok")
+out.save(f"{D}/{os.environ.get("NAME", "m1")}_ansichten.png"); print("ok")

@@ -70,7 +70,8 @@
           // Rev-limiter / Flat-shift Ignition Cut gate (ramped -> zero clicks)
           this.cutPhase = 0.0;
           this.cutGate = 1.0;
-          this.prevCut = false; this.shiftPops = 0; this.shiftPopT = 0.0; this.shiftDuck = 0.0; this.shiftHold = 0.0; this.sbCrack = 0.0; this.sbSub = 0.0; this.sbLp = 0.0; this.sbPh = 0.0; this.sbF = 80.0;   // Schaltknall beim Hochschalten (Zündunterbrechung)
+          this.prevCut = false; this.shiftDuck = 0.0; this.shiftHold = 0.0; this.bangQ = [];   // Schaltknall: geplante Schüsse [Zeit, Stärke]
+          this.bangBuf = new Float32Array(Math.round(this.sr * 0.6)); this.bangIdx = 0; this.bangOut = 0.0; this.bangGain = 1.0; this.soloEnv = 0.05; this.soloG = 1.0;              // Ringpuffer für die Schüsse (Knall + Bodenreflexion + Nachhall)
           this.cutGateTarget = 1.0;
 
           // --- TRABANT 601 / 800 RS 2-STROKE HYBRID MODEL ---
@@ -302,6 +303,32 @@
           }
         }
 
+        renderBang(amp) {
+          // Ein Schuss: Druckstoß (N-Welle) + breitbandiger Knall + kurzer tiefer Schlag ohne Tonhöhenverlauf,
+          // Bodenreflexion nach 5–9 ms, kurzer heller Nachhall draußen. In den Ringpuffer addiert.
+          const sr = this.sr, buf = this.bangBuf, n = buf.length;
+          const tCrack = 0.0025 + 0.002 * this.rand(), tN = 0.0012 + 0.0006 * this.rand();
+          const fTh = 58.0 + 30.0 * this.rand(), tTh = 0.014 + 0.008 * this.rand();
+          const refl = Math.round(sr * (0.005 + 0.004 * this.rand())), rG = 0.4 + 0.15 * this.rand();
+          const len = Math.round(sr * 0.22); let lp = 0.0, tail = 0.0;
+          const lpA = 1.0 - Math.exp(-6.2832 * (6500.0 + 2500.0 * this.rand()) / sr), tailA = 1.0 - Math.exp(-6.2832 * 2200.0 / sr);
+          const tmp = new Float32Array(len);
+          for (let i = 0; i < len; i++) {
+            const t = i / sr;
+            const nWave = (t < 3 * tN ? Math.exp(-t / tN) - 0.85 * Math.exp(-t / (2.2 * tN)) * (t > tN ? 1 : t / tN) : 0.0) * 2.2;
+            lp += (this.randBipolar() - lp) * lpA;
+            const crack = lp * Math.exp(-t / tCrack) * 2.6;
+            const thump = Math.sin(6.2832 * fTh * t) * Math.exp(-t / tTh) * Math.min(1.0, t / 0.0008) * 1.1;
+            tail += (this.randBipolar() - tail) * tailA;
+            const amb = tail * 0.13 * Math.exp(-t / 0.07) * Math.min(1.0, t / 0.004);
+            tmp[i] = (nWave + crack + thump + amb) * amp;
+          }
+          for (let i = 0; i < len; i++) {
+            const v = tmp[i] + (i >= refl ? tmp[i - refl] * rG : 0.0);
+            buf[(this.bangIdx + i) % n] += v;
+          }
+        }
+
         triggerAlsVoice(intensity, isHardCrack) {
           let v = this.alsVoices[0];
           for (let i = 0; i < this.alsVoices.length; i++) {
@@ -350,7 +377,7 @@
           p.gasDecay = isIdleOrCoast ? (0.0042 + 0.0026 * this.rand()) : Math.max(0.0018, dur * 0.95);
         }
 
-        processBlock(outL, outR) {
+        processBlock(outL, outR, outBang) {   // outBang (optional): eigener Ausgang für Schaltknall/ALS-Schüsse, am Master-Kompressor vorbei
           const len = outL.length;
           const dt = this.dt;
           const twoPi = 6.28318530718;
@@ -608,7 +635,7 @@
             this.cyclePitchJitter += (this.cyclePitchTarget - this.cyclePitchJitter) * jitterSmooth;
 
             // Ignition Cut / Rev-Limiter stuttering (18-22 Hz, smoothly ramped)
-            const inCut = this.target.ignitionCut || effectiveRpm >= (maxRpm - 35.0);
+            const inCut = (this.target.ignitionCut && !this.target.shiftCut) || effectiveRpm >= (maxRpm - 35.0);   // beim Schalten kein 19-Hz-Stottern (klang als „brrt“)
             // Schaltknall: Beginn einer Zündunterbrechung unterhalb des Begrenzers = Hochschalten unter Last.
             // Sofort ein harter Knall, danach 1–3 Nachknaller in 25–70 ms Abstand (nicht beim Zweitakter).
             const hasShift = this.target.shiftCut !== undefined;
@@ -617,25 +644,18 @@
             this.prevCut = cutNow;
             if (!is2T) {
               if (shiftCutEdge) {
-                // Zündung weg: Motor und Auspuffton brechen kurz ein (Loch), der Knall kommt ~8 ms später hinein
-                this.shiftDuck = 1.0; this.shiftHold = 0.05 + 0.03 * this.rand();
-                this.shiftPops = 2 + Math.floor(this.rand() * (1.5 + 2.0 * this.smAls));
-                this.shiftPopT = 0.006 + 0.006 * this.rand();
-                this.shiftFirst = true;
-              }
-              if (this.shiftPops > 0) {
-                this.shiftPopT -= dt;
-                if (this.shiftPopT <= 0.0) {
-                  this.shiftPops--;
-                  const a = this.shiftFirst ? 1.0 : (0.35 + 0.45 * this.rand());
-                  this.triggerAlsVoice((this.shiftFirst ? 1.15 : 0.7) * (0.75 + 0.4 * this.smAls), this.shiftFirst || this.rand() < 0.6);
-                  this.shiftFirst = false;
-                  // eigener Knall-Weg (am Kompressor vorbei): Riss + tiefer Wumms mit fallender Tonhöhe, jedes Mal anders
-                  this.sbCrack = Math.max(this.sbCrack, a * (0.8 + 0.4 * this.rand()));
-                  this.sbSub = Math.max(this.sbSub, a * (0.75 + 0.35 * this.rand()));
-                  this.sbF = 62.0 + 48.0 * this.rand(); this.sbPh = 0.0;
-                  this.shiftPopT = 0.025 + 0.045 * this.rand();
+                // „Peng … peng“: 1 harter Schuss nach 5–10 ms, meist ein zweiter nach 90–220 ms, selten ein dritter
+                this.shiftDuck = 1.0; this.shiftHold = 0.045 + 0.02 * this.rand();
+                const big = 0.9 + 0.25 * this.smAls;
+                this.bangQ.push([0.005 + 0.005 * this.rand(), big * (0.9 + 0.2 * this.rand())]);
+                if (this.rand() < 0.75) {
+                  const t2 = 0.09 + 0.13 * this.rand(); this.bangQ.push([t2, big * (0.55 + 0.35 * this.rand())]);
+                  if (this.rand() < 0.2) this.bangQ.push([t2 + 0.08 + 0.12 * this.rand(), big * (0.35 + 0.3 * this.rand())]);
                 }
+              }
+              for (let q = this.bangQ.length - 1; q >= 0; q--) {
+                const b = this.bangQ[q]; b[0] -= dt;
+                if (b[0] <= 0.0) { this.renderBang(b[1]); this.bangQ.splice(q, 1); this.shiftDuck = Math.max(this.shiftDuck, 0.85); this.shiftHold = Math.max(this.shiftHold, 0.025); }
               }
             }
             if (inCut) {
@@ -898,7 +918,8 @@
                 const prob = (5.0 + 9.0 * this.smAls) * dt;
                 if (this.rand() < prob) {
                   this.triggerAlsVoice(0.65 + 0.45 * this.smAls, this.rand() < 0.55);
-                  this.alsCooldown = 0.045 + 0.065 * this.rand();
+                  this.renderBang((0.18 + 0.32 * this.rand()) * this.smAls);   // hörbarer Knall hinter dem Limiter (sonst in Sättigung/Kompressor verloren)
+                  this.alsCooldown = 0.09 + 0.12 * this.rand();
                 }
               }
 
@@ -1243,13 +1264,10 @@
             let outSampleL = (this.lowSplitL * lowComp + hiL) * this.smMaster;
             let outSampleR = (this.lowSplitR * lowComp + hiR) * this.smMaster;
             // Schaltknall direkt vor dem Mikrofon-Limiter (nicht vom Tiefton-Kompressor plattgedrückt)
-            if (this.sbCrack > 1e-4 || this.sbSub > 1e-4) {
-              this.sbLp += (this.randBipolar() - this.sbLp) * 0.45;
-              this.sbPh += twoPi * this.sbF * dt; this.sbF = Math.max(38.0, this.sbF * (1.0 - 3.2 * dt));
-              const camG = cam === 'COCKPIT' ? 0.6 : cam === 'HOOD' ? 0.8 : 1.0;
-              const sb = (this.sbLp * this.sbCrack * 2.4 + Math.sin(this.sbPh) * this.sbSub * 1.6) * camG * effGain[3] * this.smMaster;
-              outSampleL += sb; outSampleR += sb;
-              this.sbCrack *= Math.exp(-dt / 0.011); this.sbSub *= Math.exp(-dt / 0.055);
+            {
+              const camG = cam === 'COCKPIT' ? 0.55 : cam === 'HOOD' ? 0.75 : 1.0;   // hinterm Auto am lautesten
+              const bv = this.bangBuf[this.bangIdx]; this.bangBuf[this.bangIdx] = 0.0; this.bangIdx = (this.bangIdx + 1) % this.bangBuf.length;
+              this.bangOut = bv * camG * effGain[3] * this.smMaster * this.bangGain;   // wird HINTER dem Mikrofon-Limiter addiert (darf über 1 gehen)
             }
 
             // Soft-to-Hard Onboard Mic Limiter (-0.45 dBFS)
@@ -1261,14 +1279,20 @@
               return sgn * Math.min(0.95, soft);
             };
 
-            outL[n] = clipSample(outSampleL);
-            outR[n] = clipSample(outSampleR);
+            let oL = clipSample(outSampleL), oR = clipSample(outSampleR);
+            if (outBang) outBang[n] = 2.1 * Math.tanh(this.bangOut / 2.1); else { oL += this.bangOut; oR += this.bangOut; }
+            if (anySolo && this.smMaster > 0.05) {   // Solo: langsame Pegelregelung auf Abhörlautstärke (leise Ebenen wie Ventiltrieb/Kies sonst unhörbar)
+              this.soloEnv += (Math.abs(oL) - this.soloEnv) * 0.0004;
+              const g = Math.min(30.0, 0.22 / Math.max(0.0073, this.soloEnv)); this.soloG += (g - this.soloG) * 0.0005;
+              oL = Math.max(-1.2, Math.min(1.2, oL * this.soloG)); oR = Math.max(-1.2, Math.min(1.2, oR * this.soloG));
+            } else this.soloG = 1.0;
+            outL[n] = oL; outR[n] = oR;
 
             // Track per-layer peak meters
             const a0 = Math.abs(l1Out); if (a0 > peaks[0]) peaks[0] = a0;
             const a1 = Math.abs(l2Out); if (a1 > peaks[1]) peaks[1] = a1;
             const a2 = Math.abs(l3Out); if (a2 > peaks[2]) peaks[2] = a2;
-            const a3 = Math.abs(l4Out); if (a3 > peaks[3]) peaks[3] = a3;
+            const a3 = Math.abs(l4Out) + Math.abs(this.bangOut) * 0.3; if (a3 > peaks[3]) peaks[3] = a3;
             const a4 = Math.abs(l5Out); if (a4 > peaks[4]) peaks[4] = a4;
             const a5 = Math.abs(l6Out); if (a5 > peaks[5]) peaks[5] = a5;
             const a6 = Math.abs(l7Out); if (a6 > peaks[6]) peaks[6] = a6;
@@ -1277,7 +1301,7 @@
           }
 
           for (let i = 0; i < 9; i++) {
-            this.layerLevels[i] = Math.min(1.0, Math.max(peaks[i] * 2.1, this.layerLevels[i] * 0.82));
+            this.layerLevels[i] = Math.min(1.0, Math.max(peaks[i] * 2.1 * Math.min(1.0, this.smMaster / 0.6), this.layerLevels[i] * 0.82));   // nach dem Master: steht das Auto (Master 0), stehen die Balken
           }
         }
       };

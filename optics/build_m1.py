@@ -24,13 +24,13 @@ FLANGE = 3.0                                 # Bund rundum am Blockende (Anschla
 FL_T = 4.0                                   # Bunddicke (y)
 BACK = 6.0                                   # Blockrücken: so weit hinter dem tiefsten Facettenpunkt
 SOL = dict(w=26.0, h=26.0, l=35.0, stroke=6.0)    # Hüllmaß bistabiler Push-Pull-Hubmagnet 12 V, Hub 6 mm (= Fernlicht-Endlage), Typ festlegen
-ROD_D, ROD_X = 5.0, 36.0                     # Führungsstäbe Ø5 h8 Edelstahl, Abstand ±36 mm
+ROD_D, ROD_X = 5.0, float(os.environ.get('ROD_X', 36.0))                    # Führungsstäbe Ø5 h8 Edelstahl, Abstand ±36 mm
 BUSH_D, BUSH_L = 7.0, 10.0                   # Gleitlager (z. B. iglidur J, Ø5 × 7 × 10) im Block
 INS4_D, INS4_L = 5.6, 8.0                    # Einschmelzmutter M4 im Block (Kupplung zum Magnetstößel)
 WALL = 3.5                                   # Taschenwand
 RW = 9.0                                     # Taschendeckel (Sacklöcher für Stäbe 6 tief und Magnet-Einschmelzmuttern 6,5 tief)
 LIP_W, LIP_T = 15.5, 9.0                     # Rand hinten an der Tasche für die Deckelschrauben (Breite um den Innenraum, Tiefe y)
-COV_PITCH = 35.0                             # Deckelschrauben M3 etwa alle 35 mm
+COV_PITCH = float(os.environ.get("COV_PITCH", 35.0))                            # Deckelschrauben M3 etwa alle 35 mm
 ROD_PRESS = 6.0                              # Einpresstiefe der Stäbe
 COL_D, COL_B, OVERTRAVEL = 10.0, 6.0, 0.5    # Stellring DIN 705 für Ø5 als Überhubschutz (greift 0,5 mm nach dem Magnet-Hubende)
 GAP_SOL = 2.0                                # Luft Blockrücken ↔ Magnet in Fernlichtstellung
@@ -65,7 +65,8 @@ def build_variant():
     blk = blk - m3.Manifold.batch_boolean([B(b_[0], b_[1], b_[2], b_[3], b_[4], ZP + 1) for b_ in relief_boxes()], m3.OpType.Add)   # gleiche Freischnitte wie Reflektor (Stecker, Lötpads)
     blk = blk - ycyl(0, zc, y_bk - 1, y_bk + INS4_L, INS4_D)                      # M4-Einschmelzmutter für die Kupplung
     pk = B(-ROD_X + 7, ROD_X - 7, y_bk - 1, y_min - 4.0, z0 + 4, z1 - 4) - ycyl(0, zc, y_bk - 2, y_bk + INS4_L + 4, INS4_D + 6)
-    for sx in (-1, 1): pk = pk + B(sx*(ROD_X + 7) if sx > 0 else x0 + 4, x1 - 4 if sx > 0 else -(ROD_X + 7), y_bk - 1, y_min - 4.0, z0 + 4, z1 - 4)
+    if x1 - 4 > ROD_X + 7 + 3:                                                       # Seitentaschen nur, wenn genug Platz außerhalb der Stäbe
+      for sx in (-1, 1): pk = pk + B(sx*(ROD_X + 7) if sx > 0 else x0 + 4, x1 - 4 if sx > 0 else -(ROD_X + 7), y_bk - 1, y_min - 4.0, z0 + 4, z1 - 4)
     blk = blk - pk                                                                    # Gewicht sparen: Taschen im Rücken, mind. 4 mm unter den Facetten
     # ---------------- Reflektor: Durchbruch + angeformte Tasche ----------------
     hole = B(x0 - CL, x1 + CL, y_bk + FL_T, y_max + 2, z0 - CL, z1 + 0.2)
@@ -211,7 +212,7 @@ if __name__ == "__main__":
             print(f"{name:22s} dicht {tm.is_watertight}  Maße {np.round(tm.extents, 1)}  Vol {tm.volume/1000:.1f} cm³")
         # Druckorientierung: Reflektor Rückseite aufs Bett (+y → +Z); Block Facetten nach oben
         T = np.array([[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], float)
-        for name, mf in (("reflektor_koerper", body2), ("facettenblock", blk)):
+        for name, mf in (("reflektor_koerper", body2), ("facettenblock", blk), ("taschendeckel", meta["cover"])):
             tm = mesh_of(mf); tm.apply_transform(T); tm.apply_translation([0, 0, -tm.bounds[0][2]]); tm.export(f"{out}/{name}_druck.stl")
         import ezdxf
         dx = meta['dxf']
