@@ -1,0 +1,96 @@
+{
+ "Kühlkörper benetzte Fläche [cm²]": 662,
+ "Hüllfläche (Strahlung) [cm²]": 259,
+ "Kühlkörper": [
+  {
+   "Fall": "Stand (freie Konvektion + Strahlung)",
+   "h [W/m²K]": 8.2,
+   "Q bei ΔT=50 K [W]": 35,
+   "max. P_el [W]": 54
+  },
+  {
+   "Fall": "Fahrtwind 15 km/h",
+   "h [W/m²K]": 19.8,
+   "Q bei ΔT=50 K [W]": 71,
+   "max. P_el [W]": 109
+  },
+  {
+   "Fall": "Fahrtwind 25 km/h",
+   "h [W/m²K]": 25.6,
+   "Q bei ΔT=50 K [W]": 88,
+   "max. P_el [W]": 135
+  },
+  {
+   "Fall": "Fahrtwind 50 km/h",
+   "h [W/m²K]": 36.1,
+   "Q bei ΔT=50 K [W]": 118,
+   "max. P_el [W]": 181
+  },
+  {
+   "Fall": "Fahrtwind 100 km/h",
+   "h [W/m²K]": 51.1,
+   "Q bei ΔT=50 K [W]": 158,
+   "max. P_el [W]": 243
+  }
+ ],
+ "Reflektor": [
+  {
+   "Spiegel": "Alu bedampft (ρ≈0.85)",
+   "P_el [W]": 30,
+   "Licht absorbiert [W]": 2.4,
+   "Hotspot Innenfläche Stand [°C]": 64,
+   "bei 25 km/h [°C]": 48
+  },
+  {
+   "Spiegel": "Alu bedampft (ρ≈0.85)",
+   "P_el [W]": 60,
+   "Licht absorbiert [W]": 4.9,
+   "Hotspot Innenfläche Stand [°C]": 96,
+   "bei 25 km/h [°C]": 70
+  },
+  {
+   "Spiegel": "Alu bedampft (ρ≈0.85)",
+   "P_el [W]": 100,
+   "Licht absorbiert [W]": 8.1,
+   "Hotspot Innenfläche Stand [°C]": 134,
+   "bei 25 km/h [°C]": 99
+  },
+  {
+   "Spiegel": "Alu bedampft (ρ≈0.85)",
+   "P_el [W]": 200,
+   "Licht absorbiert [W]": 16.3,
+   "Hotspot Innenfläche Stand [°C]": 220,
+   "bei 25 km/h [°C]": 170
+  },
+  {
+   "Spiegel": "Chromspray (ρ≈0.65)",
+   "P_el [W]": 30,
+   "Licht absorbiert [W]": 3.9,
+   "Hotspot Innenfläche Stand [°C]": 106,
+   "bei 25 km/h [°C]": 77
+  },
+  {
+   "Spiegel": "Chromspray (ρ≈0.65)",
+   "P_el [W]": 60,
+   "Licht absorbiert [W]": 7.8,
+   "Hotspot Innenfläche Stand [°C]": 170,
+   "bei 25 km/h [°C]": 128
+  },
+  {
+   "Spiegel": "Chromspray (ρ≈0.65)",
+   "P_el [W]": 100,
+   "Licht absorbiert [W]": 13.0,
+   "Hotspot Innenfläche Stand [°C]": 247,
+   "bei 25 km/h [°C]": 192
+  },
+  {
+   "Spiegel": "Chromspray (ρ≈0.65)",
+   "P_el [W]": 200,
+   "Licht absorbiert [W]": 26.0,
+   "Hotspot Innenfläche Stand [°C]": 408,
+   "bei 25 km/h [°C]": 342
+  }
+ ],
+ "Reflektorfläche [cm²]": 96,
+ "Annahmen": "T_amb 25.0 °C, 35 % der el. Leistung als Licht, ASA k=0.17 W/mK, Alu k=200, ε=0.85 (eloxiert schwarz)"
+}

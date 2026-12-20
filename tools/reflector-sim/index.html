@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Facettenblock – Abblend-/Fernlicht interaktiv</title>
+<style>
+  :root { --bg:#0b0d12; --panel:#121620; --line:#232a38; --txt:#e6e9ef; --mut:#8a93a6; --acc:#7cc4ff; --warm:#ffc46b; }
+  * { box-sizing:border-box } html,body { margin:0; height:100%; background:var(--bg); color:var(--txt); font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; overflow:hidden }
+  #view { position:fixed; inset:0 320px 0 0 } canvas#gl { display:block; width:100%; height:100% }
+  #panel { position:fixed; top:0; right:0; bottom:0; width:320px; background:var(--panel); border-left:1px solid var(--line); padding:16px 16px 24px; overflow:auto }
+  h1 { font-size:16px; margin:0 0 2px } .sub { color:var(--mut); font-size:12px; margin-bottom:14px }
+  .grp { border-top:1px solid var(--line); padding-top:12px; margin-top:12px } .lab { color:var(--mut); font-size:12px; margin-bottom:6px; display:flex; justify-content:space-between }
+  .lab b { color:var(--acc); font-weight:600 } input[type=range] { width:100%; accent-color:var(--acc) }
+  .seg { display:flex; gap:6px; flex-wrap:wrap } .seg button { flex:1; min-width:70px; padding:7px 8px; border-radius:8px; border:1px solid var(--line); background:#171c28; color:var(--txt); cursor:pointer; font:inherit; font-size:13px }
+  .seg button[aria-pressed=true] { background:var(--acc); color:#06121e; border-color:var(--acc) }
+  .kpi { display:grid; grid-template-columns:1fr 1fr; gap:6px } .kpi div { background:#171c28; border:1px solid var(--line); border-radius:8px; padding:6px 8px } .kpi span { display:block; color:var(--mut); font-size:11px } .kpi b { font-size:15px }
+  #chart { width:100%; height:190px; background:#0e121a; border:1px solid var(--line); border-radius:8px }
+  .note { color:var(--mut); font-size:11.5px; margin-top:8px } label.chk { display:flex; gap:8px; align-items:center; margin-top:8px; font-size:13px }
+  #hint { position:fixed; left:12px; bottom:10px; color:var(--mut); font-size:12px; pointer-events:none }
+  #title { position:fixed; left:14px; top:10px; pointer-events:none } #title .t { font-size:15px; font-weight:600 } #title .s { color:var(--warm); font-size:13px }
+  #load { position:fixed; inset:0 320px 0 0; display:grid; place-items:center; color:var(--mut) }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<div id="view"><canvas id="gl"></canvas></div>
+<div id="q" style="position:fixed;left:12px;bottom:30px;color:var(--mut);font-size:12px;pointer-events:none"></div>
+<div id="load">Lade Modell und Lichtverteilungen …</div>
+<div id="title"><div class="t">Reflektor mit Facettenblock</div><div class="s" id="state">Abblendlicht</div></div>
+<div id="hint"></div>
+<div id="leg" style="position:fixed;right:336px;bottom:34px;display:none;background:rgba(10,12,18,.8);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--mut);width:250px">
+  <div>Beleuchtungsstärke – Boden; im Längsschnitt auf eine zur Lampe gedrehte Fläche (Raster 5 m × 10 m)</div><canvas id="legc" width="230" height="12" style="width:230px;height:12px;display:block;margin:4px 0 2px;border-radius:3px"></canvas>
+  <div style="display:flex;justify-content:space-between"><span>0,1</span><span>1</span><span>10</span><span>100</span><span>1000 lx</span></div>
+  <div style="margin-top:6px">Dunst: Streulicht, gleiche Farben, relativ, eine Linie je Zehnerpotenz</div></div>
+<aside id="panel">
+  <h1>Facettenblock – Abblend-/Fernlicht</h1>
+  <div class="sub">Lichtverteilung aus dem Raytracer (Design v14), vorab gerechnet mit 4 M Strahlen je Blockstellung, im Browser nur nachgeschlagen und interpoliert.</div>
+  <div class="lab">Blockstellung (zurück) <b id="dyO">0,0 mm</b></div>
+  <input type="range" id="dy" min="0" max="6" step="0.1" value="0">
+  <div class="seg" style="margin-top:8px"><button id="bLo" aria-pressed="true">Abblendlicht</button><button id="bHi" aria-pressed="false">Fernlicht</button></div>
+  <div class="grp"><div class="lab">Ansicht</div>
+    <div class="seg" id="cam"><button data-v="3d" aria-pressed="true">3D</button><button data-v="cut" aria-pressed="false">Schnitt</button><button data-v="beam" aria-pressed="false">Strahl seitlich</button><button data-v="front" aria-pressed="false">Fahrersicht</button></div>
+    <label class="chk"><input type="checkbox" id="clip"> Lampe halb aufschneiden</label>
+    <div class="lab" style="margin-top:10px">Darstellung</div>
+    <div class="seg" id="mode"><button data-m="0" aria-pressed="true">Echt</button><button data-m="1" aria-pressed="false">Falschfarben</button></div>
+    <label class="chk"><input type="checkbox" id="lux"> Lux im Luftraum (Längsschnitt durch die Strahlachse)</label>
+  </div>
+  <div class="grp">
+    <div class="lab">Lichtstrom der LED <b id="lmO"></b></div><input type="range" id="lm" min="1000" max="10000" step="250" value="3000">
+    <div class="lab" style="margin-top:8px">Dunst <b id="hzO"></b></div><input type="range" id="hz" min="0" max="1" step="0.01" value="0.4">
+    <div class="lab" style="margin-top:8px">Montagehöhe <b id="mhO"></b></div><input type="range" id="mh" min="0.5" max="2.2" step="0.05" value="1.0">
+  </div>
+  <div class="grp"><div class="lab">Kennwerte (Mitte ±3°)</div>
+    <div class="kpi"><div><span>max. Lichtstärke</span><b id="k1"></b></div><div><span>am Horizont (0°)</span><b id="k2"></b></div>
+      <div><span>bei +4°</span><b id="k3"></b></div><div><span>Licht reicht nach oben bis</span><b id="k4"></b></div>
+      <div><span>Boden ≥ 1 lx bis</span><b id="k5"></b></div><div><span>Person 100 m (1 m hoch)</span><b id="k6"></b></div></div>
+  </div>
+  <div class="grp"><div class="lab">Vertikales Profil, Mitte <span style="color:var(--mut)">grau = Abblendlicht</span></div><canvas id="chart"></canvas>
+    <div class="note">Werte für eine Lampe. Grenze auf −0,57° ausgerichtet. Der Strahl im Dunst ist aus derselben Tabelle gerechnet, die Öffnung als ausgedehnte Quelle.</div></div>
+</aside>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const $ = id => document.getElementById(id);
+const fmt = (x, d = 0) => x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d });
+const canvas = $('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x05070b);
+const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture; scene.environmentIntensity = 0.6;
+const camera = new THREE.PerspectiveCamera(35, 1, 2, 2000000);
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = 0.2;
+controls.zoomToCursor = true; controls.zoomSpeed = 2.5; controls.minDistance = 80; controls.maxDistance = 600000; controls.panSpeed = 1.2;
+scene.add(new THREE.HemisphereLight(0x9fb4d0, 0x101010, 0.6));
+const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(300, 500, 400); scene.add(key);
+
+// ---------- Daten ----------
+// Modell: glTF-JSON holen, Puffer selbst dekodieren und als GLB im Speicher parsen (kein data:-Abruf nötig)
+const gltfP = fetch('lampe_block.gltf.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(g => {
+  const bin = Uint8Array.from(atob(g.buffers[0].uri.split(',')[1]), c => c.charCodeAt(0)); delete g.buffers[0].uri; g.buffers[0].byteLength = bin.length;
+  const pad = (n) => (4 - n % 4) % 4, enc = new TextEncoder();
+  let js = enc.encode(JSON.stringify(g)); const jp = pad(js.length), bp = pad(bin.length);
+  const total = 12 + 8 + js.length + jp + 8 + bin.length + bp, buf = new ArrayBuffer(total), dv = new DataView(buf), u8 = new Uint8Array(buf);
+  dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, total, true);
+  dv.setUint32(12, js.length + jp, true); dv.setUint32(16, 0x4E4F534A, true); u8.set(js, 20); u8.fill(0x20, 20 + js.length, 20 + js.length + jp);
+  let o = 20 + js.length + jp; dv.setUint32(o, bin.length + bp, true); dv.setUint32(o + 4, 0x004E4942, true); u8.set(bin, o + 8);
+  return new GLTFLoader().parseAsync(buf, '');
+});
+const Bj = await fetch('beams.json').then(r => r.json());
+const Bbin = Uint8Array.from(atob(Bj.data), c => c.charCodeAt(0)).buffer;
+const yF = 40.84, NV = Bj.nv, NH = Bj.nh, N = NV*NH, u16 = new Uint16Array(Bbin), L1 = Math.log1p(Bj.max);
+const TABS = Bj.dy.map((_, i) => { const a = new Float32Array(N); for (let k = 0; k < N; k++) a[k] = Math.expm1(u16[i*N + k]/65535*L1); return a; });   // cd/klm
+const STEPS = Bj.dy.map(d => -d);   // 0, 1.5, 3, 4.5, 6 mm zurück
+const cur = new Float32Array(N);
+const tex = new THREE.DataTexture(new Float32Array(N), NH, NV, THREE.RedFormat, THREE.FloatType); tex.magFilter = tex.minFilter = THREE.LinearFilter;
+const S = { dy: 0, lm: 3000, haze: 0.4, mount: 1000, view: '3d', clip: false, tilt: -0.57 };
+function mixTable() {
+  let i = 0; while (i < STEPS.length - 2 && S.dy > STEPS[i + 1]) i++;
+  const t = Math.min(1, Math.max(0, (S.dy - STEPS[i])/(STEPS[i + 1] - STEPS[i]))), A = TABS[i], B = TABS[i + 1], f = S.lm/1000;
+  for (let k = 0; k < N; k++) { cur[k] = (A[k]*(1 - t) + B[k]*t)*f; tex.image.data[k] = cur[k]; }
+  tex.needsUpdate = true;
+}
+const Ilook = (tab, h, v) => { const x = (h - Bj.h0)/Bj.dh, y = (v - Bj.v0)/Bj.dv; if (x < 0 || y < 0 || x > NH - 1 || y > NV - 1) return 0;
+  const x0 = Math.floor(x), y0 = Math.floor(y), x1 = Math.min(NH - 1, x0 + 1), y1 = Math.min(NV - 1, y0 + 1), fx = x - x0, fy = y - y0;
+  return (tab[y0*NH + x0]*(1 - fx) + tab[y0*NH + x1]*fx)*(1 - fy) + (tab[y1*NH + x0]*(1 - fx) + tab[y1*NH + x1]*fx)*fy; };
+const profile = tab => { const out = []; for (let iv = 0; iv < NV; iv++) { let s = 0, n = 0; for (let ih = 0; ih < NH; ih++) { const h = Bj.h0 + ih*Bj.dh; if (Math.abs(h) < 3) { s += tab[iv*NH + ih]; n++; } } out.push(s/n); } return out; };
+
+// ---------- Lampe ----------
+const clipPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+const mats = {
+  chrome: new THREE.MeshPhysicalMaterial({ color: 0xf1f2f4, metalness: 1, roughness: 0.05, envMapIntensity: 1.5, side: THREE.DoubleSide }),
+  black: new THREE.MeshPhysicalMaterial({ color: 0x0d0d0e, roughness: 0.6, metalness: 0, side: THREE.DoubleSide }),
+  alu: new THREE.MeshStandardMaterial({ color: 0x9aa3ad, roughness: 0.45, metalness: 0.8, side: THREE.DoubleSide }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0, metalness: 0, transparent: true, opacity: 0.08, specularIntensity: 0.15, side: THREE.DoubleSide, depthWrite: false }),
+  led: new THREE.MeshStandardMaterial({ color: 0xffe9b0, emissive: 0xfff1d6, emissiveIntensity: 6 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x6d737a, roughness: 0.3, metalness: 1 }),
+  sol: new THREE.MeshStandardMaterial({ color: 0x3b4a3b, roughness: 0.5 }),
+};
+const block = new THREE.Group();
+const pick = n => n.includes('block_chrome') ? 'chrome' : n.includes('block_alu') ? 'alu' : n.includes('chrome') ? 'chrome' : n.includes('glass') ? 'glass' : n.includes('led') ? 'led'
+  : n.includes('rods') ? 'steel' : n.includes('solenoid') ? 'sol' : 'black';
+const moving = [];
+Object.values(mats).forEach(m => { m.clippingPlanes = []; });
+const lampRoot = new THREE.Group(); scene.add(lampRoot);
+gltfP.then(g => { const lamp = g.scene;   // Modell kommt nach, das Licht ist schon da
+  lamp.traverse(o => { if (!o.isMesh) return; const n = o.name || o.parent?.name || ''; o.geometry.computeVertexNormals(); o.material = mats[pick(n)]; if (n.includes('block')) moving.push(o); });
+  moving.forEach(o => { o.userData.z0 = o.position.z; });
+  lampRoot.add(lamp); applyClip(); update(); window.modelReady = true; });
+lampRoot.rotation.x = S.tilt*Math.PI/180;
+
+// ---------- Boden + Dunst ----------
+const O = new THREE.Vector3(0, -38, -yF);
+const U = { cdTex: { value: tex }, O: { value: O }, FW: { value: new THREE.Vector3() }, UP: { value: new THREE.Vector3() }, RT: { value: new THREE.Vector3(1, 0, 0) },
+  h0: { value: Bj.h0 }, dh: { value: Bj.dh }, v0: { value: Bj.v0 }, dv: { value: Bj.dv }, nh: { value: NH }, nv: { value: NV }, floorY: { value: 0 }, fc: { value: 0 } };
+function setAim() { const t = S.tilt*Math.PI/180; U.FW.value.set(0, Math.sin(t), -Math.cos(t)); U.UP.value.set(0, Math.cos(t), Math.sin(t)); lampRoot.rotation.x = t; U.floorY.value = O.y - S.mount; floor.position.y = U.floorY.value; grid.position.y = U.floorY.value + 2; }
+const lampI = `uniform sampler2D cdTex; uniform vec3 O, FW, UP, RT; uniform float h0, dh, v0, dv, nh, nv, floorY, fc;
+  vec3 inferno(float t) { t = clamp(t, 0.0, 1.0);
+    const vec3 c0 = vec3(0.0002189, 0.0016510, -0.0194809), c1 = vec3(0.1065134, 0.5639564, 3.9327124), c2 = vec3(11.6024931, -3.9728540, -15.9423941),
+      c3 = vec3(-41.7039961, 17.4363989, 44.3541452), c4 = vec3(77.1629357, -33.4023589, -81.8073093), c5 = vec3(-71.3194282, 32.6260643, 73.2095199), c6 = vec3(25.1311262, -12.2426690, -23.0703250);
+    return c0 + t*(c1 + t*(c2 + t*(c3 + t*(c4 + t*(c5 + t*c6))))); }
+  float decade(float lg) { float f = abs(fract(lg) - 0.5); return 1.0 - 0.35*smoothstep(0.47, 0.5, f); }   // dunkle Linie je Zehnerpotenz
+  float Icd(vec3 p, vec3 o) { vec3 d = normalize(p - o); float fz = dot(d, FW); if (fz <= 0.0) return 0.0;
+    float h = degrees(atan(dot(d, RT), fz)), v = degrees(asin(clamp(dot(d, UP), -1.0, 1.0)));
+    vec2 uv = vec2((h - h0)/dh + 0.5, (v - v0)/dv + 0.5)/vec2(nh, nv); if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) return 0.0;
+    return texture(cdTex, uv).r; }`;
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(600000, 600000), new THREE.ShaderMaterial({ uniforms: { ...U, gain: { value: 0.6 } },
+  vertexShader: `varying vec3 wp; void main(){ vec4 w = modelMatrix*vec4(position,1.0); wp = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: lampI + `varying vec3 wp; uniform float gain;
+    void main(){ vec3 d = wp - O; float r = length(d)/1000.0; float E = Icd(wp, O)*max(0.0, -d.y/length(d))/(r*r);
+      float fade = smoothstep(150000.0, 30000.0, length(d.xz));
+      if (fc > 0.5) { float lg = log(max(E, 1e-6))/log(10.0), t = (lg + 1.0)/4.0;   // 0,1 … 1000 lx
+        vec3 col = E < 0.1 ? vec3(0.02, 0.02, 0.035) : inferno(0.08 + 0.92*t)*decade(lg);
+        gl_FragColor = vec4(mix(vec3(0.02, 0.02, 0.035), col*0.7, fade), 1.0); return; }
+      vec3 c = vec3(0.92, 0.92, 1.0)*0.32*pow(log(1.0 + E*gain)/log(1.0 + 600.0*gain), 1.6);   // logarithmisch: 600 lx = hell
+      gl_FragColor = vec4(mix(vec3(0.012, 0.014, 0.02), pow(c, vec3(1.0/2.2)) + vec3(0.012, 0.014, 0.02), fade), 1.0); }` }));
+floor.rotation.x = -Math.PI/2; scene.add(floor);
+// Lux-Längsschnitt: senkrechte Ebene durch die Strahlachse, Beleuchtungsstärke auf eine zur Lampe gedrehte Fläche (E = I/r²)
+const luxPlane = new THREE.Mesh(new THREE.PlaneGeometry(202000, 40000), new THREE.ShaderMaterial({ uniforms: { ...U }, side: THREE.DoubleSide,
+  vertexShader: `varying vec3 wp; void main(){ vec4 w = modelMatrix*vec4(position,1.0); wp = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: lampI + `varying vec3 wp;
+    void main(){ if (wp.y < floorY) discard; vec3 d = wp - O; float r = max(length(d)/1000.0, 0.05); float E = Icd(wp, O)/(r*r);
+      float lg = log(max(E, 1e-6))/log(10.0), t = (lg + 1.0)/4.0;
+      vec3 bg = vec3(0.025, 0.025, 0.04); vec3 col = E < 0.1 ? bg : inferno(0.08 + 0.92*t)*decade(lg);
+      float gm = step(0.985, fract(wp.y/5000.0 + 0.0)) + step(0.993, fract(-wp.z/10000.0));   // Raster 5 m hoch, 10 m weit
+      gl_FragColor = vec4(mix(col, vec3(0.55), 0.35*min(gm, 1.0)), 1.0); }` }));
+luxPlane.rotation.y = Math.PI/2; luxPlane.position.set(0, 0, -99000); luxPlane.visible = false; scene.add(luxPlane);
+// Meterraster am Boden (alle 10 m)
+const gpts = []; for (let d = 0; d <= 100; d += 10) { gpts.push(-8000, 0, -d*1000, 8000, 0, -d*1000); } gpts.push(0, 0, 0, 0, 0, -100000);
+const ggeo = new THREE.BufferGeometry(); ggeo.setAttribute('position', new THREE.Float32BufferAttribute(gpts, 3));
+const grid = new THREE.LineSegments(ggeo, new THREE.LineBasicMaterial({ color: 0x2a3446 })); scene.add(grid);
+const labels = []; for (let d = 10; d <= 100; d += 10) { const c = document.createElement('canvas'); c.width = 128; c.height = 48; const g = c.getContext('2d'); g.fillStyle = '#8a93a6'; g.font = '28px system-ui'; g.fillText(d + ' m', 8, 34);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.userData.d = d; scene.add(s); labels.push(s); }
+// Dunst als Vollbild-Durchgang: Sehstrahl endet am Boden (analytisch) oder an der Lampe (Tiefe aus Vorab-Durchgang)
+const depthRT = new THREE.WebGLRenderTarget(1, 1); depthRT.depthTexture = new THREE.DepthTexture(1, 1);
+const vol = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms: { ...U, camPos: { value: camera.position }, dens: { value: 0.45 }, gain: { value: 1 }, nS: { value: 16 }, nA: { value: 1 }, hzOff: { value: 0 }, hzEx: { value: 0 },
+    invPV: { value: new THREE.Matrix4() }, dTex: { value: depthRT.depthTexture }, res: { value: new THREE.Vector2(1, 1) }, cNF: { value: new THREE.Vector2(2, 2e6) }, camFwd: { value: new THREE.Vector3() } },
+  depthTest: false, depthWrite: false, transparent: true, blending: THREE.AdditiveBlending,
+  vertexShader: `uniform mat4 invPV; varying vec3 wp; void main(){ vec4 w = invPV*vec4(position.xy, 1.0, 1.0); wp = w.xyz/w.w; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader: lampI + `varying vec3 wp; uniform vec3 camPos, camFwd; uniform float dens, gain, nS, hzOff, hzEx; uniform int nA; uniform sampler2D dTex; uniform vec2 res, cNF;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }
+    void main(){
+      vec3 rd = normalize(wp - camPos); float tmax = 400000.0;
+      float dz = texture(dTex, gl_FragCoord.xy/res).r;
+      if (dz < 1.0) { float vz = cNF.x*cNF.y/((cNF.y - cNF.x)*dz - cNF.y); tmax = min(tmax, -vz/max(dot(rd, camFwd), 1e-3)); }
+      if (rd.y < 0.0) tmax = min(tmax, (floorY - camPos.y)/rd.y);
+      // Abtastung: halb gleichwinklig um die Lampe (dort ist der Dunst am hellsten), halb logarithmisch ab Kamera; kombiniert (Balance-Heuristik)
+      float t0 = 30.0, tb = max(tmax, t0*1.01), lr = log(tb/t0), j = hash(gl_FragCoord.xy), m = nS*0.5, acc = 0.0;
+      vec3 oc = O - camPos; float tc = dot(oc, rd), D = max(length(oc - rd*tc), 3.0), aa = atan((t0 - tc)/D), ab = atan((tb - tc)/D);
+      for (float i = 0.0; i < 128.0; i += 1.0) { if (i >= nS) break;
+        float u = fract((floor(i*0.5) + j)/m + 0.5*mod(i, 2.0)/m), t = mod(i, 2.0) < 0.5 ? tc + D*tan(mix(aa, ab, u)) : t0*exp(lr*u);
+        float pE = D/((ab - aa)*(D*D + (t - tc)*(t - tc))), pL = 1.0/(t*lr);
+        vec3 p = camPos + rd*t; if (dot(p - O, FW) < 10.0) continue;
+        float s = 0.0;
+        for (int k = 0; k < 3; k++) { if (k >= nA) break;
+          float idx = floor(i*0.5)*3.0 + float(k); float uu = fract(idx*0.6180340 + 0.13), vv = fract(idx*0.7548777 + 0.31);
+          float zz = -sqrt(vv)*78.0, xx = (2.0*uu - 1.0)*63.0*sqrt(max(0.0, 1.0 - (zz/80.0)*(zz/80.0)));
+          vec3 o = O + RT*xx + UP*(zz + 38.0); vec3 dl = p - o; float rl = length(dl); float r = max(rl/1000.0, 0.04);
+          float ct = dot(dl/rl, rd), g = 0.5, ph = (1.0 - g*g)/pow(1.0 + g*g - 2.0*g*ct, 1.5);
+          s += Icd(p, o)/(r*r)*ph;
+        }
+        acc += s/float(nA)*exp(-0.02*t/1000.0)/(m*(pE + pL))/1000.0;
+      }
+      float x = acc*dens*dens*gain*3.0e-3*pow(10.0, hzEx);
+      if (fc > 0.5) { float lg = log(max(x, 1e-9))/log(10.0), t = (lg + hzOff + 2.5)/3.3;   // 3 Zehnerpotenzen relativ
+        gl_FragColor = vec4(inferno(t)*smoothstep(0.0, 0.15, t)*decade(lg), 1.0); return; }
+      vec3 c = 1.0 - exp(-vec3(1.0, 0.97, 0.92)*x);
+      gl_FragColor = vec4(pow(c, vec3(1.0/2.2)), 1.0);
+    }` }));
+vol.renderOrder = 10; vol.frustumCulled = false; scene.add(vol);
+
+// ---------- Ansichten ----------
+const views = {
+  '3d': { pos: [-1500, 900, 2500], tgt: [300, -300, -3000], hint: '' },
+  cut: { pos: [420, -30, -10], tgt: [0, -40, -10], clip: true, hint: 'Schnitt durch die Mitte: Block (Alu), Stäbe, Hubmagnet in der Tasche' },
+  beam: { hz: 0.7, ex: 0.8, pos: [92000, 1500, -36000], tgt: [0, -600, -36000], hint: 'Seitlich auf den Strahl, Raster alle 10 m' },
+  front: { pos: [-500, 800, 1800], tgt: [0, -700, -40000], hint: 'Blick über die Lampe die Straße entlang' },
+};
+function setView(v) { S.view = v; if (v === 'beam' && U.fc.value) setTimeout(() => setLux(true)); const p = views[v]; vol.material.uniforms.hzOff.value = p.hz || 0; vol.material.uniforms.hzEx.value = p.ex ?? -1.6; camera.position.set(...p.pos); controls.target.set(...p.tgt); controls.update();
+  $('clip').checked = S.clip = !!p.clip; applyClip(); $('hint').textContent = (p.hint ? p.hint + '  ·  ' : '') + 'Ziehen: drehen · Scrollen/Zwei Finger: Zoom zum Zeiger · ⇧ + Ziehen: verschieben';
+  document.querySelectorAll('#cam button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
+function applyClip() { dirty(); Object.values(mats).forEach(m => { m.clippingPlanes = S.clip ? [clipPlane] : []; m.needsUpdate = true; }); }
+
+// ---------- Kennwerte + Diagramm ----------
+let lowProf = null;
+function kpis() {
+  const prof = profile(cur), at = v => { const x = (v - Bj.v0)/Bj.dv, i = Math.floor(x), f = x - i; return prof[i]*(1 - f) + prof[i + 1]*f; };
+  let mx = 0; for (let k = 0; k < N; k++) mx = Math.max(mx, cur[k]);
+  let top = -99; for (let iv = NV - 1; iv >= 0; iv--) if (prof[iv] > 1000) { top = Bj.v0 + iv*Bj.dv; break; }
+  const tilt = S.tilt, hm = S.mount/1000; let dmax = 0;
+  for (let d = 2; d <= 400; d += 0.5) { const v = -Math.atan(hm/d)*180/Math.PI - tilt; const E = Ilook(cur, 0, v)*hm/(d*d*d)*Math.cos(Math.atan(hm/d)) ; if (E >= 1) dmax = d; }
+  const vp = Math.atan((1 - hm)/100)*180/Math.PI - tilt, Ep = Ilook(cur, 0, vp)/(100*100);
+  $('k1').textContent = fmt(mx/1000, 1) + ' kcd'; $('k2').textContent = fmt(at(0 - tilt)/1000, 1) + ' kcd'; $('k3').textContent = fmt(at(4 - tilt)/1000, 1) + ' kcd';
+  $('k4').textContent = top > -99 ? (top + tilt >= 0 ? '+' : '') + fmt(top + tilt, 1) + '°' : '–'; $('k5').textContent = fmt(dmax, 0) + ' m'; $('k6').textContent = fmt(Ep, 2) + ' lx';
+  drawChart(prof);
+}
+function drawChart(prof) {
+  const c = $('chart'), W = c.clientWidth*devicePixelRatio, H = c.clientHeight*devicePixelRatio; c.width = W; c.height = H; const g = c.getContext('2d');
+  const vmin = -10, vmax = 10, f = S.lm/1000; const lp = lowProf.map(x => x*f);
+  let ym = 0; for (let iv = 0; iv < NV; iv++) { const v = Bj.v0 + iv*Bj.dv; if (v >= vmin && v <= vmax) ym = Math.max(ym, prof[iv], lp[iv]); } ym *= 1.1;
+  const X = v => 34*devicePixelRatio + (v - vmin)/(vmax - vmin)*(W - 44*devicePixelRatio), Y = y => H - 22*devicePixelRatio - y/ym*(H - 34*devicePixelRatio);
+  g.strokeStyle = '#232a38'; g.fillStyle = '#8a93a6'; g.font = `${11*devicePixelRatio}px system-ui`; g.lineWidth = 1;
+  for (let v = vmin; v <= vmax; v += 2) { g.beginPath(); g.moveTo(X(v), 8); g.lineTo(X(v), H - 22*devicePixelRatio); g.stroke(); g.fillText((v > 0 ? '+' : '') + v + '°', X(v) - 8*devicePixelRatio, H - 6*devicePixelRatio); }
+  g.strokeStyle = '#5a6577'; g.beginPath(); g.moveTo(X(-S.tilt), 8); g.lineTo(X(-S.tilt), H - 22*devicePixelRatio); g.stroke();
+  g.fillText(fmt(ym/1000, 0) + ' kcd', 2, 16*devicePixelRatio);
+  const line = (arr, col, w) => { g.strokeStyle = col; g.lineWidth = w*devicePixelRatio; g.beginPath(); let first = true;
+    for (let iv = 0; iv < NV; iv++) { const v = Bj.v0 + iv*Bj.dv + S.tilt; if (v < vmin || v > vmax) continue; const x = X(v), y = Y(arr[iv]); if (first) { g.moveTo(x, y); first = false; } else g.lineTo(x, y); } g.stroke(); };
+  line(lp, '#5a6577', 1.5); line(prof, '#ffc46b', 2.2);
+}
+
+// ---------- UI ----------
+const LEVELS = [[12, 1], [24, 1], [48, 2], [96, 3], [128, 3]]; let q = 0; function dirty() { q = 0; }
+function update() { dirty();
+  $('dy').value = S.dy; $('dyO').textContent = fmt(S.dy, 1) + ' mm'; $('lmO').textContent = fmt(S.lm) + ' lm'; $('hzO').textContent = fmt(S.haze*100) + ' %'; $('mhO').textContent = fmt(S.mount/1000, 2) + ' m';
+  moving.forEach(o => o.position.z = o.userData.z0 + S.dy);
+  mixTable(); vol.material.uniforms.dens.value = S.haze; setAim(); kpis();
+  $('state').textContent = S.dy < 0.05 ? 'Abblendlicht – Block bündig' : S.dy > 5.95 ? 'Fernlicht – Block 6 mm zurück' : `Block ${fmt(S.dy, 1)} mm zurück (Zwischenstellung)`;
+  $('bLo').setAttribute('aria-pressed', String(S.dy < 0.05)); $('bHi').setAttribute('aria-pressed', String(S.dy > 5.95));
+}
+let anim = null;
+function goTo(target) { const a = S.dy, t0 = performance.now(); cancelAnimationFrame(anim);
+  const step = t => { const k = Math.min(1, (t - t0)/180); S.dy = a + (target - a)*(1 - Math.pow(1 - k, 3)); update(); if (k < 1) anim = requestAnimationFrame(step); }; anim = requestAnimationFrame(step); }
+$('dy').addEventListener('input', e => { S.dy = +e.target.value; update(); });
+$('bLo').onclick = () => goTo(0); $('bHi').onclick = () => goTo(6);
+$('lm').addEventListener('input', e => { S.lm = +e.target.value; update(); });
+$('hz').addEventListener('input', e => { S.haze = +e.target.value; update(); });
+$('mh').addEventListener('input', e => { S.mount = +e.target.value*1000; update(); });
+$('clip').addEventListener('change', e => { S.clip = e.target.checked; applyClip(); });
+document.querySelectorAll('#cam button').forEach(b => b.onclick = () => setView(b.dataset.v));
+function setLux(on) { $('lux').checked = S.lux = on; luxPlane.visible = on; $('leg').style.display = on || U.fc.value ? 'block' : 'none'; vol.userData.off = on; dirty(); }
+$('lux').addEventListener('change', e => setLux(e.target.checked));
+function setMode(m) { U.fc.value = m; if (m && S.view === 'beam') setLux(true); if (!m) setLux(false); $('leg').style.display = m ? 'block' : 'none'; document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === m))); dirty(); }
+document.querySelectorAll('#mode button').forEach(b => b.onclick = () => setMode(+b.dataset.m));
+{ const g = $('legc').getContext('2d'), C = [[0.0002189,0.0016510,-0.0194809],[0.1065134,0.5639564,3.9327124],[11.6024931,-3.9728540,-15.9423941],[-41.7039961,17.4363989,44.3541452],[77.1629357,-33.4023589,-81.8073093],[-71.3194282,32.6260643,73.2095199],[25.1311262,-12.2426690,-23.0703250]];
+  for (let x = 0; x < 230; x++) { const t = 0.08 + 0.92*x/229, c = [0, 1, 2].map(k => { let v = 0; for (let i = 6; i >= 0; i--) v = v*t + C[i][k]; return Math.round(255*Math.min(1, Math.max(0, v))); });
+    g.fillStyle = `rgb(${c})`; g.fillRect(x, 0, 1, 12); } }
+addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); goTo(S.dy > 3 ? 0 : 6); } });
+
+lowProf = profile(TABS[0]);
+function resize() { const w = innerWidth - 320, h = innerHeight; renderer.setSize(w, h, false); const pr = renderer.getPixelRatio(); depthRT.setSize(Math.round(w*pr), Math.round(h*pr)); vol.material.uniforms.res.value.set(Math.round(w*pr), Math.round(h*pr)); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+addEventListener('resize', () => { resize(); kpis(); dirty(); }); resize();
+setView('3d'); update(); $('load').remove(); if (!window.modelReady) { const m = document.createElement('div'); m.id = 'mload'; m.textContent = 'Modell lädt …'; m.style.cssText = 'position:fixed;left:12px;bottom:28px;color:var(--mut);font-size:12px'; document.body.append(m); gltfP.then(() => m.remove(), e => { m.textContent = 'Modell konnte nicht geladen werden: ' + e.message; m.style.color = '#f88'; }); }
+renderer.setAnimationLoop(() => {
+  if (controls.update()) { dirty(); const d = camera.position.distanceTo(controls.target); camera.near = Math.max(2, d/2000); camera.updateProjectionMatrix(); }
+  if (q >= LEVELS.length) return;   // fertig verfeinert: nichts mehr rechnen
+  const L = LEVELS[q]; vol.material.uniforms.nS.value = L[0]; vol.material.uniforms.nA.value = L[1]; q++;
+  $('q').textContent = q < LEVELS.length ? `Dunst wird verfeinert … ${q}/${LEVELS.length}` : '';
+  vol.material.uniforms.camPos.value.copy(camera.position);
+  const k = Math.max(0.6, camera.position.distanceTo(controls.target)/40000);
+  labels.forEach(s => { s.position.set(8800, U.floorY.value + 200, -s.userData.d*1000); s.scale.set(2400*k, 900*k, 1); s.visible = S.view !== 'cut'; });
+  // Tiefe nur der Lampe für das Strahlende im Dunst
+  vol.visible = floor.visible = grid.visible = luxPlane.visible = false; labels.forEach(s => { s.userData.v = s.visible; s.visible = false; });
+  renderer.setRenderTarget(depthRT); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null);
+  vol.visible = !vol.userData.off; floor.visible = grid.visible = true; luxPlane.visible = !!S.lux; labels.forEach(s => s.visible = s.userData.v);
+  const vu = vol.material.uniforms; camera.updateMatrixWorld(); vu.invPV.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
+  vu.cNF.value.set(camera.near, camera.far); camera.getWorldDirection(vu.camFwd.value);
+  renderer.render(scene, camera);
+});
+window.simReady = true;
+</script></body></html>

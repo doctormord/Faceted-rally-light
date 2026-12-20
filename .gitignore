@@ -1,0 +1,14 @@
+# Raytracer-Bildcaches (mehrere 100 MB je Geometrie, werden beim Optimieren erzeugt)
+optics/*.npz
+optics/trace
+optics/raster
+optics/_*.json
+optics/_*.bin
+optics/_*.pgm
+optics/_*.txt
+optics/render/
+optics/w*.log
+benchmark/out/
+__pycache__/
+*.pyc
+.DS_Store

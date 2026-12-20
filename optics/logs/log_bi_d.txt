@@ -1,0 +1,8 @@
+Block: 12 Paare, 57 % des Lichtstroms; ALPHA 1.0, Hub -6.0 mm
+start 0.0011830396965513365
+sweep 0 E 0.0 geändert 31
+sweep 1 E 0.0 geändert 14
+sweep 2 E 0.0 geändert 7
+sweep 3 E 0.0 geändert 1
+sweep 4 E 0.0 geändert 0
+geschrieben design_bi_d400000.json

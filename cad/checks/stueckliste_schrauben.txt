@@ -1,0 +1,23 @@
+Stückliste Schrauben und Normteile (Reflektor v12)
+
+Verbindung                  Anz.  Schraube                     Klemmlänge Gewindetiefe   Länge  Einschraub.  Hinweis
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Kühlkörper → Reflektor         8  ISO 4762 (Zylinderkopf) M3      14.4 mm       6.5 mm  M3×20       5.6 mm  Kopf im Freistich Ø9 zwischen den Rippen; Messing-Einschmelzmutter M3×5,7 in Ø4,5
+Klemmrahmen → Frontring       10  ISO 7380 (Linsenkopf) M3         2.0 mm       6.5 mm  M3×8        6.0 mm  Messing-Einschmelzmutter M3×5,7 in Ø4,5
+Halteleisten → Kühlkörper      6  ISO 7380 (Linsenkopf) M3         1.0 mm       7.0 mm  M3×6        5.0 mm  Gewinde direkt im Alu; Kopf 1,65 mm im Freistich Ø7
+LED → Cu-Schlitten             2  ISO 7380 (Linsenkopf) M3         2.0 mm       6.0 mm  M3×6        4.0 mm  Gewinde direkt im Kupfer; Platine 2 mm
+
+Schrauben: Edelstahl A4. In Alu-Gewinde mit Montagepaste (z. B. Tef-Gel) gegen Kontaktkorrosion; Kühlkörper eloxieren.
+Einschmelzmuttern: Messing M3 × 5,7, Bohrung Ø4,5 × 6,5 tief, Mindestwand im ASA 3 mm (siehe schraubverbindungen_pruefung.txt).
+
+Weitere Normteile:
+  1× Schubstange Ø3 h8 Edelstahl, ca. 56 mm, ein Ende M3 × 5 (in den Schlitten, mit Schraubensicherung)
+  1× O-Ring 2,8 × 1,0 FKM (Stangendichtung) + 1× Gewindestift M6 × 6, auf Ø3,2 durchgebohrt, als Druckschraube
+  1× Druckfeder (Rückstellung auf Abblendlicht, außen auf der Stange) + Bowdenzug
+  1× Druckausgleichselement M6 × 0,75 (z. B. Gore PolyVent XS)
+  1× Kabelverschraubung M8 × 1 (im Reflektorkörper hinten)
+  Silikon-Rundschnur Ø2,5 mm: ca. 340 mm oben (Kühlkörper), ca. 380 mm vorn (Scheibe)
+  1× Frontscheibe PC 3 mm, hartbeschichtet, beidseitig entspiegelt (frontscheibe_pc_3mm.dxf)
+  1× Klemmrahmen Alu 2 mm, eloxiert (klemmrahmen_alu_2mm.dxf)
+  2× Halteleiste Federstahl rostfrei 1.4310, 1 mm, leicht vorgebogen
+  1× Schlitten Cu-ETP 46 × 30 × 8 mm, Gleitfläche plan; nicht aushärtende Wärmeleitpaste

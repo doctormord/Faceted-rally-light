@@ -1,0 +1,3131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rallye 9-Layer DSP Soundgenerator</title>
+  <style>
+    :root {
+      --bg-0: #080c13;
+      --bg-1: #0f1622;
+      --bg-2: #151f30;
+      --bg-3: #1c2940;
+      --border: #223047;
+      --border-hi: #34496b;
+      --text-0: #f1f5f9;
+      --text-1: #94a3b8;
+      --text-2: #64748b;
+      --accent: #f97316;
+      --accent-hi: #fb923c;
+      --accent-dim: rgba(249, 115, 22, 0.14);
+      --green: #22c55e;
+      --red: #ef4444;
+      --blue: #3b82f6;
+      --cyan: #22d3ee;
+      --purple: #a855f7;
+      --amber: #f59e0b;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #152134 0%, var(--bg-0) 60%);
+      color: var(--text-0);
+      min-height: 100vh;
+      line-height: 1.4;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 768px) {
+      .app { padding: 20px 22px 40px; }
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(180deg, rgba(21, 31, 48, 0.94), rgba(15, 22, 34, 0.96));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f97316, #dc2626);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: -0.4px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.32);
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand h1 {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      line-height: 1.25;
+    }
+
+    .brand p {
+      font-size: 11.5px;
+      color: var(--text-1);
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 640px) {
+      .actions { width: 100%; }
+      .actions .btn { flex: 1 1 auto; justify-content: center; }
+    }
+
+    .engine-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(8, 12, 19, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-1);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .engine-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-2);
+    }
+
+    .engine-pill.live {
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #bbf7d0;
+    }
+
+    .engine-pill.live .dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-2);
+      color: var(--text-0);
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: 0.35px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--bg-3); border-color: #4b658d; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border-color: #fb923c;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.28);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #fb923c, #f97316); }
+
+    .btn-primary.running {
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      border-color: #f87171;
+      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.28);
+    }
+
+    .btn-demo.active {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      border-color: #4ade80;
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(34, 197, 94, 0.28);
+    }
+
+    .btn-accent {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+    }
+    .btn-accent:hover { background: rgba(245, 158, 11, 0.24); }
+
+    /* MAIN 2-COLUMN WORKSPACE (Stacks cleanly to 1 column on mobile/tablet) */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(17, 25, 39, 0.96), rgba(12, 18, 29, 0.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-0);
+      line-height: 1.25;
+    }
+
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--text-1);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .mode-badge {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(21, 31, 48, 0.9);
+      border: 1px solid var(--border-hi);
+      color: var(--text-1);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .mode-badge.active {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+
+    /* TACHOMETER INSET BOX */
+    .tacho-box {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #tachoCanvas {
+      width: 100%;
+      max-width: 360px;
+      height: auto;
+      display: block;
+    }
+
+    /* 2x2 TELEMETRY GRID */
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tele-card {
+      background: rgba(15, 23, 36, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .tele-lbl {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.75px;
+      text-transform: uppercase;
+      color: var(--text-1);
+      line-height: 1.3;
+    }
+
+    .tele-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-0);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tele-val.cyan { color: var(--cyan); }
+    .tele-val.green { color: var(--green); }
+    .tele-val.orange { color: var(--accent-hi); }
+    .tele-val.red { color: var(--red); }
+
+    /* OSCILLOSCOPE INSET BOX */
+    .scope-box {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px;
+      position: relative;
+    }
+
+    #scopeCanvas {
+      width: 100%;
+      height: 86px;
+      display: block;
+      border-radius: 6px;
+      background: #070b11;
+    }
+
+    .scope-tag {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--text-2);
+      pointer-events: none;
+    }
+
+    /* 3x2 DRIVING CONTROLS GRID */
+    .drive-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .drive-btn {
+      appearance: none;
+      border: 1px solid var(--border-hi);
+      background: linear-gradient(180deg, #172336, #101827);
+      color: var(--text-0);
+      border-radius: 11px;
+      padding: 13px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.06s ease, border-color 0.1s ease, background 0.1s ease;
+    }
+
+    .drive-btn:hover { border-color: #4f6a94; }
+    .drive-btn:active { transform: translateY(1px); }
+
+    .drive-btn .d-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .drive-btn .d-key {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-1);
+      background: rgba(8, 12, 19, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 8px;
+    }
+
+    .drive-btn.throttle.pressed {
+      background: linear-gradient(180deg, rgba(34, 197, 94, 0.34), rgba(21, 128, 61, 0.24));
+      border-color: #4ade80;
+      transform: translateY(1px);
+    }
+
+    .drive-btn.brake.pressed {
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.34), rgba(153, 27, 27, 0.24));
+      border-color: #f87171;
+      transform: translateY(1px);
+    }
+
+    .drive-btn.clutch.pressed {
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.34), rgba(30, 64, 175, 0.24));
+      border-color: #60a5fa;
+      transform: translateY(1px);
+    }
+
+    .drive-btn.gear-hit {
+      border-color: var(--accent);
+      background: rgba(249, 115, 22, 0.2);
+    }
+
+    /* CONFIGURATION CARD CONTROLS */
+    .config-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .section-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.75px;
+      text-transform: uppercase;
+      color: var(--text-1);
+    }
+
+    .segmented {
+      display: grid;
+      gap: 6px;
+      background: var(--bg-0);
+      padding: 5px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+    }
+
+    .segmented.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .segmented.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .seg-btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--text-1);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.25;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn:hover { color: var(--text-0); background: rgba(255, 255, 255, 0.04); }
+
+    .seg-btn.active {
+      background: rgba(249, 115, 22, 0.13);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(249, 115, 22, 0.16);
+    }
+
+    /* FULL-WIDTH STACKED SLIDERS */
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .slider-card {
+      background: rgba(15, 23, 36, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-name {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: var(--text-1);
+    }
+
+    .slider-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-0);
+    }
+
+    .slider-val.accent { color: var(--accent-hi); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #233148;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #fff7ed;
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2.5px solid #fff7ed;
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+      cursor: pointer;
+    }
+
+    .status-banner {
+      background: var(--bg-0);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-1);
+      line-height: 1.4;
+    }
+
+    /* 9-LAYER MIXER */
+    .mixer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1040px) {
+      .mixer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 660px) {
+      .mixer-grid { grid-template-columns: 1fr; }
+    }
+
+    .layer-card {
+      background: rgba(15, 23, 36, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .layer-card.muted { opacity: 0.45; }
+    .layer-card.soloed {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.25);
+    }
+
+    .layer-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .layer-name-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-0);
+    }
+
+    .layer-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .layer-desc {
+      font-size: 12px;
+      color: var(--text-1);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    .sm-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sm-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-2);
+      color: var(--text-1);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .sm-btn:hover { color: var(--text-0); border-color: #5b77a3; }
+    .sm-btn.solo.active { background: #f97316; border-color: #fdba74; color: #fff; }
+    .sm-btn.mute.active { background: #dc2626; border-color: #fca5a5; color: #fff; }
+
+    .meter-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #182336;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.04s linear;
+    }
+
+    .layer-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .layer-pct {
+      min-width: 40px;
+      text-align: right;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-1);
+    }
+
+    .btn-reset-mixer {
+      padding: 9px 13px;
+      font-size: 12px;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">DSP</div>
+        <div class="brand-text">
+          <h1>Rallye 9-Layer DSP Soundgenerator</h1>
+          <p>Samplefreie Echtzeit-Synthese · WRC / Gruppe B / Boxer &amp; Trabant 800 RS 2T</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="engine-pill" id="audioStatusPill">
+          <span class="dot"></span>
+          <span id="audioStatusText">BEREIT</span>
+        </div>
+        <button class="btn btn-primary" id="btnStartStop">▶ MOTOR STARTEN</button>
+        <button class="btn btn-demo" id="btnAutoDemo">🏁 AUTO-RALLYE DEMO</button>
+        <button class="btn btn-accent" id="btnFlatShift">⚡ FLAT-SHIFT TEST</button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <section class="main-grid">
+      <!-- CARD 1: ECHTZEIT-TELEMETRIE & AUDIO-ANALYSE + FAHRPULT -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Echtzeit-Telemetrie &amp; Audio-Analyse</div>
+            <div class="card-sub">Drehzahl, Ladedruck, Lastzustand &amp; Live-Oszilloskop</div>
+          </div>
+          <div class="mode-badge" id="driveModeBadge">MANUELL</div>
+        </div>
+
+        <div class="tacho-box">
+          <canvas id="tachoCanvas" width="380" height="310"></canvas>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="tele-card">
+            <div class="tele-lbl">Ladedruck (Boost)</div>
+            <div class="tele-val cyan" id="valBoost">0.00 bar</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">Drehmoment-Last</div>
+            <div class="tele-val cyan" id="valLoad">0 %</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">Geschwindigkeit</div>
+            <div class="tele-val" id="valKmh">0 km/h</div>
+          </div>
+          <div class="tele-card">
+            <div class="tele-lbl">Zündunterbrechung</div>
+            <div class="tele-val green" id="valCut">NORMAL</div>
+          </div>
+        </div>
+
+        <div class="scope-box">
+          <span class="scope-tag" id="lblDspMode">AudioWorklet · DSP</span>
+          <canvas id="scopeCanvas" width="440" height="90"></canvas>
+        </div>
+
+        <div class="drive-grid">
+          <button class="drive-btn throttle" id="btnThrottle">
+            <span class="d-title">GAS</span>
+            <span class="d-key">W / ↑</span>
+          </button>
+          <button class="drive-btn brake" id="btnBrake">
+            <span class="d-title">BREMSE</span>
+            <span class="d-key">S / ↓</span>
+          </button>
+          <button class="drive-btn clutch" id="btnClutch">
+            <span class="d-title">KUPPLUNG</span>
+            <span class="d-key">SPACE</span>
+          </button>
+          <button class="drive-btn" id="btnGearDown">
+            <span class="d-title">GANG −</span>
+            <span class="d-key">Q</span>
+          </button>
+          <button class="drive-btn" id="btnGearUp">
+            <span class="d-title">GANG +</span>
+            <span class="d-key">E</span>
+          </button>
+          <button class="drive-btn" id="btnNeutral">
+            <span class="d-title">LEERLAUF</span>
+            <span class="d-key">N</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CARD 2: FAHRZEUG- & AKUSTIK-KONFIGURATION -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Fahrzeug- &amp; Akustik-Konfiguration</div>
+            <div class="card-sub">Motorkonzept, Kameraposition, Turbo-Ventil &amp; Untergrund</div>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <div class="section-lbl">Motorkonzept (Zündordnung)</div>
+          <div class="segmented cols-2" id="segLayout">
+            <button class="seg-btn active" data-val="INLINE4">4-Zyl WRC</button>
+            <button class="seg-btn" data-val="INLINE5">5-Zyl Gruppe B</button>
+            <button class="seg-btn" data-val="BOXER4">4-Zyl Boxer UEL</button>
+            <button class="seg-btn" data-val="TRABI2T">Trabant 800 RS 2T</button>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <div class="section-lbl">Kamera-Mix &amp; Raumakustik</div>
+          <div class="segmented cols-3" id="segCam">
+            <button class="seg-btn active" data-val="COCKPIT">Cockpit<br>(Onboard)</button>
+            <button class="seg-btn" data-val="HOOD">Motorhaube</button>
+            <button class="seg-btn" data-val="CHASE">Außen<br>(Chase)</button>
+          </div>
+        </div>
+
+        <div class="config-section">
+          <div class="section-lbl">Turbo-Ablasscharakter</div>
+          <div class="segmented cols-2" id="segTurbo">
+            <button class="seg-btn active" data-val="SURGE">Rallye Flutter<br>(Surge)</button>
+            <button class="seg-btn" data-val="BOV">Standard BOV<br>Zischen</button>
+          </div>
+        </div>
+
+        <div class="sliders-stack">
+          <div class="slider-card">
+            <div class="slider-top">
+              <span class="slider-name">Motorleistung</span>
+              <span class="slider-val accent" id="lblPower">300 PS</span>
+            </div>
+            <input type="range" id="slPower" min="26" max="600" value="300" />
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-top">
+              <span class="slider-name">Schotter</span>
+              <span class="slider-val" id="lblGravel">65%</span>
+            </div>
+            <input type="range" id="slGravel" min="0" max="100" value="65" />
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-top">
+              <span class="slider-name">ALS / Backfire</span>
+              <span class="slider-val" id="lblAls">75%</span>
+            </div>
+            <input type="range" id="slAls" min="0" max="100" value="75" />
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-top">
+              <span class="slider-name">Master Pegel</span>
+              <span class="slider-val" id="lblMaster">85%</span>
+            </div>
+            <input type="range" id="slMaster" min="0" max="120" value="85" />
+          </div>
+        </div>
+
+        <div class="status-banner" id="stageStatusText">
+          Klicke auf „MOTOR STARTEN“ oder direkt auf „AUTO-RALLYE DEMO“, um die 9-Layer-DSP-Engine live zu hören.
+        </div>
+      </div>
+    </section>
+
+    <!-- CARD 3: 9-LAYER LIVE-DSP-MIXER -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">9-Layer Live-DSP-Mixer</div>
+          <div class="card-sub">Jeden einzelnen Akustik-Layer isolieren (Solo), stummschalten (Mute) oder im Pegel abmischen</div>
+        </div>
+        <button class="btn btn-reset-mixer" id="btnResetMixer">Mixer<br>zurücksetzen</button>
+      </div>
+      <div class="mixer-grid" id="mixerGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SHARED REAL-TIME DSP ENGINE CLASS (Runs inside AudioWorklet OR Fallback)
+    // =========================================================================
+    function createRallyDSPEngineClass() {
+      return class RallyDSPEngine {
+        constructor(sampleRate) {
+          this.sr = sampleRate || 48000;
+          this.dt = 1.0 / this.sr;
+
+          // Fixed default mixer gains (matching user's calibrated preset)
+          this.layerGains = [1.00, 1.23, 0.95, 0.90, 0.27, 0.90, 1.13, 0.80, 0.90];
+          this.layerMute = [false, false, false, false, false, false, false, false, false];
+          this.layerSolo = [false, false, false, false, false, false, false, false, false];
+          this.layerLevels = new Float32Array(9);
+
+          // Target telemetry parameters
+          this.target = {
+            rpm: 1050.0,
+            maxRpm: 8200.0,
+            throttle: 0.0,
+            torqueLoad: 0.0,
+            gear: 1,
+            wheelRpm: 0.0,
+            clutch: 0.0,
+            ignitionCut: false,
+            gravel: 0.65,
+            alsAmount: 0.75,
+            cameraMode: 'COCKPIT',
+            engineLayout: 'INLINE4',
+            turboMode: 'SURGE',
+            masterGain: 0.85
+          };
+
+          // Smoothed telemetry states
+          this.smRpm = 1050.0;
+          this.smThrottle = 0.0;
+          this.smLoad = 0.0;
+          this.smWheelRpm = 0.0;
+          this.smClutch = 0.0;
+          this.smGravel = 0.65;
+          this.smAls = 0.75;
+          this.smMaster = 0.85;
+
+          // Drivetrain lash damped spring-mass oscillator
+          this.prevLoadForLash = 0.0;
+          this.lashPos = 0.0;
+          this.lashVel = 0.0;
+
+          // Turbo shaft inertia & boost state
+          this.turboRpmNorm = 0.04;
+          this.boostPsi = 0.0;
+          this.prevThrottleForSurge = 0.0;
+          this.surgeEnv = 0.0;
+          this.surgeLfoPhase = 0.0;
+          this.surgeRate = 18.0;
+          this.surgeBpS1 = 0.0;
+          this.surgeBpS2 = 0.0;
+          this.turboPhase = 0.0;
+          this.turboHpPrev = 0.0;
+          this.turboHpOut = 0.0;
+
+          // Fast Xorshift32 PRNG
+          this.rng = 0x12345678;
+
+          // Master 0.5-order phase accumulator & smoothly interpolated jitter
+          this.phaseHalf = 0.0;
+          this.prevFirePhase = 0.0;
+          this.cycleAmpJitter = 1.0;
+          this.cycleAmpTarget = 1.0;
+          this.cyclePitchJitter = 1.0;
+          this.cyclePitchTarget = 1.0;
+
+          // Rev-limiter / Flat-shift Ignition Cut gate (ramped -> zero clicks)
+          this.cutPhase = 0.0;
+          this.cutGate = 1.0;
+          this.cutGateTarget = 1.0;
+
+          // --- TRABANT 601 / 800 RS 2-STROKE HYBRID MODEL ---
+          // 1) Independent per-cylinder crankcase scavenging & misfire state (idle & overrun)
+          this.trabiCylToggle = 0;
+          this.trCylCharge = [0.75, 0.28];
+          this.trCylCool = [0, 1];
+          this.trabiChuffEnv = 0.0;
+          this.trabiChuffLp = 0.0;
+
+          // 2) 4-voice exhaust-port blowdown pulse + hot-gas blast pool
+          this.trPulses = [];
+          for (let i = 0; i < 4; i++) {
+            this.trPulses.push({
+              active: false,
+              age: 0.0,
+              dur: 0.0055,
+              amp: 0.0,
+              cyl: 0,
+              gasEnv: 0.0,
+              gasDecay: 0.0045,
+              gasLp: 0.0,
+              gasHpPrev: 0.0,
+              gasHpOut: 0.0
+            });
+          }
+          this.trPulseCursor = 0;
+
+          // 3) 26-ms Diffuse Sheet-Metal Muffler (Multi-Tap FIR, ZERO feedback -> hollow "Coladosen-Pöng", zero jaw harp!)
+          this.trFirLen = Math.max(256, Math.ceil(this.sr * 0.032));
+          this.trFirBuf = new Float32Array(this.trFirLen);
+          this.trFirLpBuf = new Float32Array(this.trFirLen);
+          this.trFirIdx = 0;
+          this.trFirLpState = 0.0;
+          // Y-manifold cylinder-specific early reflection (~1.72 ms vs ~2.04 ms -> subtle two-tone "pöng / teng")
+          this.trYTapA = Math.max(6, Math.floor(this.sr * 0.00172));
+          this.trYTapB = Math.max(6, Math.floor(this.sr * 0.00204));
+          // 22 non-periodic diffuse reflections across 1.45 ms .. 26.95 ms (early bright tin + late hollow cavity)
+          const firSpec = [
+            // [delayMs, gain, useDampedLp]
+            [1.45, -0.34, false], [2.21,  0.29, false], [2.97, -0.26, false], [3.81,  0.24, false],
+            [4.73, -0.22, false], [5.68,  0.20, false], [6.71, -0.18, false], [7.84,  0.16, false],
+            [9.06, -0.15, false], [10.37, 0.13, false],
+            [11.78, -0.14, true], [13.24,  0.13, true], [14.79, -0.11, true], [16.41,  0.10, true],
+            [18.12, -0.09, true], [19.89,  0.08, true], [21.74, -0.07, true], [23.58,  0.06, true],
+            [25.27, -0.05, true], [26.95,  0.04, true]
+          ];
+          this.trFirTaps = firSpec.map(([ms, g, lp]) => ({
+            d: Math.min(this.trFirLen - 2, Math.max(4, Math.floor(this.sr * ms * 0.001))),
+            g,
+            lp
+          }));
+
+          // 4) Broad, heavily damped (low-Q, non-ringing) tin-exhaust tonal shaping
+          this.trHp1Prev = 0.0; this.trHp1Out = 0.0;
+          this.trBodyS1 = 0.0;  this.trBodyS2 = 0.0;
+          this.trMidS1 = 0.0;   this.trMidS2 = 0.0;
+          this.trBiteS1 = 0.0;  this.trBiteS2 = 0.0;
+          this.trAirLp = 0.0;
+          this.trPostHpPrev = 0.0; this.trPostHpOut = 0.0;
+          this.trExhHpPrev = 0.0;  this.trExhHpOut = 0.0;
+          this.trFanBpS1 = 0.0; this.trFanBpS2 = 0.0;
+          this.trClatterS1 = 0.0; this.trClatterS2 = 0.0;
+
+          // Layer 2: Overrun flutter LFO
+          this.overrunLfoPhase = 0.0;
+
+          // Layer 3: Damped exhaust pipe delay (max fb 0.22, 900 Hz LPF -> NO cowbell)
+          this.pipeLen = Math.max(32, Math.floor(this.sr / 112.0));
+          this.pipeBuf = new Float32Array(this.pipeLen);
+          this.pipeIdx = 0;
+          this.pipeLp = 0.0;
+          this.exhF1s1 = 0.0; this.exhF1s2 = 0.0;
+          this.exhF2s1 = 0.0; this.exhF2s2 = 0.0;
+          this.exhF3s1 = 0.0; this.exhF3s2 = 0.0;
+          this.exhGasBpS1 = 0.0; this.exhGasBpS2 = 0.0;
+
+          // Layer 4: 4-Voice ALS / Backfire Pool (toneless sub-punch + crack + rumble -> ZERO "pio-pio")
+          this.alsVoices = [];
+          for (let i = 0; i < 4; i++) {
+            this.alsVoices.push({
+              active: false,
+              subEnv: 0.0,
+              crackEnv: 0.0,
+              rumbleEnv: 0.0,
+              subLp1: 0.0,
+              subLp2: 0.0,
+              crackHpPrev: 0.0,
+              crackHpOut: 0.0,
+              crackLp: 0.0,
+              rumbleLp: 0.0,
+              subDecay: 0.032,
+              crackDecay: 0.012,
+              rumbleDecay: 0.075,
+              gain: 1.0
+            });
+          }
+          this.highLoadTimer = 0.0;
+          this.alsCooldown = 0.0;
+
+          // Layer 5: Cylinder-Pulsed Carbon Airbox (NO constant carpet-hiss)
+          this.airPulseEnv = 0.0;
+          this.airGulpEnv = 0.0;
+          this.prevThrottleForGulp = 0.0;
+          this.airTurbLp = 0.0;
+          this.airR1s1 = 0.0; this.airR1s2 = 0.0;
+          this.airR2s1 = 0.0; this.airR2s2 = 0.0;
+          this.airR3s1 = 0.0; this.airR3s2 = 0.0;
+
+          // Layer 7: Straight-Cut Dogbox Steel Grind & Body Rumble (NO alternator whine)
+          this.gearMeshPhase = 0.0;
+          this.gearDiffPhase = 0.0;
+          this.gearPrevPhase = 0.0;
+          this.gearToothRand = 1.0;
+          this.gearPhaseDisp = 0.0;
+          this.gearDispLp = 0.0;
+          this.gearGrindLp = 0.0;
+          this.gearGrindHpPrev = 0.0;
+          this.gearGrindHpOut = 0.0;
+          this.gearBodyS1 = 0.0; this.gearBodyS2 = 0.0;
+          this.gearRattleLp = 0.0;
+          this.gearCase1s1 = 0.0; this.gearCase1s2 = 0.0;
+          this.gearCase2s1 = 0.0; this.gearCase2s2 = 0.0;
+          this.gearOutHpPrev = 0.0; this.gearOutHpOut = 0.0;
+          this.gearOutLp1 = 0.0; this.gearOutLp2 = 0.0;
+          this.lastGear = 1;
+          this.shiftClunkEnv = 0.0;
+          this.shiftClickEnv = 0.0;
+          this.shiftThudLp = 0.0;
+          this.shiftClickBpS1 = 0.0; this.shiftClickBpS2 = 0.0;
+
+          // Layer 8: Mechanical / Valvetrain (summed AFTER saturation -> zero IMD crackle)
+          this.valvePhase = 0.0;
+          this.valveHpPrev = 0.0;
+          this.valveHpOut = 0.0;
+          this.valveLp = 0.0;
+
+          // Layer 9: Dry Broadband Gravel Ticks & Dull Underbody Thumps (NO cowbells)
+          this.gravelVoices = [];
+          for (let i = 0; i < 6; i++) {
+            this.gravelVoices.push({
+              active: false,
+              env: 0.0,
+              decay: 0.0025,
+              isThump: false,
+              panL: 0.7,
+              panR: 0.7,
+              lp: 0.0,
+              hpPrev: 0.0,
+              hpOut: 0.0,
+              cutoffAlpha: 0.35
+            });
+          }
+          this.gravelVoiceCursor = 0;
+
+          // Sub-bus filters & formants
+          this.coreLp1 = 0.0;
+          this.coreLp2 = 0.0;
+          this.corePostLp = 0.0;
+          this.formant1s1 = 0.0; this.formant1s2 = 0.0;
+          this.formant2s1 = 0.0; this.formant2s2 = 0.0;
+          this.exhHpPrev = 0.0; this.exhHpOut = 0.0;
+          this.exhPostLp = 0.0;
+
+          // Camera EQ & Cabin Early Reflections
+          this.camCoreLp = 0.0;
+          this.camExhLp = 0.0;
+          this.cabDelayLenL = Math.max(64, Math.floor(this.sr * 0.011));
+          this.cabDelayLenR = Math.max(64, Math.floor(this.sr * 0.019));
+          this.cabBufL = new Float32Array(this.cabDelayLenL);
+          this.cabBufR = new Float32Array(this.cabDelayLenR);
+          this.cabIdxL = 0;
+          this.cabIdxR = 0;
+          this.cabLpL = 0.0;
+          this.cabLpR = 0.0;
+
+          // Master 2-band low-end tightener (180 Hz)
+          this.lowSplitL = 0.0;
+          this.lowSplitR = 0.0;
+          this.lowEnv = 0.0;
+        }
+
+        rand() {
+          let x = this.rng;
+          x ^= x << 13;
+          x ^= x >>> 17;
+          x ^= x << 5;
+          this.rng = x >>> 0;
+          return this.rng * 2.3283064365386963e-10;
+        }
+
+        randBipolar() {
+          return this.rand() * 2.0 - 1.0;
+        }
+
+        bandGain(freq, cutoff) {
+          if (freq >= cutoff) return 0.0;
+          const fadeStart = cutoff * 0.68;
+          if (freq <= fadeStart) return 1.0;
+          const t = (cutoff - freq) / (cutoff - fadeStart);
+          return t * t;
+        }
+
+        updateParams(p) {
+          if (!p) return;
+          if (p.rpm !== undefined) this.target.rpm = p.rpm;
+          if (p.maxRpm !== undefined) this.target.maxRpm = p.maxRpm;
+          if (p.throttle !== undefined) this.target.throttle = p.throttle;
+          if (p.torqueLoad !== undefined) this.target.torqueLoad = p.torqueLoad;
+          if (p.gear !== undefined) this.target.gear = p.gear;
+          if (p.wheelRpm !== undefined) this.target.wheelRpm = p.wheelRpm;
+          if (p.clutch !== undefined) this.target.clutch = p.clutch;
+          if (p.ignitionCut !== undefined) this.target.ignitionCut = !!p.ignitionCut;
+          if (p.gravel !== undefined) this.target.gravel = p.gravel;
+          if (p.alsAmount !== undefined) this.target.alsAmount = p.alsAmount;
+          if (p.cameraMode !== undefined) this.target.cameraMode = p.cameraMode;
+          if (p.engineLayout !== undefined) this.target.engineLayout = p.engineLayout;
+          if (p.turboMode !== undefined) this.target.turboMode = p.turboMode;
+          if (p.masterGain !== undefined) this.target.masterGain = p.masterGain;
+          if (p.layerGains) {
+            for (let i = 0; i < 9; i++) this.layerGains[i] = p.layerGains[i];
+          }
+          if (p.layerMute) {
+            for (let i = 0; i < 9; i++) this.layerMute[i] = !!p.layerMute[i];
+          }
+          if (p.layerSolo) {
+            for (let i = 0; i < 9; i++) this.layerSolo[i] = !!p.layerSolo[i];
+          }
+        }
+
+        triggerAlsVoice(intensity, isHardCrack) {
+          let v = this.alsVoices[0];
+          for (let i = 0; i < this.alsVoices.length; i++) {
+            if (!this.alsVoices[i].active) {
+              v = this.alsVoices[i];
+              break;
+            }
+          }
+          v.active = true;
+          v.subEnv = (0.75 + 0.45 * this.rand()) * intensity;
+          v.crackEnv = (isHardCrack ? 1.15 : 0.72) * (0.75 + 0.45 * this.rand()) * intensity;
+          v.rumbleEnv = (0.55 + 0.35 * this.rand()) * intensity;
+          v.subDecay = 0.022 + 0.018 * this.rand();
+          v.crackDecay = isHardCrack ? (0.008 + 0.009 * this.rand()) : (0.012 + 0.012 * this.rand());
+          v.rumbleDecay = 0.055 + 0.045 * this.rand();
+          v.gain = 0.85 + 0.30 * this.rand();
+
+          // ALS Anti-Lag feedback keeps turbo spooled on overrun/shift
+          this.turboRpmNorm = Math.min(1.0, this.turboRpmNorm + 0.065 * intensity);
+        }
+
+        triggerGravelTick(intensity) {
+          const v = this.gravelVoices[this.gravelVoiceCursor];
+          this.gravelVoiceCursor = (this.gravelVoiceCursor + 1) % this.gravelVoices.length;
+          v.active = true;
+          const isThump = this.rand() < 0.24;
+          v.isThump = isThump;
+          v.env = (isThump ? 0.55 : 0.70) * (0.45 + 0.75 * this.rand()) * intensity;
+          v.decay = isThump ? (0.008 + 0.009 * this.rand()) : (0.0014 + 0.0024 * this.rand());
+          const pan = this.rand();
+          v.panL = Math.cos(pan * Math.PI * 0.5);
+          v.panR = Math.sin(pan * Math.PI * 0.5);
+          const cf = isThump ? (180.0 + 180.0 * this.rand()) : (2400.0 + 3800.0 * this.rand());
+          v.cutoffAlpha = 1.0 - Math.exp(-6.28318530718 * cf * this.dt);
+        }
+
+        triggerTrabiPulse(strength, dur, cyl, isIdleOrCoast) {
+          const p = this.trPulses[this.trPulseCursor];
+          this.trPulseCursor = (this.trPulseCursor + 1) % this.trPulses.length;
+          p.active = true;
+          p.age = 0.0;
+          p.dur = dur * (0.94 + 0.12 * this.rand());
+          p.amp = strength;
+          p.cyl = cyl;
+          p.gasEnv = strength * (isIdleOrCoast ? 0.82 : 0.52);
+          p.gasDecay = isIdleOrCoast ? (0.0042 + 0.0026 * this.rand()) : Math.max(0.0018, dur * 0.95);
+        }
+
+        processBlock(outL, outR) {
+          const len = outL.length;
+          const dt = this.dt;
+          const twoPi = 6.28318530718;
+
+          const layout = this.target.engineLayout;
+          const is2T = layout === 'TRABI2T';
+          const cam = this.target.cameraMode;
+          const maxRpm = this.target.maxRpm || 8200.0;
+          const gear = this.target.gear | 0;
+
+          // Detect gear change -> trigger dry mechanical dogbox shift clunk
+          if (gear !== this.lastGear) {
+            this.lastGear = gear;
+            this.shiftClunkEnv = 1.0;
+            this.shiftClickEnv = 0.85;
+          }
+
+          // Compute effective solo/mute layer gains once per block
+          let anySolo = false;
+          for (let i = 0; i < 9; i++) {
+            if (this.layerSolo[i]) { anySolo = true; break; }
+          }
+          const effGain = new Float32Array(9);
+          for (let i = 0; i < 9; i++) {
+            if (this.layerMute[i]) {
+              effGain[i] = 0.0;
+            } else if (anySolo && !this.layerSolo[i]) {
+              effGain[i] = 0.0;
+            } else {
+              effGain[i] = this.layerGains[i];
+            }
+          }
+
+          // Gear ratios & straight-cut tooth counts (realistic Sadev WRC ratios)
+          const gearRatios = [0.0, 3.05, 2.22, 1.68, 1.32, 1.06, 0.86];
+          const gearTeeth  = [0,   12,   13,   14,   15,   16,   17];
+          const gearWhineWt = [0.0, 1.00, 0.92, 0.82, 0.72, 0.62, 0.54];
+          const activeRatio = (gear >= 1 && gear <= 6) ? gearRatios[gear] : 0.0;
+          const activeTeeth = (gear >= 1 && gear <= 6) ? gearTeeth[gear] : 0;
+          const activeWt    = (gear >= 1 && gear <= 6) ? gearWhineWt[gear] : 0.0;
+
+          // Firing multiplier on 0.5-order phase (4T: cylinders; 2T twin: 2 fires/rev = 4 per 2 revs)
+          const fireMult = is2T ? 4.0 : (layout === 'INLINE5' ? 5.0 : 4.0);
+          const harmCutoff = Math.min(this.sr * 0.38, is2T ? 11200.0 : 7800.0);
+
+          // Smoothing & DSP filter coefficients (precomputed per block)
+          const smFast = 1.0 - Math.exp(-dt / 0.012);
+          const smMed  = 1.0 - Math.exp(-dt / 0.024);
+          const jitterSmooth = 1.0 - Math.exp(-dt / 0.014);
+          const cutSmooth    = 1.0 - Math.exp(-dt / 0.0025);
+
+          const postSatAlpha = 1.0 - Math.exp(-twoPi * (is2T ? 10500.0 : 7600.0) * dt);
+          const exhPostAlpha = 1.0 - Math.exp(-twoPi * 6800.0 * dt);
+          const pipeLpAlpha  = 1.0 - Math.exp(-twoPi * 900.0 * dt);
+          const subNoiseAlpha = 1.0 - Math.exp(-twoPi * 145.0 * dt);
+          const crackHpAlpha  = 1.0 / (1.0 + twoPi * 900.0 * dt);
+          const crackLpAlpha  = 1.0 - Math.exp(-twoPi * 5200.0 * dt);
+          const rumbleLpAlpha = 1.0 - Math.exp(-twoPi * 380.0 * dt);
+
+          // Warm low-Q 4T exhaust formants (145 Hz, 540 Hz, 2100 Hz)
+          const exhF1 = Math.min(0.65, 2.0 * Math.sin(Math.PI * 145.0 * dt));
+          const exhF2 = Math.min(0.65, 2.0 * Math.sin(Math.PI * 540.0 * dt));
+          const exhF3 = Math.min(0.65, 2.0 * Math.sin(Math.PI * 2100.0 * dt));
+
+          // Engine body static formants (240 Hz & 880 Hz)
+          const fm1f = Math.min(0.65, 2.0 * Math.sin(Math.PI * 240.0 * dt));
+          const fm2f = Math.min(0.65, 2.0 * Math.sin(Math.PI * 880.0 * dt));
+
+          // Carbon Airbox Helmholtz formants (195 Hz, 430 Hz, 920 Hz)
+          const airR1f = Math.min(0.65, 2.0 * Math.sin(Math.PI * 195.0 * dt));
+          const airR2f = Math.min(0.65, 2.0 * Math.sin(Math.PI * 430.0 * dt));
+          const airR3f = Math.min(0.65, 2.0 * Math.sin(Math.PI * 920.0 * dt));
+          const airTurbAlpha = 1.0 - Math.exp(-twoPi * 1250.0 * dt);
+
+          // Straight-cut dogbox filters
+          const gearDispAlpha = 1.0 - Math.exp(-twoPi * 260.0 * dt);
+          const gearGrindLpAlpha = 1.0 - Math.exp(-twoPi * 2450.0 * dt);
+          const gearGrindHpAlpha = 1.0 / (1.0 + twoPi * 260.0 * dt);
+          const gearBodyF = Math.min(0.65, 2.0 * Math.sin(Math.PI * 290.0 * dt));
+          const gearCase1F = Math.min(0.65, 2.0 * Math.sin(Math.PI * 760.0 * dt));
+          const gearCase2F = Math.min(0.65, 2.0 * Math.sin(Math.PI * 1480.0 * dt));
+          const gearOutHpAlpha = 1.0 / (1.0 + twoPi * 145.0 * dt);
+          const gearOutLpAlpha = 1.0 - Math.exp(-twoPi * 2150.0 * dt);
+          const gearRattleAlpha = 1.0 - Math.exp(-twoPi * 950.0 * dt);
+          const shiftThudAlpha = 1.0 - Math.exp(-twoPi * 165.0 * dt);
+          const shiftClickF = Math.min(0.65, 2.0 * Math.sin(Math.PI * 1550.0 * dt));
+
+          // Turbo & Valve HPF/LPF
+          const turboHpAlpha = 1.0 / (1.0 + twoPi * 1800.0 * dt);
+          const valveHpAlpha = 1.0 / (1.0 + twoPi * 3100.0 * dt);
+          const valveLpAlpha = 1.0 - Math.exp(-twoPi * 7400.0 * dt);
+          const exhHpAlpha   = 1.0 / (1.0 + twoPi * 55.0 * dt);
+          const lowSplitAlpha = 1.0 - Math.exp(-twoPi * 180.0 * dt);
+          const lowAtkAlpha   = 1.0 - Math.exp(-dt / 0.008);
+          const lowRelAlpha   = 1.0 - Math.exp(-dt / 0.060);
+          const cabLpAlpha    = 1.0 - Math.exp(-twoPi * 2600.0 * dt);
+          const gravelHpAlpha = 1.0 / (1.0 + twoPi * 1200.0 * dt);
+
+          // Camera cockpit LPF (2T Duroplast body lets bright 2-stroke resonance through up to 5.8 kHz)
+          const camCoreAlpha = 1.0 - Math.exp(-twoPi * (is2T ? 5800.0 : 3100.0) * dt);
+          const camExhAlpha  = 1.0 - Math.exp(-twoPi * (is2T ? 5600.0 : 2700.0) * dt);
+
+          // Broad, low-Q (non-ringing) Trabant thin-metal exhaust & 26ms FIR coefficients
+          const trGasLpAlpha  = 1.0 - Math.exp(-twoPi * 4200.0 * dt);
+          const trGasHpAlpha  = 1.0 / (1.0 + twoPi * 340.0 * dt);
+          const trFirLpAlpha  = 1.0 - Math.exp(-twoPi * 1350.0 * dt);
+          const trHpAlpha     = 1.0 / (1.0 + twoPi * 140.0 * dt);
+          const trPostHpAlpha = 1.0 / (1.0 + twoPi * 135.0 * dt);
+          const trExhHpAlpha  = 1.0 / (1.0 + twoPi * 320.0 * dt);
+          const trBodyF       = Math.min(0.65, 2.0 * Math.sin(Math.PI * 235.0 * dt));
+          const trMidF        = Math.min(0.65, 2.0 * Math.sin(Math.PI * 690.0 * dt));
+          const trBiteF       = Math.min(0.65, 2.0 * Math.sin(Math.PI * 1950.0 * dt));
+          const trAirLpAlpha  = 1.0 - Math.exp(-twoPi * 6400.0 * dt);
+          const trChuffAlpha  = 1.0 - Math.exp(-twoPi * 520.0 * dt);
+          const trClatterF    = Math.min(0.65, 2.0 * Math.sin(Math.PI * 2900.0 * dt));
+          const trFirLen      = this.trFirLen;
+          const trFirTaps     = this.trFirTaps;
+          const trTapCount    = trFirTaps.length;
+
+          // Peak meters for UI
+          const peaks = new Float32Array(9);
+
+          for (let n = 0; n < len; n++) {
+            // 1. Parameter smoothing
+            this.smRpm      += (this.target.rpm - this.smRpm) * smFast;
+            this.smThrottle += (this.target.throttle - this.smThrottle) * smFast;
+            this.smLoad     += (this.target.torqueLoad - this.smLoad) * smMed;
+            this.smWheelRpm += (this.target.wheelRpm - this.smWheelRpm) * smFast;
+            this.smClutch   += (this.target.clutch - this.smClutch) * smFast;
+            this.smGravel   += (this.target.gravel - this.smGravel) * smMed;
+            this.smAls      += (this.target.alsAmount - this.smAls) * smMed;
+            this.smMaster   += (this.target.masterGain - this.smMaster) * smMed;
+
+            // 2. Drivetrain Lash (11 Hz damped spring-mass excited by load step)
+            const dLoad = (this.smLoad - this.prevLoadForLash) / dt;
+            this.prevLoadForLash = this.smLoad;
+            const omegaLash = twoPi * 11.0;
+            const lashForce = (this.smClutch < 0.5 && gear > 0) ? Math.max(-14.0, Math.min(14.0, dLoad)) * 18.0 : 0.0;
+            const lashAcc = lashForce - (omegaLash * omegaLash) * this.lashPos - (2.0 * 0.28 * omegaLash) * this.lashVel;
+            this.lashVel += lashAcc * dt;
+            this.lashPos += this.lashVel * dt;
+            const lashRpm = Math.max(-165.0, Math.min(165.0, this.lashPos));
+
+            const effectiveRpm = Math.max(600.0, this.smRpm + lashRpm);
+            const rpmNorm = Math.max(0.0, Math.min(1.15, effectiveRpm / maxRpm));
+
+            // 3. Turbo Shaft Inertia & Compressor Surge (4T only; 2T is naturally aspirated)
+            if (is2T) {
+              this.turboRpmNorm *= Math.exp(-dt / 0.15);
+              this.boostPsi = 0.0;
+              this.surgeEnv = 0.0;
+            } else {
+              const exhaustEnergy = Math.min(1.0, rpmNorm * (0.24 + 0.76 * this.smThrottle));
+              const tauTurbo = exhaustEnergy > this.turboRpmNorm ? 0.34 : 0.62;
+              this.turboRpmNorm += (exhaustEnergy - this.turboRpmNorm) * (dt / tauTurbo);
+              this.boostPsi = Math.pow(Math.max(0.0, this.turboRpmNorm), 1.8) * 2.2;
+
+              // Detect sharp throttle lift -> trigger Rally Flutter / BOV
+              const dThr = (this.smThrottle - this.prevThrottleForSurge) / dt;
+              this.prevThrottleForSurge = this.smThrottle;
+              if (dThr < -3.2 && this.boostPsi > 0.45 && this.surgeEnv < 0.25) {
+                this.surgeEnv = Math.min(1.0, this.boostPsi / 1.7);
+                this.surgeRate = 19.5 + 3.0 * this.rand();
+                this.surgeLfoPhase = 0.0;
+              }
+              if (this.surgeEnv > 0.002) {
+                this.turboRpmNorm = Math.max(0.05, this.turboRpmNorm - 0.65 * dt);
+              }
+            }
+
+            // Detect rapid throttle stab -> Carbon Airbox gulp ("BWOAP!")
+            const dThrGulp = (this.smThrottle - this.prevThrottleForGulp) / dt;
+            this.prevThrottleForGulp = this.smThrottle;
+            if (dThrGulp > 2.2) {
+              this.airGulpEnv = Math.min(1.0, this.airGulpEnv + dThrGulp * 0.025);
+            }
+            this.airGulpEnv *= Math.exp(-dt / 0.075);
+
+            // Track recent high load for overrun ALS pops
+            if (this.smThrottle > 0.48 && effectiveRpm > 3400.0) {
+              this.highLoadTimer = 1.65;
+            } else if (this.highLoadTimer > 0.0) {
+              this.highLoadTimer = Math.max(0.0, this.highLoadTimer - dt);
+            }
+            if (this.alsCooldown > 0.0) {
+              this.alsCooldown = Math.max(0.0, this.alsCooldown - dt);
+            }
+
+            // 4. Master 0.5-order phase accumulator (preserves exact order phase coherence)
+            const fHalf = (effectiveRpm / 120.0) * this.cyclePitchJitter;
+            const fCrank = fHalf * 2.0;
+            this.phaseHalf += fHalf * dt;
+            if (this.phaseHalf >= 1.0) this.phaseHalf -= 1.0;
+
+            const firePhase = (this.phaseHalf * fireMult) % 1.0;
+            const wrapped = firePhase < this.prevFirePhase;
+            this.prevFirePhase = firePhase;
+
+            // Authentic 2-stroke per-cylinder crankcase scavenging accumulator (idle & overrun):
+            // Each cylinder builds fresh mixture independently and only fires at its real TDC
+            // once exhaust-gas dilution clears -> genuine irregular "pöng… deng-deng… teng"
+            if (is2T && this.smThrottle < 0.16) {
+              const isIdleBand = effectiveRpm < 1350.0;
+              const perCylRate = isIdleBand
+                ? (4.4 + 0.9 * Math.max(0.0, (effectiveRpm - 650.0) / 700.0))
+                : (3.2 + 2.4 * rpmNorm); // Lean coast-down pops on deceleration
+              const crack = Math.max(0.0, (this.smThrottle - 0.03) / 0.13);
+              const chargeInc = (perCylRate + crack * crack * 38.0) * dt;
+              this.trCylCharge[0] = Math.min(1.65, this.trCylCharge[0] + chargeInc * 1.03);
+              this.trCylCharge[1] = Math.min(1.65, this.trCylCharge[1] + chargeInc * 0.97);
+            }
+
+            if (wrapped) {
+              this.cycleAmpTarget = 0.955 + this.rand() * 0.09;
+              this.cyclePitchTarget = 0.9975 + this.rand() * 0.005;
+              this.airPulseEnv = 0.85 + 0.30 * this.rand();
+
+              if (is2T) {
+                this.trabiCylToggle ^= 1;
+                const cyl = this.trabiCylToggle;
+                const fFire2T = fCrank * 2.0; // 2-stroke twin = 2 firings per crank rev
+                const portDur = Math.max(0.0017, Math.min(0.0058, 0.42 / Math.max(20.0, fFire2T)));
+                const cylBal = cyl ? 1.0 : 0.89;
+
+                if (this.smThrottle >= 0.16) {
+                  // Under load: 100% TDC ignition -> crisp attack fused with singing 2T harmonic pipe
+                  this.trCylCharge[cyl] = 1.0;
+                  this.trCylCool[cyl] = 0;
+                  const str = cylBal * (0.65 + 0.45 * this.smThrottle) * (0.94 + 0.12 * this.rand());
+                  this.triggerTrabiPulse(str, portDur, cyl, false);
+                } else {
+                  // Idle & Overrun: genuine per-cylinder scavenging misfire (4-/6-/8-stroking)
+                  if (this.trCylCool[cyl] > 0) {
+                    this.trCylCool[cyl]--;
+                    this.trabiChuffEnv = 0.08 + 0.06 * this.rand();
+                  } else if (this.trCylCharge[cyl] >= (0.86 + 0.28 * this.rand())) {
+                    const chargeLevel = this.trCylCharge[cyl];
+                    const str = cylBal * (0.76 + 0.34 * Math.min(1.35, chargeLevel)) * (0.90 + 0.20 * this.rand());
+                    // Consume charge; occasionally leave partial charge for quick double-pop
+                    const burnCost = this.rand() < 0.24 ? (0.58 + 0.16 * this.rand()) : (0.94 + 0.28 * this.rand());
+                    this.trCylCharge[cyl] = Math.max(0.0, chargeLevel - burnCost);
+                    // Exhaust residual dilution forces 1-2 skipped cycles on this cylinder while other cyl can still fire
+                    this.trCylCool[cyl] = this.rand() < 0.26 ? 0 : (effectiveRpm < 1350.0 ? 1 : 2);
+                    const idleDur = effectiveRpm < 1350.0 ? 0.0054 : Math.max(0.0030, portDur * 1.15);
+                    this.triggerTrabiPulse(str, idleDur, cyl, true);
+                  } else {
+                    // Skipped stroke: faint crankcase air puff
+                    this.trabiChuffEnv = 0.08 + 0.06 * this.rand();
+                  }
+                }
+              }
+            }
+
+            this.cycleAmpJitter += (this.cycleAmpTarget - this.cycleAmpJitter) * jitterSmooth;
+            this.cyclePitchJitter += (this.cyclePitchTarget - this.cyclePitchJitter) * jitterSmooth;
+
+            // Ignition Cut / Rev-Limiter stuttering (18-22 Hz, smoothly ramped)
+            const inCut = this.target.ignitionCut || effectiveRpm >= (maxRpm - 35.0);
+            if (inCut) {
+              this.cutPhase += (19.0 + this.rand() * 3.0) * dt;
+              if (this.cutPhase >= 1.0) {
+                this.cutPhase -= 1.0;
+                this.cutGateTarget = this.rand() < 0.55 ? 0.08 : 1.0;
+                if (!is2T && this.cutGateTarget < 0.2 && this.smAls > 0.08 && this.rand() < (0.45 + 0.45 * this.smAls)) {
+                  this.triggerAlsVoice(0.85 * this.smAls, true);
+                }
+              }
+            } else {
+              this.cutGateTarget = 1.0;
+            }
+            this.cutGate += (this.cutGateTarget - this.cutGate) * cutSmooth;
+
+            const p = this.phaseHalf * twoPi;
+            const white = this.randBipolar();
+
+            // Band-limited engine order harmonics with natural phase dispersion
+            const s05 = Math.sin(p);
+            const s10 = Math.sin(p * 2.0);
+            const s15 = Math.sin(p * 3.0 + 0.42);
+            const s20 = Math.sin(p * 4.0 + 0.18);
+            const s25 = Math.sin(p * 5.0 + 0.95);
+            const s30 = Math.sin(p * 6.0 + 1.35) * this.bandGain(fCrank * 3.0, harmCutoff);
+            const s40 = Math.sin(p * 8.0 + 0.72) * this.bandGain(fCrank * 4.0, harmCutoff);
+            const s50 = Math.sin(p * 10.0 + 1.15) * this.bandGain(fCrank * 5.0, harmCutoff);
+            const s60 = Math.sin(p * 12.0 + 2.05) * this.bandGain(fCrank * 6.0, harmCutoff);
+            const s70 = Math.sin(p * 14.0 + 1.48) * this.bandGain(fCrank * 7.0, harmCutoff);
+            const s75 = Math.sin(p * 15.0 + 1.65) * this.bandGain(fCrank * 7.5, harmCutoff);
+            const s80 = Math.sin(p * 16.0 + 2.55) * this.bandGain(fCrank * 8.0, harmCutoff);
+            const s100 = Math.sin(p * 20.0 + 1.88) * this.bandGain(fCrank * 10.0, harmCutoff);
+            const s120 = Math.sin(p * 24.0 + 2.32) * this.bandGain(fCrank * 12.0, harmCutoff);
+            const s140 = Math.sin(p * 28.0 + 0.64) * this.bandGain(fCrank * 14.0, harmCutoff);
+
+            // Load Crossfade (-1..+1 -> smoothstep 0..1, equal-power)
+            const load01 = Math.max(0.0, Math.min(1.0, (this.smLoad + 1.0) * 0.5));
+            const smoothLoad = load01 * load01 * (3.0 - 2.0 * load01);
+            const onLoadGain = Math.sqrt(smoothLoad);
+            const offLoadGain = Math.sqrt(1.0 - smoothLoad);
+
+            // ===================================================================
+            // LAYER 1: COMBUSTION CORE (ON-LOAD)
+            // ===================================================================
+            const hiHarm = 0.32 + 0.68 * Math.min(1.0, rpmNorm * 1.18) * (0.40 + 0.60 * this.smThrottle);
+            let combRaw = 0.0;
+            let trabiChamberOut = 0.0;
+
+            if (is2T) {
+              const fFire2T = fCrank * 2.0;
+              const loadDrive = Math.min(1.0, Math.max(0.0, (this.smThrottle - 0.06) / 0.34)) * (0.42 + 0.58 * Math.min(1.0, rpmNorm * 1.18));
+              const pipeReso = Math.max(0.0, Math.min(1.0, (effectiveRpm - 2700.0) / 3400.0)) * Math.pow(this.smThrottle, 0.55);
+              const offMask = Math.max(0.0, 1.0 - this.smThrottle * 6.5);
+
+              // 1) Discrete exhaust-port blowdown pulses (dominant at idle & overrun, crisp attack under load)
+              let pulseSum = 0.0;
+              let lastCyl = this.trabiCylToggle;
+              for (let i = 0; i < this.trPulses.length; i++) {
+                const pv = this.trPulses[i];
+                if (!pv.active) continue;
+                lastCyl = pv.cyl;
+
+                let wave = 0.0;
+                if (pv.age < pv.dur) {
+                  const u = pv.age / pv.dur;
+                  // Steep blowdown dome + slight rarefaction dip (zero sine-chirp!)
+                  const dome = Math.pow(Math.sin(Math.pow(u, 0.48) * Math.PI), 1.28);
+                  const dip = u > 0.54 ? -0.24 * Math.sin(((u - 0.54) / 0.46) * Math.PI) : 0.0;
+                  wave = (dome + dip) * pv.amp * 1.18;
+                  pv.age += dt;
+                }
+
+                // Short hot-gas blast (340 - 4200 Hz) gated strictly to exhaust port opening
+                let gas = 0.0;
+                if (pv.gasEnv > 0.002) {
+                  const wn = this.randBipolar();
+                  pv.gasLp += (wn - pv.gasLp) * trGasLpAlpha;
+                  pv.gasHpOut = trGasHpAlpha * (pv.gasHpOut + pv.gasLp - pv.gasHpPrev);
+                  pv.gasHpPrev = pv.gasLp;
+                  gas = pv.gasHpOut * pv.gasEnv * 0.88;
+                  pv.gasEnv *= Math.exp(-dt / pv.gasDecay);
+                }
+
+                pulseSum += wave + gas;
+                if (pv.age >= pv.dur && pv.gasEnv <= 0.002) {
+                  pv.active = false;
+                }
+              }
+
+              // Subtle dry crankcase breath on skipped idle strokes
+              let chuffSig = 0.0;
+              if (this.trabiChuffEnv > 0.002) {
+                this.trabiChuffLp += (white - this.trabiChuffLp) * trChuffAlpha;
+                chuffSig = this.trabiChuffLp * this.trabiChuffEnv * 0.05 * offMask;
+                this.trabiChuffEnv *= Math.exp(-dt / 0.010);
+              }
+
+              // 2) Restored Trabant 800 RS Rally "On-the-Pipe" singing 2T harmonic wave under load
+              let scream2T = 0.0;
+              if (loadDrive > 0.001) {
+                const p2T = p * 4.0; // Exact 2-stroke twin firing phase (2 fires/crank rev)
+                const saw2T =
+                  0.92 * Math.sin(p2T) +
+                  0.68 * Math.sin(p2T * 2.0) * this.bandGain(fFire2T * 2.0, harmCutoff) +
+                  0.50 * Math.sin(p2T * 3.0) * this.bandGain(fFire2T * 3.0, harmCutoff) +
+                  0.36 * Math.sin(p2T * 4.0) * this.bandGain(fFire2T * 4.0, harmCutoff) +
+                  0.26 * Math.sin(p2T * 5.0) * this.bandGain(fFire2T * 5.0, harmCutoff) +
+                  0.17 * Math.sin(p2T * 6.0) * this.bandGain(fFire2T * 6.0, harmCutoff) +
+                  0.11 * Math.sin(p2T * 7.0) * this.bandGain(fFire2T * 7.0, harmCutoff);
+                // 2-cylinder Y-manifold odd-order growl (distinguishes Trabant twin from 1-cyl moped)
+                const yTwin = 0.22 * s10 + 0.16 * s30 + 0.10 * s50;
+                const rawPipe = (saw2T * (0.58 + 0.34 * pipeReso) + yTwin * 0.45) * (0.85 + 0.50 * this.smThrottle);
+                scream2T = Math.tanh(rawPipe * (1.25 + 0.65 * pipeReso) + 0.22 * rawPipe * rawPipe);
+              }
+
+              // Seamless pre-muffler excitation (idle/overrun pulses -> full-load singing 800 RS pipe)
+              const preMuffler = pulseSum * (1.0 - 0.58 * loadDrive) + scream2T * loadDrive * 1.12;
+
+              // 3) 26-ms Diffuse Sheet-Metal Muffler (Multi-Tap FIR, ZERO feedback -> hollow "Coladosen-Pöng"!)
+              this.trFirBuf[this.trFirIdx] = preMuffler;
+              this.trFirLpState += (preMuffler - this.trFirLpState) * trFirLpAlpha;
+              this.trFirLpBuf[this.trFirIdx] = this.trFirLpState;
+
+              // Cylinder-specific Y-manifold early reflection
+              let yIdx = this.trFirIdx - (lastCyl ? this.trYTapA : this.trYTapB);
+              if (yIdx < 0) yIdx += trFirLen;
+              let firSum = -0.32 * this.trFirBuf[yIdx];
+
+              // 20 non-periodic diffuse reflections (1.45 ms .. 26.95 ms)
+              for (let k = 0; k < trTapCount; k++) {
+                const tap = trFirTaps[k];
+                let ri = this.trFirIdx - tap.d;
+                if (ri < 0) ri += trFirLen;
+                firSum += (tap.lp ? this.trFirLpBuf[ri] : this.trFirBuf[ri]) * tap.g;
+              }
+
+              this.trFirIdx++;
+              if (this.trFirIdx >= trFirLen) this.trFirIdx = 0;
+
+              // Full hollow 26-ms sheet-metal box at idle/overrun; tighter under high-RPM WOT scream
+              const firWet = 0.86 - 0.34 * loadDrive;
+              const mufflerOut = preMuffler * 0.72 + firSum * firWet;
+
+              // 4) Asymmetric brassy tin-exhaust steepening
+              const hornIn = mufflerOut * (1.12 + 0.58 * this.smThrottle + 0.38 * pipeReso);
+              const brassy = Math.tanh(hornIn + 0.22 * hornIn * hornIn);
+
+              // 5) Broad, heavily damped (low-Q, non-ringing) tin-can & pre-muffler tone shaping
+              this.trHp1Out = trHpAlpha * (this.trHp1Out + brassy - this.trHp1Prev);
+              this.trHp1Prev = brassy;
+              const hpSig = this.trHp1Out;
+
+              // Hollow pre-muffler chamber body @ 235 Hz (damping = 0.95 -> Q ~ 1.05, warm hollow Pöng, zero boom)
+              const tbdHp = hpSig - this.trBodyS2 - 0.95 * this.trBodyS1;
+              this.trBodyS1 += trBodyF * tbdHp; this.trBodyS2 += trBodyF * this.trBodyS1;
+
+              // Nasal 2T horn body @ 690 Hz (damping = 0.88 -> Q ~ 1.14)
+              const tmHp = hpSig - this.trMidS2 - 0.88 * this.trMidS1;
+              this.trMidS1 += trMidF * tmHp; this.trMidS2 += trMidF * this.trMidS1;
+
+              // Thin-metal Coladose bite @ 1950 Hz (damping = 0.85 -> Q ~ 1.18)
+              const tbHp = hpSig - this.trBiteS2 - 0.85 * this.trBiteS1;
+              this.trBiteS1 += trBiteF * tbHp; this.trBiteS2 += trBiteF * this.trBiteS1;
+
+              const shaped2T = hpSig * 0.56 +
+                               this.trBodyS1 * (0.42 - 0.14 * loadDrive) +
+                               this.trMidS1 * (0.46 + 0.28 * pipeReso) +
+                               this.trBiteS1 * (0.34 + 0.36 * pipeReso) +
+                               chuffSig;
+
+              this.trAirLp += (shaped2T - this.trAirLp) * trAirLpAlpha;
+              trabiChamberOut = Math.tanh(this.trAirLp * 1.16) * 1.08;
+              combRaw = trabiChamberOut;
+            } else if (layout === 'INLINE5') {
+              combRaw = 0.24 * s05 + 0.20 * s10 + 0.42 * s15 + 0.30 * s20 + 0.92 * s25 +
+                        (0.48 * s50 + 0.20 * s75) * hiHarm;
+            } else if (layout === 'BOXER4') {
+              const b15 = Math.sin(p * 3.0 + 0.85);
+              const b20 = Math.sin(p * 4.0 + 0.35);
+              combRaw = 0.24 * s05 + 0.80 * s10 + 0.58 * b15 + 0.82 * b20 +
+                        (0.24 * s30 + 0.42 * s40 + 0.16 * s60) * hiHarm;
+            } else {
+              combRaw = 0.18 * s05 + 0.38 * s10 + 0.24 * s15 + 0.96 * s20 + 0.22 * s25 +
+                        (0.28 * s30 + 0.48 * s40 + 0.24 * s60 + 0.10 * s80) * hiHarm;
+            }
+
+            const l1Out = combRaw * 0.42 * this.cycleAmpJitter * this.cutGate * onLoadGain * effGain[0];
+
+            // ===================================================================
+            // LAYER 2: OVERRUN / ENGINE BRAKING (OFF-LOAD)
+            // ===================================================================
+            this.overrunLfoPhase += (13.0 + 5.0 * rpmNorm) * dt;
+            if (this.overrunLfoPhase >= 1.0) this.overrunLfoPhase -= 1.0;
+            const overrunFlutter = 0.84 + 0.16 * Math.sin(this.overrunLfoPhase * twoPi);
+
+            let overrunRaw = 0.0;
+            if (is2T) {
+              // Seamless 2T idle & coast-down "deng-deng" via the same hollow chamber
+              overrunRaw = trabiChamberOut * 0.95;
+            } else if (layout === 'INLINE5') {
+              overrunRaw = (0.34 * s05 + 0.38 * s10 + 0.35 * s15 + 0.62 * s25 + 0.18 * s50) * overrunFlutter;
+            } else if (layout === 'BOXER4') {
+              overrunRaw = (0.38 * s05 + 0.72 * s10 + 0.44 * s15 + 0.48 * s20) * overrunFlutter;
+            } else {
+              overrunRaw = (0.32 * s05 + 0.55 * s10 + 0.25 * s15 + 0.62 * s20 + 0.16 * s30) * overrunFlutter;
+            }
+
+            const l2Out = overrunRaw * 0.36 * offLoadGain * effGain[1];
+
+            // ===================================================================
+            // LAYER 3: EXHAUST RESONANCE & GAS FLOW
+            // ===================================================================
+            let l3Out = 0.0;
+            if (is2T) {
+              this.trExhHpOut = trExhHpAlpha * (this.trExhHpOut + trabiChamberOut - this.trExhHpPrev);
+              this.trExhHpPrev = trabiChamberOut;
+              const gasCenter2T = Math.min(4800.0, 1200.0 + 2800.0 * rpmNorm);
+              const gasF2T = Math.min(0.65, 2.0 * Math.sin(Math.PI * gasCenter2T * dt));
+              const gasHp2T = white - this.exhGasBpS2 - 0.65 * this.exhGasBpS1;
+              this.exhGasBpS1 += gasF2T * gasHp2T; this.exhGasBpS2 += gasF2T * this.exhGasBpS1;
+              const thrOpen2T = Math.max(0.0, (this.smThrottle - 0.04) / 0.96);
+              const gasGain2T = Math.pow(thrOpen2T, 1.2) * (0.04 + 0.15 * rpmNorm);
+              l3Out = (this.trExhHpOut * 0.44 + this.exhGasBpS1 * gasGain2T) * effGain[2];
+            } else {
+              const exhFeed = (l1Out + l2Out) * 1.15;
+              const pipeDelayed = this.pipeBuf[this.pipeIdx];
+              this.pipeLp += (pipeDelayed - this.pipeLp) * pipeLpAlpha;
+              const pipeFb = 0.10 + 0.12 * this.smThrottle; // Max 0.22 -> warm body, zero cowbell
+              this.pipeBuf[this.pipeIdx] = exhFeed + this.pipeLp * pipeFb;
+              this.pipeIdx++;
+              if (this.pipeIdx >= this.pipeLen) this.pipeIdx = 0;
+
+              const pipeSig = exhFeed * 0.65 + this.pipeLp * 0.55;
+              const ef1hp = pipeSig - this.exhF1s2 - 0.95 * this.exhF1s1;
+              this.exhF1s1 += exhF1 * ef1hp; this.exhF1s2 += exhF1 * this.exhF1s1;
+              const ef2hp = pipeSig - this.exhF2s2 - 1.05 * this.exhF2s1;
+              this.exhF2s1 += exhF2 * ef2hp; this.exhF2s2 += exhF2 * this.exhF2s1;
+              const ef3hp = pipeSig - this.exhF3s2 - 1.10 * this.exhF3s1;
+              this.exhF3s1 += exhF3 * ef3hp; this.exhF3s2 += exhF3 * this.exhF3s1;
+
+              const gasCenter = Math.min(3400.0, 520.0 + 2100.0 * rpmNorm);
+              const gasF = Math.min(0.65, 2.0 * Math.sin(Math.PI * gasCenter * dt));
+              const gasHp = white - this.exhGasBpS2 - 0.75 * this.exhGasBpS1;
+              this.exhGasBpS1 += gasF * gasHp; this.exhGasBpS2 += gasF * this.exhGasBpS1;
+              const gasGain = Math.pow(rpmNorm, 1.55) * (0.04 + 0.14 * this.smThrottle);
+
+              l3Out = (this.exhF1s1 * 0.42 + this.exhF2s1 * 0.36 + this.exhF3s1 * 0.20 +
+                       pipeSig * 0.22 + this.exhGasBpS1 * gasGain) * effGain[2];
+            }
+
+            // ===================================================================
+            // LAYER 4: ALS & BACKFIRE (TONELESS SUB-PUNCH + CRACK + RUMBLE)
+            // ===================================================================
+            let l4Out = 0.0;
+            if (!is2T) {
+              if (this.smThrottle < 0.06 && effectiveRpm > 3200.0 && this.highLoadTimer > 0.0 && this.smAls > 0.05 && this.alsCooldown <= 0.0) {
+                const prob = (5.0 + 9.0 * this.smAls) * dt;
+                if (this.rand() < prob) {
+                  this.triggerAlsVoice(0.65 + 0.45 * this.smAls, this.rand() < 0.55);
+                  this.alsCooldown = 0.045 + 0.065 * this.rand();
+                }
+              }
+
+              let alsSum = 0.0;
+              for (let i = 0; i < this.alsVoices.length; i++) {
+                const v = this.alsVoices[i];
+                if (!v.active) continue;
+                const wn = this.randBipolar();
+
+                // Toneless low-end pressure punch (<145 Hz filtered noise, zero sine sweep)
+                v.subLp1 += (wn - v.subLp1) * subNoiseAlpha;
+                v.subLp2 += (v.subLp1 - v.subLp2) * subNoiseAlpha;
+                const subPart = v.subLp2 * 4.5 * v.subEnv;
+
+                // Sharp exhaust crack (900 - 5200 Hz noise burst)
+                v.crackHpOut = crackHpAlpha * (v.crackHpOut + wn - v.crackHpPrev);
+                v.crackHpPrev = wn;
+                v.crackLp += (v.crackHpOut - v.crackLp) * crackLpAlpha;
+                const crackPart = Math.tanh(v.crackLp * 2.8) * v.crackEnv * 0.85;
+
+                // Low tailpipe after-rumble
+                v.rumbleLp += (wn - v.rumbleLp) * rumbleLpAlpha;
+                const rumblePart = v.rumbleLp * 1.9 * v.rumbleEnv;
+
+                alsSum += (subPart + crackPart + rumblePart) * v.gain;
+
+                v.subEnv *= Math.exp(-dt / v.subDecay);
+                v.crackEnv *= Math.exp(-dt / v.crackDecay);
+                v.rumbleEnv *= Math.exp(-dt / v.rumbleDecay);
+                if (v.subEnv < 0.002 && v.crackEnv < 0.002 && v.rumbleEnv < 0.002) {
+                  v.active = false;
+                }
+              }
+              l4Out = alsSum * 0.55 * effGain[3];
+            }
+
+            // ===================================================================
+            // LAYER 5: CYLINDER-PULSED CARBON AIRBOX (NO CARPET HISS)
+            // ===================================================================
+            this.airPulseEnv *= Math.exp(-dt / 0.018);
+            this.airTurbLp += (white - this.airTurbLp) * airTurbAlpha;
+            const intakeExcite =
+              (0.68 * s20 + 0.34 * s10 + 0.26 * s30) * (0.35 + 0.65 * this.airPulseEnv) +
+              this.airTurbLp * (0.08 + 0.92 * this.airPulseEnv) * 0.55;
+
+            const ar1hp = intakeExcite - this.airR1s2 - 0.42 * this.airR1s1;
+            this.airR1s1 += airR1f * ar1hp; this.airR1s2 += airR1f * this.airR1s1;
+            const ar2hp = intakeExcite - this.airR2s2 - 0.48 * this.airR2s1;
+            this.airR2s1 += airR2f * ar2hp; this.airR2s2 += airR2f * this.airR2s1;
+            const ar3hp = intakeExcite - this.airR3s2 - 0.62 * this.airR3s1;
+            this.airR3s1 += airR3f * ar3hp; this.airR3s2 += airR3f * this.airR3s1;
+
+            const airboxBody = this.airR1s1 * (0.48 + 0.45 * this.airGulpEnv) +
+                               this.airR2s1 * (0.42 + 0.25 * this.airGulpEnv) +
+                               this.airR3s1 * 0.20;
+            const boostDuck = 1.0 - 0.36 * Math.min(1.0, Math.max(0.0, (this.boostPsi - 0.8) / 1.4));
+            const airScale = Math.pow(this.smThrottle, 1.25) * (0.25 + 0.75 * rpmNorm) * boostDuck;
+            const l5Out = airboxBody * (0.32 * airScale + 0.26 * this.airGulpEnv) * (is2T ? 0.26 : 1.0) * effGain[4];
+
+            // ===================================================================
+            // LAYER 6: FORCED INDUCTION (CLEAN TURBO SINE + RALLY FLUTTER / BOV)
+            // ===================================================================
+            let l6Out = 0.0;
+            if (!is2T) {
+              const turboFreq = Math.min(this.sr * 0.36, 2600.0 + this.turboRpmNorm * 7800.0);
+              this.turboPhase += turboFreq * dt;
+              if (this.turboPhase >= 1.0) this.turboPhase -= 1.0;
+              const turboSine = Math.sin(this.turboPhase * twoPi) * Math.pow(this.turboRpmNorm, 2.1) * 0.14;
+
+              let releaseSig = 0.0;
+              if (this.surgeEnv > 0.002) {
+                const surgeCenter = this.target.turboMode === 'SURGE' ? 2450.0 : 3800.0;
+                const surgeF = Math.min(0.65, 2.0 * Math.sin(Math.PI * surgeCenter * dt));
+                const surgeQ = this.target.turboMode === 'SURGE' ? 0.42 : 0.78;
+                const sgHp = white - this.surgeBpS2 - surgeQ * this.surgeBpS1;
+                this.surgeBpS1 += surgeF * sgHp; this.surgeBpS2 += surgeF * this.surgeBpS1;
+
+                if (this.target.turboMode === 'SURGE') {
+                  this.surgeRate = Math.max(9.5, this.surgeRate - 22.0 * dt);
+                  this.surgeLfoPhase += this.surgeRate * dt;
+                  if (this.surgeLfoPhase >= 1.0) this.surgeLfoPhase -= 1.0;
+                  const flutterGate = 0.15 + 0.85 * Math.pow(0.5 + 0.5 * Math.sin(this.surgeLfoPhase * twoPi), 2.2);
+                  releaseSig = this.surgeBpS1 * this.surgeEnv * flutterGate * 0.58;
+                  this.surgeEnv *= Math.exp(-dt / 0.17);
+                } else {
+                  releaseSig = this.surgeBpS1 * this.surgeEnv * 0.52;
+                  this.surgeEnv *= Math.exp(-dt / 0.12);
+                }
+              }
+
+              const turboSum = turboSine + releaseSig;
+              this.turboHpOut = turboHpAlpha * (this.turboHpOut + turboSum - this.turboHpPrev);
+              this.turboHpPrev = turboSum;
+              l6Out = this.turboHpOut * effGain[5];
+            }
+
+            // ===================================================================
+            // LAYER 7: STRAIGHT-CUT DOGBOX STEEL GRIND & BODY RUMBLE
+            // ===================================================================
+            let gearSig = 0.0;
+            if (gear > 0 && this.smWheelRpm > 8.0) {
+              const speedNorm = Math.min(1.0, this.smWheelRpm / 1600.0);
+              const meshFreq = Math.min(2050.0, (this.smWheelRpm / 60.0) * activeRatio * activeTeeth * 0.72);
+              const diffFreq = Math.min(1050.0, (this.smWheelRpm / 60.0) * 4.2 * 9.0);
+
+              // Random phase dispersion widens narrow whine into textured steel-on-steel grind
+              this.gearDispLp += (white - this.gearDispLp) * gearDispAlpha;
+              this.gearPhaseDisp = this.gearDispLp * 0.18;
+
+              this.gearMeshPhase += meshFreq * dt;
+              if (this.gearMeshPhase >= 1.0) {
+                this.gearMeshPhase -= 1.0;
+                this.gearToothRand = 0.76 + 0.48 * this.rand();
+              }
+              this.gearDiffPhase += diffFreq * dt;
+              if (this.gearDiffPhase >= 1.0) this.gearDiffPhase -= 1.0;
+
+              const mp = (this.gearMeshPhase + this.gearPhaseDisp) * twoPi;
+              const dp = (this.gearDiffPhase + this.gearPhaseDisp * 0.6) * twoPi;
+
+              // Band-limited textured tooth contact + final drive
+              const meshWave = (
+                0.52 * Math.sin(mp) +
+                0.34 * Math.sin(mp * 2.0 + 0.6) * this.bandGain(meshFreq * 2.0, 2600.0) +
+                0.18 * Math.sin(mp * 3.0 + 1.3) * this.bandGain(meshFreq * 3.0, 2600.0)
+              ) * this.gearToothRand * activeWt;
+
+              const diffWave = (0.45 * Math.sin(dp) + 0.25 * Math.sin(dp * 2.0 + 0.9)) * 0.55;
+
+              // Tooth-modulated steel bearing/oil grind (eliminates pure-tone alternator whine)
+              this.gearGrindLp += (white - this.gearGrindLp) * gearGrindLpAlpha;
+              this.gearGrindHpOut = gearGrindHpAlpha * (this.gearGrindHpOut + this.gearGrindLp - this.gearGrindHpPrev);
+              this.gearGrindHpPrev = this.gearGrindLp;
+              const toothPulse = 0.42 + 0.58 * Math.abs(Math.sin(mp * 0.5));
+              const steelGrind = this.gearGrindHpOut * toothPulse * 0.95;
+
+              // Heavy 290 Hz structural gearbox casing rumble
+              const bodyExcite = (meshWave + diffWave + steelGrind * 0.75);
+              const gbHp = bodyExcite - this.gearBodyS2 - 0.95 * this.gearBodyS1;
+              this.gearBodyS1 += gearBodyF * gbHp; this.gearBodyS2 += gearBodyF * this.gearBodyS1;
+
+              // Engine firing torsion modulation & overrun dog-ring rattle
+              const engCoupled = 1.0 - this.smClutch;
+              const torsionMod = 1.0 + 0.22 * engCoupled * (layout === 'INLINE5' ? s25 : s20);
+              this.gearRattleLp += (white - this.gearRattleLp) * gearRattleAlpha;
+              const dogRattle = this.smLoad < -0.08
+                ? this.gearRattleLp * Math.abs(this.smLoad) * (0.4 + 0.6 * Math.abs(s20)) * 0.34
+                : 0.0;
+
+              const rawGear = (meshWave * 0.26 + diffWave * 0.20 + steelGrind * 0.56 + this.gearBodyS1 * 0.52 + dogRattle) * torsionMod;
+
+              // Damped aluminum housing formants (760 Hz & 1480 Hz, Q < 1 -> never whistles)
+              const gc1hp = rawGear - this.gearCase1s2 - 1.15 * this.gearCase1s1;
+              this.gearCase1s1 += gearCase1F * gc1hp; this.gearCase1s2 += gearCase1F * this.gearCase1s1;
+              const gc2hp = rawGear - this.gearCase2s2 - 1.25 * this.gearCase2s1;
+              this.gearCase2s1 += gearCase2F * gc2hp; this.gearCase2s2 += gearCase2F * this.gearCase2s1;
+
+              let shapedGear = rawGear * 0.50 + this.gearCase1s1 * 0.34 + this.gearCase2s1 * 0.22;
+              this.gearOutHpOut = gearOutHpAlpha * (this.gearOutHpOut + shapedGear - this.gearOutHpPrev);
+              this.gearOutHpPrev = shapedGear;
+              this.gearOutLp1 += (this.gearOutHpOut - this.gearOutLp1) * gearOutLpAlpha;
+              this.gearOutLp2 += (this.gearOutLp1 - this.gearOutLp2) * gearOutLpAlpha;
+
+              const torqueWeight = 0.24 + 0.76 * Math.abs(this.smLoad);
+              const speedFade = Math.min(1.0, this.smWheelRpm / 140.0);
+              gearSig = this.gearOutLp2 * (0.28 + 0.32 * speedNorm) * torqueWeight * speedFade;
+            }
+
+            // Dry sequential dogbox shift clunk (zero tonal sine)
+            let clunkSig = 0.0;
+            if (this.shiftClunkEnv > 0.002 || this.shiftClickEnv > 0.002) {
+              this.shiftThudLp += (white - this.shiftThudLp) * shiftThudAlpha;
+              const scHp = white - this.shiftClickBpS2 - 0.65 * this.shiftClickBpS1;
+              this.shiftClickBpS1 += shiftClickF * scHp; this.shiftClickBpS2 += shiftClickF * this.shiftClickBpS1;
+              clunkSig = this.shiftThudLp * 2.4 * this.shiftClunkEnv + this.shiftClickBpS1 * 0.55 * this.shiftClickEnv;
+              this.shiftClunkEnv *= Math.exp(-dt / 0.022);
+              this.shiftClickEnv *= Math.exp(-dt / 0.006);
+            }
+
+            const l7Out = (gearSig + clunkSig * 0.55) * effGain[6];
+
+            // ===================================================================
+            // LAYER 8: VALVETRAIN (4T) / AXIAL COOLING FAN (2T)
+            // ===================================================================
+            let l8Out = 0.0;
+            if (is2T) {
+              // Airy axial cooling-fan whoosh (broadband, zero synthetic sine drone) + dry mechanical rattle
+              const fanCenter = Math.min(2600.0, 620.0 + 1850.0 * rpmNorm);
+              const fanF = Math.min(0.65, 2.0 * Math.sin(Math.PI * fanCenter * dt));
+              const fanHp = white - this.trFanBpS2 - 0.65 * this.trFanBpS1;
+              this.trFanBpS1 += fanF * fanHp; this.trFanBpS2 += fanF * this.trFanBpS1;
+              const fanAir = this.trFanBpS1 * (0.012 + 0.14 * Math.pow(rpmNorm, 1.6));
+
+              const clHp = (white * (0.12 + 0.88 * Math.abs(s20))) - this.trClatterS2 - 0.60 * this.trClatterS1;
+              this.trClatterS1 += trClatterF * clHp; this.trClatterS2 += trClatterF * this.trClatterS1;
+              l8Out = (fanAir + this.trClatterS1 * (0.014 + 0.032 * rpmNorm)) * effGain[7];
+            } else {
+              const fValve = fCrank * 4.0;
+              this.valvePhase += fValve * dt;
+              let valveImp = 0.0;
+              if (this.valvePhase >= 1.0) {
+                this.valvePhase -= 1.0;
+                valveImp = 0.75 + 0.5 * this.rand();
+              }
+              const vRaw = valveImp * 0.48 + white * 0.06;
+              this.valveHpOut = valveHpAlpha * (this.valveHpOut + vRaw - this.valveHpPrev);
+              this.valveHpPrev = vRaw;
+              this.valveLp += (this.valveHpOut - this.valveLp) * valveLpAlpha;
+              l8Out = this.valveLp * (0.095 + 0.055 * rpmNorm) * effGain[7];
+            }
+
+            // ===================================================================
+            // LAYER 9: CHASSIS, GRAVEL & UNDERBODY (DRY TICKS, ZERO COWBELL)
+            // ===================================================================
+            if (this.smWheelRpm > 30.0 && this.smGravel > 0.02) {
+              const speedRatio = Math.min(1.0, this.smWheelRpm / 1300.0);
+              const gravelRate = (4.0 + 48.0 * speedRatio) * this.smGravel;
+              if (this.rand() < gravelRate * dt) {
+                this.triggerGravelTick(0.35 + 0.65 * speedRatio);
+              }
+            }
+
+            let gravL = 0.0;
+            let gravR = 0.0;
+            for (let i = 0; i < this.gravelVoices.length; i++) {
+              const gv = this.gravelVoices[i];
+              if (!gv.active) continue;
+              const wn = this.randBipolar();
+              gv.lp += (wn - gv.lp) * gv.cutoffAlpha;
+              let gSig = gv.lp;
+              if (!gv.isThump) {
+                gv.hpOut = gravelHpAlpha * (gv.hpOut + gSig - gv.hpPrev);
+                gv.hpPrev = gSig;
+                gSig = gv.hpOut * 1.35;
+              } else {
+                gSig *= 2.4;
+              }
+              const s = gSig * gv.env;
+              gravL += s * gv.panL;
+              gravR += s * gv.panR;
+              gv.env *= Math.exp(-dt / gv.decay);
+              if (gv.env < 0.002) gv.active = false;
+            }
+            const l9L = gravL * 0.42 * effGain[8];
+            const l9R = gravR * 0.42 * effGain[8];
+
+            // ===================================================================
+            // SUB-BUS DSP PROCESSING
+            // ===================================================================
+            // 1) Engine Core Bus (L1 + L2 + L5; L8 stays OUT of clipper -> zero IMD crackle!)
+            let busCore = l1Out + l2Out + l5Out;
+            const dynCutoff = is2T
+              ? Math.min(9200.0, 3800.0 + 5400.0 * this.smThrottle)
+              : Math.min(6800.0, 680.0 + 5800.0 * this.smThrottle * (0.35 + 0.65 * rpmNorm));
+            const coreLpAlpha = 1.0 - Math.exp(-twoPi * dynCutoff * dt);
+            this.coreLp1 += (busCore - this.coreLp1) * coreLpAlpha;
+            this.coreLp2 += (this.coreLp1 - this.coreLp2) * coreLpAlpha;
+            busCore = this.coreLp2;
+
+            const loadPos = Math.max(0.0, this.smLoad);
+            const drive = is2T
+              ? (1.06 + 0.72 * this.smThrottle)
+              : (1.05 + loadPos * (0.42 + 0.68 * Math.min(1.0, rpmNorm)) + 0.22 * (this.boostPsi / 2.2));
+            busCore = Math.tanh(busCore * drive + 0.025 * busCore * busCore);
+            if (is2T) {
+              this.trPostHpOut = trPostHpAlpha * (this.trPostHpOut + busCore - this.trPostHpPrev);
+              this.trPostHpPrev = busCore;
+              busCore = this.trPostHpOut;
+            }
+            this.corePostLp += (busCore - this.corePostLp) * postSatAlpha;
+            busCore = this.corePostLp;
+
+            // Static Engine Body Formant Boost (240 Hz & 880 Hz)
+            const fm1hp = busCore - this.formant1s2 - 0.85 * this.formant1s1;
+            this.formant1s1 += fm1f * fm1hp; this.formant1s2 += fm1f * this.formant1s1;
+            const fm2hp = busCore - this.formant2s2 - 0.90 * this.formant2s1;
+            this.formant2s1 += fm2f * fm2hp; this.formant2s2 += fm2f * this.formant2s1;
+
+            // Sum clean Valvetrain / 2T Axial Fan AFTER saturation
+            busCore += (is2T ? 0.0 : this.formant1s1 * 0.24) + this.formant2s1 * (is2T ? 0.22 : 0.18) + l8Out;
+
+            // 2) Exhaust Bus (L3 + L4) -> HPF 55 Hz + Soft-Hard Saturation + Post-LPF
+            let busExh = l3Out + l4Out;
+            this.exhHpOut = exhHpAlpha * (this.exhHpOut + busExh - this.exhHpPrev);
+            this.exhHpPrev = busExh;
+            busExh = Math.tanh(this.exhHpOut * (1.28 + 0.55 * loadPos));
+            this.exhPostLp += (busExh - this.exhPostLp) * exhPostAlpha;
+            busExh = this.exhPostLp;
+
+            // ===================================================================
+            // CAMERA MATRIX & STEREO CABIN EARLY REFLECTIONS
+            // ===================================================================
+            let mixL = 0.0;
+            let mixR = 0.0;
+
+            if (cam === 'COCKPIT') {
+              this.camCoreLp += (busCore - this.camCoreLp) * camCoreAlpha;
+              this.camExhLp  += (busExh  - this.camExhLp)  * camExhAlpha;
+
+              const dryL = this.camCoreLp * 1.00 + this.camExhLp * (is2T ? 0.72 : 0.54) +
+                           l6Out * 0.85 + l7Out * 1.05 + l9L * 1.45;
+              const dryR = this.camCoreLp * 1.00 + this.camExhLp * (is2T ? 0.72 : 0.54) +
+                           l6Out * 0.75 + l7Out * 1.05 + l9R * 1.45;
+
+              const dL = this.cabBufL[this.cabIdxL];
+              const dR = this.cabBufR[this.cabIdxR];
+              this.cabLpL += (dL - this.cabLpL) * cabLpAlpha;
+              this.cabLpR += (dR - this.cabLpR) * cabLpAlpha;
+              this.cabBufL[this.cabIdxL] = dryL + this.cabLpR * 0.16;
+              this.cabBufR[this.cabIdxR] = dryR + this.cabLpL * 0.16;
+              this.cabIdxL = (this.cabIdxL + 1) % this.cabDelayLenL;
+              this.cabIdxR = (this.cabIdxR + 1) % this.cabDelayLenR;
+
+              mixL = dryL * 0.88 + this.cabLpL * 0.16;
+              mixR = dryR * 0.88 + this.cabLpR * 0.16;
+            } else if (cam === 'HOOD') {
+              mixL = busCore * 1.15 + busExh * 0.72 + l6Out * 1.45 + l7Out * 0.68 + l9L * 0.62;
+              mixR = busCore * 1.15 + busExh * 0.72 + l6Out * 1.28 + l7Out * 0.68 + l9R * 0.62;
+            } else {
+              // CHASE (Exterior)
+              mixL = busCore * 0.96 + busExh * 1.38 + l6Out * 0.72 + l7Out * 0.24 + l9L * 0.34;
+              mixR = busCore * 0.96 + busExh * 1.38 + l6Out * 0.72 + l7Out * 0.24 + l9R * 0.34;
+            }
+
+            // ===================================================================
+            // MASTER ENGINE BUS: 180 Hz LOW-END TIGHTENER + ONBOARD MIC CLIPPER
+            // ===================================================================
+            this.lowSplitL += (mixL - this.lowSplitL) * lowSplitAlpha;
+            this.lowSplitR += (mixR - this.lowSplitR) * lowSplitAlpha;
+            const hiL = mixL - this.lowSplitL;
+            const hiR = mixR - this.lowSplitR;
+
+            const lowAbs = Math.max(Math.abs(this.lowSplitL), Math.abs(this.lowSplitR));
+            this.lowEnv += (lowAbs - this.lowEnv) * (lowAbs > this.lowEnv ? lowAtkAlpha : lowRelAlpha);
+            const lowThresh = 0.36;
+            let lowComp = 1.0;
+            if (this.lowEnv > lowThresh) {
+              const over = this.lowEnv - lowThresh;
+              lowComp = (lowThresh + over / 3.0) / this.lowEnv;
+            }
+
+            let outSampleL = (this.lowSplitL * lowComp + hiL) * this.smMaster;
+            let outSampleR = (this.lowSplitR * lowComp + hiR) * this.smMaster;
+
+            // Soft-to-Hard Onboard Mic Limiter (-0.45 dBFS)
+            const clipSample = (x) => {
+              const ax = Math.abs(x);
+              if (ax <= 0.74) return x;
+              const sgn = x < 0.0 ? -1.0 : 1.0;
+              const soft = 0.74 + 0.21 * Math.tanh((ax - 0.74) / 0.21);
+              return sgn * Math.min(0.95, soft);
+            };
+
+            outL[n] = clipSample(outSampleL);
+            outR[n] = clipSample(outSampleR);
+
+            // Track per-layer peak meters
+            const a0 = Math.abs(l1Out); if (a0 > peaks[0]) peaks[0] = a0;
+            const a1 = Math.abs(l2Out); if (a1 > peaks[1]) peaks[1] = a1;
+            const a2 = Math.abs(l3Out); if (a2 > peaks[2]) peaks[2] = a2;
+            const a3 = Math.abs(l4Out); if (a3 > peaks[3]) peaks[3] = a3;
+            const a4 = Math.abs(l5Out); if (a4 > peaks[4]) peaks[4] = a4;
+            const a5 = Math.abs(l6Out); if (a5 > peaks[5]) peaks[5] = a5;
+            const a6 = Math.abs(l7Out); if (a6 > peaks[6]) peaks[6] = a6;
+            const a7 = Math.abs(l8Out); if (a7 > peaks[7]) peaks[7] = a7;
+            const a8 = Math.max(Math.abs(l9L), Math.abs(l9R)); if (a8 > peaks[8]) peaks[8] = a8;
+          }
+
+          for (let i = 0; i < 9; i++) {
+            this.layerLevels[i] = Math.min(1.0, Math.max(peaks[i] * 2.1, this.layerLevels[i] * 0.82));
+          }
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. APPLICATION STATE, PHYSICS & UI LOGIC
+    // =========================================================================
+    const LAYER_META = [
+      { id: 0, name: '1. Combustion Core',  desc: 'On-Load Zündordnungen (bandbegrenzt)', color: '#f97316', def: 1.00 },
+      { id: 1, name: '2. Overrun / Schub',  desc: 'Motorbremse & hohles Nachlaufen',      color: '#3b82f6', def: 1.23 },
+      { id: 2, name: '3. Exhaust & Gasflow',desc: 'Auspuff-Formanten & Abgasstrom',       color: '#ef4444', def: 0.95 },
+      { id: 3, name: '4. ALS & Backfire',   desc: 'Sub-Druck, Crack & Nachgrollen',       color: '#f59e0b', def: 0.90 },
+      { id: 4, name: '5. Induction Airbox', desc: 'Gepulste Carbon-Airbox & Gas-Gulp',    color: '#22c55e', def: 0.27 },
+      { id: 5, name: '6. Turbo & Surge',    desc: 'Turbinen-Sinus & Rallye-Flutter',      color: '#22d3ee', def: 0.90 },
+      { id: 6, name: '7. Straight-Cut Gear',desc: 'Stahl-Zahnradmahlen & Dogbox-Körper',  color: '#a855f7', def: 1.13 },
+      { id: 7, name: '8. Valvetrain Mech',  desc: 'Ventiltrieb (4T) / Axiallüfter (2T)',  color: '#94a3b8', def: 0.80 },
+      { id: 8, name: '9. Chassis & Gravel', desc: 'Trockener Steinschlag & Unterboden',   color: '#eab308', def: 0.90 }
+    ];
+
+    const GEAR_RATIOS = [0.0, 3.05, 2.22, 1.68, 1.32, 1.06, 0.86];
+    const FINAL_DRIVE = 4.25;
+    const WHEEL_CIRCUMFERENCE_M = 1.98;
+
+    const state = {
+      running: false,
+      autoDemo: false,
+      demoTime: 0,
+      specialTest: null, // 'FLATSHIFT' | 'TRABI_REVS' | null
+      specialTimer: 0,
+
+      // Telemetry
+      rpm: 1050,
+      idleRpm: 1050,
+      maxRpm: 8200,
+      throttle: 0,
+      brake: 0,
+      clutch: 0,
+      torqueLoad: 0,
+      gear: 1,
+      wheelRpm: 0,
+      speedKmh: 0,
+      boostPsi: 0,
+      ignitionCut: false,
+      shiftCutTimer: 0,
+
+      // Inputs
+      manualThrottle: false,
+      manualBrake: false,
+      manualClutch: false,
+
+      // Config
+      engineLayout: 'INLINE4',
+      cameraMode: 'COCKPIT',
+      turboMode: 'SURGE',
+      enginePowerHp: 300,
+      gravel: 0.65,
+      alsAmount: 0.75,
+      masterGain: 0.85,
+
+      // Mixer
+      layerGains: LAYER_META.map(l => l.def),
+      layerMute: new Array(9).fill(false),
+      layerSolo: new Array(9).fill(false),
+      layerLevels: new Float32Array(9)
+    };
+
+    // Audio handles
+    let audioCtx = null;
+    let workletNode = null;
+    let scriptNode = null;
+    let fallbackEngine = null;
+    let analyserNode = null;
+    let scopeData = null;
+    let dspModeLabel = 'AudioWorklet · DSP';
+
+    // DOM elements
+    const dom = {
+      audioStatusPill: document.getElementById('audioStatusPill'),
+      audioStatusText: document.getElementById('audioStatusText'),
+      btnStartStop: document.getElementById('btnStartStop'),
+      btnAutoDemo: document.getElementById('btnAutoDemo'),
+      btnFlatShift: document.getElementById('btnFlatShift'),
+      driveModeBadge: document.getElementById('driveModeBadge'),
+      tachoCanvas: document.getElementById('tachoCanvas'),
+      scopeCanvas: document.getElementById('scopeCanvas'),
+      lblDspMode: document.getElementById('lblDspMode'),
+      valBoost: document.getElementById('valBoost'),
+      valLoad: document.getElementById('valLoad'),
+      valKmh: document.getElementById('valKmh'),
+      valCut: document.getElementById('valCut'),
+      btnThrottle: document.getElementById('btnThrottle'),
+      btnBrake: document.getElementById('btnBrake'),
+      btnClutch: document.getElementById('btnClutch'),
+      btnGearDown: document.getElementById('btnGearDown'),
+      btnGearUp: document.getElementById('btnGearUp'),
+      btnNeutral: document.getElementById('btnNeutral'),
+      slPower: document.getElementById('slPower'),
+      lblPower: document.getElementById('lblPower'),
+      slGravel: document.getElementById('slGravel'),
+      lblGravel: document.getElementById('lblGravel'),
+      slAls: document.getElementById('slAls'),
+      lblAls: document.getElementById('lblAls'),
+      slMaster: document.getElementById('slMaster'),
+      lblMaster: document.getElementById('lblMaster'),
+      stageStatusText: document.getElementById('stageStatusText'),
+      mixerGrid: document.getElementById('mixerGrid'),
+      btnResetMixer: document.getElementById('btnResetMixer')
+    };
+
+    const mixerDom = [];
+
+    // =========================================================================
+    // 3. AUDIO INITIALIZATION (AudioWorklet + Automatic ScriptProcessor Fallback)
+    // =========================================================================
+    async function startAudio() {
+      try {
+        if (!audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioCtx({ latencyHint: 'interactive' });
+        }
+        if (audioCtx.state === 'suspended') {
+          await audioCtx.resume();
+        }
+
+        if (!analyserNode) {
+          analyserNode = audioCtx.createAnalyser();
+          analyserNode.fftSize = 1024;
+          analyserNode.smoothingTimeConstant = 0.5;
+          scopeData = new Float32Array(analyserNode.fftSize);
+        }
+
+        if (!workletNode && !scriptNode) {
+          let workletReady = false;
+          if (audioCtx.audioWorklet && typeof Blob !== 'undefined' && typeof URL !== 'undefined') {
+            try {
+              const processorSrc = `
+                const createRallyDSPEngineClass = ${createRallyDSPEngineClass.toString()};
+                const RallyDSPEngine = createRallyDSPEngineClass();
+                class RallySoundWorkletProcessor extends AudioWorkletProcessor {
+                  constructor() {
+                    super();
+                    this.engine = new RallyDSPEngine(sampleRate);
+                    this.frameCount = 0;
+                    this.port.onmessage = (e) => {
+                      if (e.data && e.data.type === 'params') {
+                        this.engine.updateParams(e.data.payload);
+                      }
+                    };
+                  }
+                  process(inputs, outputs) {
+                    const out = outputs[0];
+                    if (!out || out.length === 0) return true;
+                    const outL = out[0];
+                    const outR = out.length > 1 ? out[1] : out[0];
+                    this.engine.processBlock(outL, outR);
+                    this.frameCount++;
+                    if (this.frameCount >= 12) {
+                      this.frameCount = 0;
+                      this.port.postMessage({
+                        type: 'telemetry',
+                        boostPsi: this.engine.boostPsi,
+                        levels: Array.from(this.engine.layerLevels)
+                      });
+                    }
+                    return true;
+                  }
+                }
+                registerProcessor('rally-sound-worklet', RallySoundWorkletProcessor);
+              `;
+              const blob = new Blob([processorSrc], { type: 'application/javascript' });
+              const blobUrl = URL.createObjectURL(blob);
+              await audioCtx.audioWorklet.addModule(blobUrl);
+              URL.revokeObjectURL(blobUrl);
+
+              workletNode = new AudioWorkletNode(audioCtx, 'rally-sound-worklet', {
+                numberOfInputs: 0,
+                numberOfOutputs: 1,
+                outputChannelCount: [2]
+              });
+              workletNode.port.onmessage = (e) => {
+                if (e.data && e.data.type === 'telemetry') {
+                  state.boostPsi = e.data.boostPsi;
+                  for (let i = 0; i < 9; i++) state.layerLevels[i] = e.data.levels[i] || 0;
+                }
+              };
+              workletNode.connect(analyserNode);
+              analyserNode.connect(audioCtx.destination);
+              workletReady = true;
+              dspModeLabel = `AudioWorklet · ${Math.round(audioCtx.sampleRate / 1000)} kHz`;
+            } catch (workletErr) {
+              console.warn('AudioWorklet fallback triggered:', workletErr);
+            }
+          }
+
+          if (!workletReady) {
+            const RallyDSPEngine = createRallyDSPEngineClass();
+            fallbackEngine = new RallyDSPEngine(audioCtx.sampleRate);
+            scriptNode = audioCtx.createScriptProcessor(512, 0, 2);
+            scriptNode.onaudioprocess = (ev) => {
+              const outL = ev.outputBuffer.getChannelData(0);
+              const outR = ev.outputBuffer.getChannelData(1);
+              fallbackEngine.processBlock(outL, outR);
+              state.boostPsi = fallbackEngine.boostPsi;
+              for (let i = 0; i < 9; i++) state.layerLevels[i] = fallbackEngine.layerLevels[i];
+            };
+            scriptNode.connect(analyserNode);
+            analyserNode.connect(audioCtx.destination);
+            dspModeLabel = `Fallback DSP · ${Math.round(audioCtx.sampleRate / 1000)} kHz`;
+          }
+        }
+
+        state.running = true;
+        pushParamsToDSP();
+        updateAudioStatusUI();
+      } catch (err) {
+        console.error('Audio initialization failed:', err);
+        dom.stageStatusText.textContent = 'Audio konnte nicht gestartet werden: ' + (err.message || err);
+      }
+    }
+
+    async function stopAudio() {
+      state.running = false;
+      state.autoDemo = false;
+      state.specialTest = null;
+      if (audioCtx && audioCtx.state === 'running') {
+        try {
+          await audioCtx.suspend();
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      updateAudioStatusUI();
+      updateDemoButtonsUI();
+    }
+
+    function pushParamsToDSP() {
+      const payload = {
+        rpm: state.rpm,
+        maxRpm: state.maxRpm,
+        throttle: state.throttle,
+        torqueLoad: state.torqueLoad,
+        gear: state.gear,
+        wheelRpm: state.wheelRpm,
+        clutch: state.clutch,
+        ignitionCut: state.ignitionCut,
+        gravel: state.gravel,
+        alsAmount: state.alsAmount,
+        cameraMode: state.cameraMode,
+        engineLayout: state.engineLayout,
+        turboMode: state.turboMode,
+        masterGain: state.masterGain,
+        layerGains: state.layerGains,
+        layerMute: state.layerMute,
+        layerSolo: state.layerSolo
+      };
+      if (workletNode) {
+        workletNode.port.postMessage({ type: 'params', payload });
+      } else if (fallbackEngine) {
+        fallbackEngine.updateParams(payload);
+      }
+    }
+
+    function updateAudioStatusUI() {
+      dom.lblDspMode.textContent = dspModeLabel;
+      if (state.running) {
+        dom.audioStatusPill.classList.add('live');
+        dom.audioStatusText.textContent = 'LIVE DSP';
+        dom.btnStartStop.textContent = '■ MOTOR STOP';
+        dom.btnStartStop.classList.add('running');
+      } else {
+        dom.audioStatusPill.classList.remove('live');
+        dom.audioStatusText.textContent = 'BEREIT';
+        dom.btnStartStop.textContent = '▶ MOTOR STARTEN';
+        dom.btnStartStop.classList.remove('running');
+      }
+    }
+
+    function updateDemoButtonsUI() {
+      dom.btnAutoDemo.classList.toggle('active', state.autoDemo);
+      dom.btnAutoDemo.textContent = state.autoDemo ? '■ DEMO STOPPEN' : '🏁 AUTO-RALLYE DEMO';
+
+      if (state.autoDemo) {
+        dom.driveModeBadge.textContent = 'AUTO-DEMO';
+        dom.driveModeBadge.classList.add('active');
+      } else if (state.specialTest) {
+        dom.driveModeBadge.textContent = state.specialTest === 'TRABI_REVS' ? 'GASSTÖSSE' : 'FLAT-SHIFT';
+        dom.driveModeBadge.classList.add('active');
+      } else {
+        dom.driveModeBadge.textContent = 'MANUELL';
+        dom.driveModeBadge.classList.remove('active');
+      }
+    }
+
+    // =========================================================================
+    // 4. SEQUENTIAL SHIFTING & VEHICLE PHYSICS LOOP
+    // =========================================================================
+    function shiftGear(dir) {
+      const next = Math.max(0, Math.min(6, state.gear + dir));
+      if (next === state.gear) return;
+      const upshift = next > state.gear && state.gear > 0;
+      state.gear = next;
+      if (upshift && state.throttle > 0.35) {
+        state.shiftCutTimer = 0.085; // Flat-shift ignition cut
+      }
+      flashButton(dir > 0 ? dom.btnGearUp : dom.btnGearDown);
+    }
+
+    function setNeutral() {
+      state.gear = 0;
+      flashButton(dom.btnNeutral);
+    }
+
+    function flashButton(el) {
+      if (!el) return;
+      el.classList.add('gear-hit');
+      setTimeout(() => el.classList.remove('gear-hit'), 140);
+    }
+
+    function updateAutoDemo(dt) {
+      state.demoTime = (state.demoTime + dt) % 24.0;
+      const t = state.demoTime;
+      const is2T = state.engineLayout === 'TRABI2T';
+      const shiftUpRpm = is2T ? 6650 : (state.maxRpm - 550);
+      const shiftDnRpm = is2T ? 3600 : 4100;
+
+      if (t < 1.8) {
+        state.gear = 1;
+        state.throttle = 0.0;
+        state.brake = 0.6;
+        state.clutch = 0.0;
+        dom.stageStatusText.textContent = '🏁 Startlinie: Leerlauf & Startvorbereitung …';
+      } else if (t < 9.5) {
+        state.throttle = 1.0;
+        state.brake = 0.0;
+        state.clutch = 0.0;
+        if (state.gear === 0) state.gear = 1;
+        if (state.rpm >= shiftUpRpm && state.gear < 5) {
+          shiftGear(1);
+        }
+        dom.stageStatusText.textContent = `🏁 Vollgas-Beschleunigung (${state.enginePowerHp} PS): Gang ${state.gear} · ${Math.round(state.speedKmh)} km/h`;
+      } else if (t < 13.0) {
+        state.throttle = 0.0;
+        state.brake = 0.85;
+        state.clutch = 0.0;
+        if (state.rpm < shiftDnRpm && state.gear > 2) {
+          shiftGear(-1);
+        }
+        dom.stageStatusText.textContent = is2T
+          ? '🏁 Spitzkehre anbremsen: 2-Takt-Schubdengeln & Herunterschalten …'
+          : '🏁 Spitzkehre anbremsen: Turbo-Flutter, ALS-Nachknallen & Herunterschalten …';
+      } else if (t < 15.2) {
+        state.throttle = 0.42;
+        state.brake = 0.0;
+        state.clutch = 0.0;
+        dom.stageStatusText.textContent = '🏁 Schotter-Kehre: Halbgas am Scheitelpunkt …';
+      } else if (t < 21.0) {
+        state.throttle = 1.0;
+        state.brake = 0.0;
+        state.clutch = 0.0;
+        if (state.rpm >= shiftUpRpm && state.gear < 6) {
+          shiftGear(1);
+        }
+        dom.stageStatusText.textContent = `🏁 Zielgerade Vollgas: Gang ${state.gear} · ${Math.round(state.speedKmh)} km/h`;
+      } else {
+        state.throttle = 0.0;
+        state.brake = 0.9;
+        state.clutch = 0.0;
+        if (state.rpm < shiftDnRpm && state.gear > 1) {
+          shiftGear(-1);
+        }
+        dom.stageStatusText.textContent = '🏁 Ziel-Ausrollen: Motorbremse bis zum Standgas …';
+      }
+    }
+
+    function updateSpecialTest(dt) {
+      state.specialTimer += dt;
+      const t = state.specialTimer;
+
+      if (state.specialTest === 'TRABI_REVS') {
+        state.gear = 0;
+        state.brake = 0.4;
+        state.clutch = 0.0;
+        // Standgas -> 3 knackige Gasstöße -> Ausdengeln (wie im Video)
+        if (t < 1.5) {
+          state.throttle = 0.0;
+          dom.stageStatusText.textContent = '✊ Trabant-Test: Standgas-Dengeln …';
+        } else if (t < 2.2) {
+          state.throttle = 0.88;
+          dom.stageStatusText.textContent = '✊ Trabant-Test: Gasstoß 1 („RÄÄÄNG!“)';
+        } else if (t < 3.9) {
+          state.throttle = 0.0;
+          dom.stageStatusText.textContent = '✊ Trabant-Test: Nachdengeln im Leerlauf …';
+        } else if (t < 4.7) {
+          state.throttle = 0.96;
+          dom.stageStatusText.textContent = '✊ Trabant-Test: Gasstoß 2 („RÄÄÄÄNG!“)';
+        } else if (t < 6.4) {
+          state.throttle = 0.0;
+          dom.stageStatusText.textContent = '✊ Trabant-Test: Nachdengeln …';
+        } else if (t < 7.5) {
+          state.throttle = 1.0;
+          dom.stageStatusText.textContent = '✊ Trabant-Test: Vollgas-Gasstoß 3!';
+        } else if (t < 10.0) {
+          state.throttle = 0.0;
+          dom.stageStatusText.textContent = '✊ Trabant-Test: Auslaufen ins Standgas …';
+        } else {
+          state.specialTest = null;
+          dom.stageStatusText.textContent = 'Trabant-Gasstoß-Test beendet. Nutze W/↑ oder „Auto-Rallye Demo“!';
+          updateDemoButtonsUI();
+        }
+      } else if (state.specialTest === 'FLATSHIFT') {
+        state.brake = 0.0;
+        state.clutch = 0.0;
+        if (t < 0.2) {
+          state.gear = 1;
+          state.wheelRpm = Math.max(state.wheelRpm, 180);
+          state.throttle = 1.0;
+        } else if (t < 7.5) {
+          state.throttle = 1.0;
+          if (state.rpm >= state.maxRpm - 450 && state.gear < 4) {
+            shiftGear(1);
+          }
+          dom.stageStatusText.textContent = `⚡ Flat-Shift-Test: Gang ${state.gear} unter Volllast mit Zündunterbrechung …`;
+        } else if (t < 9.5) {
+          state.throttle = 0.0;
+          state.brake = 0.55;
+          dom.stageStatusText.textContent = '⚡ Flat-Shift-Test: Gas zu → Turbo-Flutter & ALS-Backfire!';
+        } else {
+          state.specialTest = null;
+          dom.stageStatusText.textContent = 'Flat-Shift-Test beendet. Fahre manuell oder starte „Auto-Rallye Demo“!';
+          updateDemoButtonsUI();
+        }
+      }
+    }
+
+    function stepPhysics(dt) {
+      if (state.autoDemo) {
+        updateAutoDemo(dt);
+      } else if (state.specialTest) {
+        updateSpecialTest(dt);
+      } else {
+        const tgtThr = state.manualThrottle ? 1.0 : 0.0;
+        const tgtBrk = state.manualBrake ? 1.0 : 0.0;
+        const tgtClu = state.manualClutch ? 1.0 : 0.0;
+        state.throttle += (tgtThr - state.throttle) * Math.min(1.0, dt * 14.0);
+        state.brake    += (tgtBrk - state.brake)    * Math.min(1.0, dt * 14.0);
+        state.clutch   += (tgtClu - state.clutch)   * Math.min(1.0, dt * 18.0);
+      }
+
+      if (state.shiftCutTimer > 0) {
+        state.shiftCutTimer = Math.max(0, state.shiftCutTimer - dt);
+      }
+      state.ignitionCut = state.shiftCutTimer > 0 || state.rpm >= (state.maxRpm - 40);
+
+      const is2T = state.engineLayout === 'TRABI2T';
+      const massKg = is2T ? 620.0 : 1320.0;
+      const ratio = GEAR_RATIOS[state.gear] || 0.0;
+      const totalRatio = ratio * FINAL_DRIVE;
+      const wheelRadiusM = WHEEL_CIRCUMFERENCE_M / (2.0 * Math.PI);
+      const speedMs = (state.wheelRpm / 60.0) * WHEEL_CIRCUMFERENCE_M;
+
+      // Torque curve shaped by user's enginePowerHp slider
+      const peakPowerW = state.enginePowerHp * 735.5;
+      const peakRpm = is2T ? 6000.0 : 6600.0;
+      const rpmFrac = Math.max(0.12, Math.min(1.15, state.rpm / peakRpm));
+      const torqueCurve = is2T
+        ? (0.48 + 0.52 * Math.exp(-Math.pow((rpmFrac - 0.88) / 0.42, 2.0)))
+        : (0.62 + 0.38 * Math.exp(-Math.pow((rpmFrac - 0.78) / 0.50, 2.0)));
+      const peakTorqueNm = peakPowerW / (peakRpm * 2.0 * Math.PI / 60.0);
+      const availTorqueNm = peakTorqueNm * torqueCurve;
+
+      const freeRev = state.gear === 0 || state.clutch > 0.65;
+      const effThrottle = state.ignitionCut ? 0.0 : state.throttle;
+
+      if (freeRev) {
+        // Free-revving engine inertia
+        const freeAccel = is2T ? 8800.0 : 7200.0;
+        const freeDecel = is2T ? 3600.0 : 4200.0;
+        const rpmDelta = (effThrottle * freeAccel - (1.0 - effThrottle) * freeDecel) * dt;
+        state.rpm = Math.max(state.idleRpm, Math.min(state.maxRpm + 80, state.rpm + rpmDelta));
+        state.torqueLoad = effThrottle > 0.05 ? (effThrottle * 0.45) : -0.18;
+
+        // Coasting wheels slow down via drag & brakes
+        const aeroDrag = 0.46 * speedMs * speedMs;
+        const rollDrag = 140.0 + state.brake * (is2T ? 5800.0 : 11500.0);
+        const decelMs2 = (aeroDrag + rollDrag) / massKg;
+        const nextSpeedMs = Math.max(0.0, speedMs - decelMs2 * dt);
+        state.wheelRpm = (nextSpeedMs / WHEEL_CIRCUMFERENCE_M) * 60.0;
+      } else {
+        // Coupled drivetrain with realistic power, inertia, drag & monotonic 1st-gear launch slip
+        const engineBrakeNm = is2T ? (8.0 + 0.0022 * state.rpm) : (32.0 + 0.0095 * state.rpm);
+        const netEngineTorque = effThrottle * availTorqueNm - (1.0 - effThrottle) * engineBrakeNm;
+
+        // Effective mass includes rotational inertia of flywheel/drivetrain in lower gears
+        const effMass = massKg * (1.0 + 0.016 * totalRatio * totalRatio);
+        const wheelForceN = (netEngineTorque * totalRatio * 0.88) / wheelRadiusM;
+
+        // AWD gravel traction limit (2T is FWD lighter grip)
+        const maxGripN = massKg * 9.81 * (is2T ? 0.68 : (1.12 - 0.18 * state.gravel));
+        const clampedDriveN = Math.max(-maxGripN, Math.min(maxGripN, wheelForceN));
+
+        const aeroDragN = (is2T ? 0.42 : 0.48) * speedMs * speedMs;
+        const rollAndBrakeN = (speedMs > 0.05 ? (is2T ? 110.0 : 210.0) : 0.0) + state.brake * (is2T ? 6200.0 : 12800.0);
+        const netForceN = clampedDriveN - aeroDragN - rollAndBrakeN;
+
+        let nextSpeedMs = speedMs + (netForceN / effMass) * dt;
+        if (nextSpeedMs < 0.0) nextSpeedMs = 0.0;
+        state.wheelRpm = (nextSpeedMs / WHEEL_CIRCUMFERENCE_M) * 60.0;
+
+        // Coupled engine RPM + smooth, strictly monotonic launch slip in 1st gear (ZERO step-back!)
+        const coupledRpm = state.wheelRpm * totalRatio;
+        let launchSlip = 0.0;
+        if (state.gear === 1 && coupledRpm < 3200.0) {
+          const u = 1.0 - (coupledRpm / 3200.0); // smoothly 1 -> 0
+          launchSlip = u * u * (is2T ? 1150.0 : 1350.0) * effThrottle;
+        }
+        // Subtle gravel wheelspin slip under high power
+        const gravelSpin = Math.max(0.0, (wheelForceN - maxGripN * 0.82) / maxGripN) * 320.0 * state.gravel;
+
+        const targetRpm = Math.max(state.idleRpm, Math.min(state.maxRpm + 70, coupledRpm + launchSlip + gravelSpin));
+        state.rpm += (targetRpm - state.rpm) * Math.min(1.0, dt * 16.0);
+
+        // Normalized torque load (-1..+1) drives On-Load / Off-Load crossfade & gear whine
+        if (effThrottle > 0.05) {
+          state.torqueLoad = Math.min(1.0, 0.15 + effThrottle * 0.85);
+        } else if (state.wheelRpm > 40.0) {
+          state.torqueLoad = -Math.min(1.0, 0.25 + 0.70 * (state.rpm / state.maxRpm));
+        } else {
+          state.torqueLoad = -0.10;
+        }
+      }
+
+      state.speedKmh = (state.wheelRpm / 60.0) * WHEEL_CIRCUMFERENCE_M * 3.6;
+
+      if (state.running) {
+        pushParamsToDSP();
+      }
+    }
+
+    // =========================================================================
+    // 5. CANVAS VISUALIZATIONS (WRC ARC TACHOMETER + LIVE OSCILLOSCOPE)
+    // =========================================================================
+    function drawTachometer() {
+      const canvas = dom.tachoCanvas;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w * 0.5;
+      const cy = h * 0.62;
+      const radius = 114;
+      const startAng = Math.PI * 0.78;
+      const endAng = Math.PI * 2.22;
+      const totalSpan = endAng - startAng;
+      const maxScale = Math.ceil((state.maxRpm + 800) / 1000) * 1000;
+      const rpmFrac = Math.max(0, Math.min(1, state.rpm / maxScale));
+      const redlineFrac = (state.maxRpm - 700) / maxScale;
+
+      // 7 Shift LEDs across top
+      const ledCount = 7;
+      const ledSpacing = 22;
+      const ledStartX = cx - ((ledCount - 1) * ledSpacing) / 2;
+      const ledY = 26;
+      const shiftProgress = Math.max(0, (state.rpm - (state.maxRpm - 2100)) / 2100);
+      for (let i = 0; i < ledCount; i++) {
+        const lit = shiftProgress >= (i + 0.5) / ledCount;
+        let col = '#22c55e';
+        if (i >= 3 && i <= 4) col = '#f59e0b';
+        if (i >= 5) col = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(ledStartX + i * ledSpacing, ledY, 5.5, 0, Math.PI * 2);
+        if (lit) {
+          ctx.fillStyle = col;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        } else {
+          ctx.fillStyle = '#1e293b';
+          ctx.fill();
+        }
+      }
+
+      // Base background track arc
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, startAng, endAng);
+      ctx.strokeStyle = '#1c293e';
+      ctx.lineWidth = 17;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // Redline zone arc
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, startAng + redlineFrac * totalSpan, endAng);
+      ctx.strokeStyle = 'rgba(239, 68, 68, 0.36)';
+      ctx.lineWidth = 17;
+      ctx.lineCap = 'butt';
+      ctx.stroke();
+
+      // Active RPM fill arc
+      const activeEnd = startAng + rpmFrac * totalSpan;
+      if (rpmFrac > 0.01) {
+        const grad = ctx.createLinearGradient(cx - radius, cy, cx + radius, cy);
+        grad.addColorStop(0, '#94a3b8');
+        grad.addColorStop(0.55, '#f97316');
+        grad.addColorStop(1, '#ef4444');
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius, startAng, activeEnd);
+        ctx.strokeStyle = state.rpm >= state.maxRpm - 500 ? '#ef4444' : grad;
+        ctx.lineWidth = 17;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // Scale numbers (0 .. 9)
+      const numSteps = Math.round(maxScale / 1000);
+      ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= numSteps; i++) {
+        const frac = i / numSteps;
+        const ang = startAng + frac * totalSpan;
+        const tx = cx + Math.cos(ang) * (radius - 26);
+        const ty = cy + Math.sin(ang) * (radius - 26);
+        ctx.fillStyle = (i * 1000 >= state.maxRpm - 800) ? '#f87171' : '#94a3b8';
+        ctx.fillText(String(i), tx, ty);
+      }
+
+      // Center Gear Display
+      ctx.font = '900 54px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = state.gear === 0 ? '#94a3b8' : '#f97316';
+      ctx.fillText(state.gear === 0 ? 'N' : String(state.gear), cx, cy - 8);
+
+      // Digital RPM readout
+      ctx.font = '800 20px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(`${Math.round(state.rpm)} RPM`, cx, cy + 36);
+
+      // Transmission subtitle
+      ctx.font = '700 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = '#64748b';
+      ctx.fillText(
+        state.engineLayout === 'TRABI2T' ? '2-TAKT RALLYE 4/6-GANG' : 'SEQUENTIELL 6-GANG',
+        cx,
+        cy + 58
+      );
+    }
+
+    function drawScope() {
+      const canvas = dom.scopeCanvas;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Center zero line
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, h * 0.5);
+      ctx.lineTo(w, h * 0.5);
+      ctx.stroke();
+
+      if (!state.running || !analyserNode || !scopeData) {
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.35)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.5);
+        ctx.lineTo(w, h * 0.5);
+        ctx.stroke();
+        return;
+      }
+
+      analyserNode.getFloatTimeDomainData(scopeData);
+      ctx.strokeStyle = '#f97316';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      const step = scopeData.length / w;
+      for (let x = 0; x < w; x++) {
+        const idx = Math.floor(x * step);
+        const y = h * 0.5 - scopeData[idx] * (h * 0.44);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    function updateTelemetryUI() {
+      dom.valBoost.textContent = state.engineLayout === 'TRABI2T'
+        ? 'SAUGER 2T'
+        : `${state.boostPsi.toFixed(2)} bar`;
+
+      const loadPct = Math.round(state.torqueLoad * 100);
+      dom.valLoad.textContent = `${loadPct > 0 ? '+' : ''}${loadPct} %`;
+      dom.valLoad.className = 'tele-val ' + (loadPct >= 20 ? 'orange' : 'cyan');
+
+      dom.valKmh.textContent = `${Math.round(state.speedKmh)} km/h`;
+
+      if (state.ignitionCut) {
+        dom.valCut.textContent = 'IGN CUT!';
+        dom.valCut.className = 'tele-val red';
+      } else {
+        dom.valCut.textContent = 'NORMAL';
+        dom.valCut.className = 'tele-val green';
+      }
+
+      // Update 9-layer live meters
+      for (let i = 0; i < 9; i++) {
+        const m = mixerDom[i];
+        if (!m) continue;
+        const pct = Math.min(100, Math.round((state.running ? state.layerLevels[i] : 0) * 100));
+        m.meter.style.width = `${pct}%`;
+      }
+    }
+
+    // =========================================================================
+    // 6. MIXER UI & CONTROLS BINDING
+    // =========================================================================
+    function buildMixerUI() {
+      dom.mixerGrid.innerHTML = '';
+      mixerDom.length = 0;
+
+      LAYER_META.forEach((meta, idx) => {
+        const card = document.createElement('div');
+        card.className = 'layer-card';
+        const initPct = Math.round(state.layerGains[idx] * 100);
+
+        card.innerHTML = `
+          <div class="layer-top">
+            <div>
+              <div class="layer-name-row">
+                <span class="layer-dot" style="background:${meta.color};"></span>
+                <span>${meta.name}</span>
+              </div>
+              <div class="layer-desc">${meta.desc}</div>
+            </div>
+            <div class="sm-btns">
+              <button class="sm-btn solo" title="Solo">S</button>
+              <button class="sm-btn mute" title="Mute">M</button>
+            </div>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" style="background:${meta.color};"></div>
+          </div>
+          <div class="layer-slider-row">
+            <input type="range" min="0" max="200" value="${initPct}" />
+            <span class="layer-pct">${initPct}%</span>
+          </div>
+        `;
+
+        const btnSolo = card.querySelector('.solo');
+        const btnMute = card.querySelector('.mute');
+        const meter   = card.querySelector('.meter-fill');
+        const slider  = card.querySelector('input[type="range"]');
+        const pctLbl  = card.querySelector('.layer-pct');
+
+        btnSolo.addEventListener('click', () => {
+          state.layerSolo[idx] = !state.layerSolo[idx];
+          if (state.layerSolo[idx]) state.layerMute[idx] = false;
+          syncMixerCardsUI();
+          pushParamsToDSP();
+        });
+
+        btnMute.addEventListener('click', () => {
+          state.layerMute[idx] = !state.layerMute[idx];
+          if (state.layerMute[idx]) state.layerSolo[idx] = false;
+          syncMixerCardsUI();
+          pushParamsToDSP();
+        });
+
+        slider.addEventListener('input', () => {
+          const val = parseInt(slider.value, 10);
+          state.layerGains[idx] = val / 100;
+          pctLbl.textContent = `${val}%`;
+          pushParamsToDSP();
+        });
+
+        dom.mixerGrid.appendChild(card);
+        mixerDom.push({ card, btnSolo, btnMute, meter, slider, pctLbl });
+      });
+
+      syncMixerCardsUI();
+    }
+
+    function syncMixerCardsUI() {
+      const anySolo = state.layerSolo.some(Boolean);
+      for (let i = 0; i < 9; i++) {
+        const m = mixerDom[i];
+        const muted = state.layerMute[i] || (anySolo && !state.layerSolo[i]);
+        m.card.classList.toggle('muted', muted);
+        m.card.classList.toggle('soloed', state.layerSolo[i]);
+        m.btnSolo.classList.toggle('active', state.layerSolo[i]);
+        m.btnMute.classList.toggle('active', state.layerMute[i]);
+        const pct = Math.round(state.layerGains[i] * 100);
+        m.slider.value = pct;
+        m.pctLbl.textContent = `${pct}%`;
+      }
+    }
+
+    function bindSegmented(containerId, onSelect) {
+      const box = document.getElementById(containerId);
+      const btns = Array.from(box.querySelectorAll('.seg-btn'));
+      btns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          onSelect(btn.dataset.val);
+          pushParamsToDSP();
+        });
+      });
+    }
+
+    function bindHoldButton(btn, onChange) {
+      const down = (e) => {
+        e.preventDefault();
+        if (state.autoDemo || state.specialTest) {
+          state.autoDemo = false;
+          state.specialTest = null;
+          updateDemoButtonsUI();
+        }
+        if (!state.running) startAudio();
+        btn.classList.add('pressed');
+        onChange(true);
+      };
+      const up = (e) => {
+        if (e) e.preventDefault();
+        btn.classList.remove('pressed');
+        onChange(false);
+      };
+      btn.addEventListener('pointerdown', down);
+      btn.addEventListener('pointerup', up);
+      btn.addEventListener('pointerleave', up);
+      btn.addEventListener('pointercancel', up);
+    }
+
+    function initControls() {
+      dom.btnStartStop.addEventListener('click', () => {
+        if (state.running) stopAudio();
+        else startAudio();
+      });
+
+      dom.btnAutoDemo.addEventListener('click', async () => {
+        if (!state.running) await startAudio();
+        state.specialTest = null;
+        state.autoDemo = !state.autoDemo;
+        if (state.autoDemo) {
+          state.demoTime = 0;
+          state.gear = 1;
+        } else {
+          state.throttle = 0;
+          state.brake = 0;
+          dom.stageStatusText.textContent = 'Auto-Demo gestoppt. Fahre manuell per Buttons oder Tastatur (W/S/Space/E/Q)!';
+        }
+        updateDemoButtonsUI();
+      });
+
+      dom.btnFlatShift.addEventListener('click', async () => {
+        if (!state.running) await startAudio();
+        state.autoDemo = false;
+        state.specialTimer = 0;
+        state.specialTest = state.engineLayout === 'TRABI2T' ? 'TRABI_REVS' : 'FLATSHIFT';
+        updateDemoButtonsUI();
+      });
+
+      bindHoldButton(dom.btnThrottle, (v) => { state.manualThrottle = v; });
+      bindHoldButton(dom.btnBrake,    (v) => { state.manualBrake = v; });
+      bindHoldButton(dom.btnClutch,   (v) => { state.manualClutch = v; });
+
+      dom.btnGearUp.addEventListener('click', () => {
+        if (!state.running) startAudio();
+        shiftGear(1);
+      });
+      dom.btnGearDown.addEventListener('click', () => {
+        if (!state.running) startAudio();
+        shiftGear(-1);
+      });
+      dom.btnNeutral.addEventListener('click', () => {
+        if (!state.running) startAudio();
+        setNeutral();
+      });
+
+      // Keyboard controls
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (state.autoDemo || state.specialTest) { state.autoDemo = false; state.specialTest = null; updateDemoButtonsUI(); }
+          if (!state.running) startAudio();
+          state.manualThrottle = true;
+          dom.btnThrottle.classList.add('pressed');
+        } else if (k === 's' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (state.autoDemo || state.specialTest) { state.autoDemo = false; state.specialTest = null; updateDemoButtonsUI(); }
+          state.manualBrake = true;
+          dom.btnBrake.classList.add('pressed');
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          state.manualClutch = true;
+          dom.btnClutch.classList.add('pressed');
+        } else if (k === 'e') {
+          if (!state.running) startAudio();
+          shiftGear(1);
+        } else if (k === 'q') {
+          if (!state.running) startAudio();
+          shiftGear(-1);
+        } else if (k === 'n') {
+          setNeutral();
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') {
+          state.manualThrottle = false;
+          dom.btnThrottle.classList.remove('pressed');
+        } else if (k === 's' || e.key === 'ArrowDown') {
+          state.manualBrake = false;
+          dom.btnBrake.classList.remove('pressed');
+        } else if (e.code === 'Space') {
+          state.manualClutch = false;
+          dom.btnClutch.classList.remove('pressed');
+        }
+      });
+
+      // Config segmented controls
+      bindSegmented('segLayout', (v) => {
+        state.engineLayout = v;
+        if (v === 'TRABI2T') {
+          state.maxRpm = 7400;
+          state.idleRpm = 780;
+          state.enginePowerHp = 68;
+          dom.slPower.value = 68;
+          dom.lblPower.textContent = '68 PS';
+          dom.btnFlatShift.textContent = '✊ TRABANT GASSTÖSSE';
+          dom.stageStatusText.textContent = 'Trabant 800 RS Rally (68 PS / 7.400 RPM — bis 26 PS Serie regelbar): Starte „Auto-Rallye Demo“ oder „Trabant Gasstöße“!';
+        } else {
+          state.maxRpm = v === 'INLINE5' ? 8500 : 8200;
+          state.idleRpm = 1050;
+          if (state.enginePowerHp < 140) {
+            state.enginePowerHp = 300;
+            dom.slPower.value = 300;
+            dom.lblPower.textContent = '300 PS';
+          }
+          dom.btnFlatShift.textContent = '⚡ FLAT-SHIFT TEST';
+          const names = {
+            INLINE4: '4-Zyl WRC (2.0-Ordnung + Rallye-ALS)',
+            INLINE5: '5-Zyl Gruppe B (2.5-Ordnung + Audi-Quattro-Röhren)',
+            BOXER4:  '4-Zyl Boxer UEL (Ungleiche Krümmer + Boxer-Rumble)'
+          };
+          dom.stageStatusText.textContent = `Aktiv: ${names[v]} · ${state.enginePowerHp} PS.`;
+        }
+        state.rpm = Math.max(state.idleRpm, Math.min(state.maxRpm, state.rpm));
+      });
+
+      bindSegmented('segCam', (v) => { state.cameraMode = v; });
+      bindSegmented('segTurbo', (v) => { state.turboMode = v; });
+
+      // Sliders
+      dom.slPower.addEventListener('input', () => {
+        state.enginePowerHp = parseInt(dom.slPower.value, 10);
+        dom.lblPower.textContent = `${state.enginePowerHp} PS`;
+      });
+      dom.slGravel.addEventListener('input', () => {
+        const val = parseInt(dom.slGravel.value, 10);
+        state.gravel = val / 100;
+        dom.lblGravel.textContent = `${val}%`;
+        pushParamsToDSP();
+      });
+      dom.slAls.addEventListener('input', () => {
+        const val = parseInt(dom.slAls.value, 10);
+        state.alsAmount = val / 100;
+        dom.lblAls.textContent = `${val}%`;
+        pushParamsToDSP();
+      });
+      dom.slMaster.addEventListener('input', () => {
+        const val = parseInt(dom.slMaster.value, 10);
+        state.masterGain = val / 100;
+        dom.lblMaster.textContent = `${val}%`;
+        pushParamsToDSP();
+      });
+
+      dom.btnResetMixer.addEventListener('click', () => {
+        for (let i = 0; i < 9; i++) {
+          state.layerGains[i] = LAYER_META[i].def;
+          state.layerMute[i] = false;
+          state.layerSolo[i] = false;
+        }
+        syncMixerCardsUI();
+        pushParamsToDSP();
+      });
+    }
+
+    // =========================================================================
+    // 7. MAIN ANIMATION LOOP
+    // =========================================================================
+    let lastFrameTime = performance.now();
+
+    function mainLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000.0));
+      lastFrameTime = now;
+
+      stepPhysics(dt);
+      drawTachometer();
+      drawScope();
+      updateTelemetryUI();
+
+      requestAnimationFrame(mainLoop);
+    }
+
+    // Boot
+    buildMixerUI();
+    initControls();
+    updateAudioStatusUI();
+    updateDemoButtonsUI();
+    requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>

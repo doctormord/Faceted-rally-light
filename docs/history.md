@@ -1,0 +1,76 @@
+# History
+
+Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatverlauf und den Arbeitsnotizen rekonstruiert; exakte Daten liegen dafür nicht vor, die Reihenfolge stimmt.
+
+---
+
+## Phase 1 – Konzept und erste Reflektoren (Design v1 … v7)
+
+- Ziel des Nutzers: facettierter Reflektor wie Supernova M99 für eine vorhandene 200-W-LED (Platine mit 18 mm Lochabstand). LED oben, strahlt nach unten auf den Reflektor.
+- Gewünschtes Lichtbild wie Fahrrad/Kfz: scharfe obere Hell-Dunkel-Grenze, gute Seitenausleuchtung, Vorfeld nicht zu hell. Effizienz wichtiger als eine sehr breite Keule.
+- Einsatz: mit wenig Watt im Straßenverkehr, sonst Wald- und Wiesenwege, eventuell am Rennwagen. Größe ~100 mm ok, Leistung bis 200 W mit Kühlkörper und Fahrtwind.
+- Fertigung: Test in ASA drucken, füllern, verchromen; bei Erfolg Epoxy/Resin. Keine Nacharbeit (z. B. Lackstift an Facettenstufen), glatte Außenflächen.
+- Eigener Raytracer (`trace.c`, Lambert-Quelle 6 × 6 Chips, 85 % Spiegelreflexion) und Facetten-Optimierer (Gier/Nick je spiegelsymmetrischem Facettenpaar).
+- Parameterstudien: Brennweite (f 20/26/32), Seitenlicht (`design_s*`, `sf`, `sp`, `spw`), Vorfeld, Schilderlicht. Ergebnis: f = 26 mm, Öffnung Halbellipse 130 × 80 mm, 12 × 7 Facetten.
+
+## Phase 2 – CAD v12/v13 mit verschiebbarer LED
+
+- v13: wie v7, sechs Facettenpaare mit horizontaler Wölbung für Seitenlicht. README-Werte: Spitze 9,1 kcd je 1000 lm bei −1,6° unter der Grenze, Breite 50 % bei ±6°, 10 % bei ±32°, Grenze 50 → 1 % innerhalb 1°.
+- Fernlicht nur mit einer LED und einem Reflektor: LED-Mount auf Kupferschlitten, per Schubstange/Bowdenzug nach vorn verschiebbar, zwei Rastpositionen. Nutzerwunsch: kein bloßes Hochkippen, Fernlicht soll auch Bäume weiter oben ausleuchten.
+- Konstruktion: Reflektorkörper ASA, Alu-Kühlkörper (CNC), Frontscheibe PC 3 mm hartbeschichtet mit Alu-Klemmrahmen, Silikon-Rundschnur, Druckausgleich M6 × 0,75, Kabelverschraubung M8. Schraubenprüfung (Einschraubtiefen, Wandstärken) und Stückliste erstellt.
+- Wärmebilanz: Kühlkörper ~54 W im Stand, ~135 W bei 25 km/h, ~240 W bei 100 km/h; ASA-Reflektor-Hotspot begrenzt (Chromspray ~20/35 W, Alu bedampft ~45/80 W). Für 200 W muss der Reflektor aus Aluminium sein.
+
+## Phase 3 – Bi-Funktion mit verschiebbarem Facettenblock (v14)
+
+- Nutzer bevorzugt einen verschiebbaren Facettenblock statt verschobener LED: einfacher und besser.
+- `optimize_bi2.py`: gemeinsame Optimierung Abblend-/Fernlicht; Facetten außerhalb des Blocks wirken in beiden Stellungen, Blockfacetten haben im Fernlicht eigene Bilder (Block 6 mm zurück).
+- v14: Block 6 × 4 Zellen. Erste Konstruktion mit Hubmagnet und Führungsstäben (`cad/alternative_blockverschiebung_v14/`).
+- Werkzeuge entstanden: **Reflektor-Simulation** (Facettenblock interaktiv, Blockstellung, 3D-Lichtkegel, Falschfarben, Lux im Luftraum) und **Lichttest-Strecke** (Lampen A/B, Szenen Landstraße/Stadt/Waldtrail, Wetter, Montage Fahrrad/Pkw/SUV-Dach).
+
+## Phase 4 – Nachtrally (Spiel)
+
+- Rallye-Spiel mit den echten Lichtverteilungen („Gamification ist wichtig“). three.js 0.170, Dunst-Pass mit Lampen-Streulicht, Bloom, AgX.
+- Viele Runden Fahrphysik nach Nutzerkritik („warum so schlecht und nicht geprüft?“): Einspurmodell 240 Hz, vier Federbeine mit Stabis, Radlasten fürs Reifenmodell, Traktion/Durchdrehen, ABS, ESP, Handbremse blockiert hinten, sequenzielles Getriebe mit Zündunterbrechung, Kupplung, Abwürgen, Rückwärtsgang, Sprünge. Seitdem werden Änderungen mit Fahrmanövern geprüft (Querbeschleunigung 0,7–0,87 g, 100–0 in ~54 m, 0–100 ~4,5 s).
+- Inhalte: Rallyeauto, Downhill-Bike, Prüfungen WP1–3 (Wald), WP4 Steppe, zwei Bike-Trails; Nacht/Dämmerung, Regen/Schnee; Dunst, Grundlicht, Bloom, Lichtstrom, Neigung einstellbar; Lampenwechsel während der Fahrt; Haubenkamera; Touch- und Neigungssteuerung; Punkte, Rehe, Zwischenzeiten, Geisterauto, Synthwave.
+- Standardwerte auf Nutzerwunsch: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 % (Regler-Maximum = 30 % der früheren Stärke).
+- Eigene LED zweifach am Auto (90 cm Abstand wie normale Scheinwerfer), Regler für Lichtstrom und Neigung.
+
+## Phase 5 – v15: größerer Block
+
+- Nutzer: „Einfacher und besser ist ein größerer Block in der Verschiebung, weil 200 W in kleiner bekommen wir aktuell eher nicht.“ (Modul sitzt auf massivem Kupfer-Heatspreader.)
+- v15a/v15b: Block 8 × 5 Zellen (74 % des Lichtstroms), Fernlicht auf den Horizont gebündelt (`HSIG=7 HV0=0.8 HVS=1.8`).
+- Fernlicht je Auto (Paar): v14 2 × 3000 lm 87 kcd → v15b 111 kcd; 2 × 6000 lm 222 kcd. H7-Tabelle 150 kcd. Abblend-Seitenlicht bei ±30° 1,7 → 0,9 kcd.
+- Nutzer: „Über 6000 Lumen sind wir die Kings.“
+
+---
+
+## 2026-12-20
+
+### Motorsound
+- Spezifikation des Nutzers für 9 DSP-Schichten umgesetzt (`engine_dsp.js`, offline geprüft).
+- Danach auf Wunsch ersetzt durch die Engine aus dem **Rallye 9-Layer DSP Soundgenerator** des Nutzers (`tools/sound-generator/`), mit dessen Mixer-Werten, im AudioWorklet (Fallback ScriptProcessor), über den Hall der Strecke.
+- Vier Motoren (4-Zyl WRC, 5-Zyl Gruppe B, Boxer, Trabant 800 RS 2T), Turbo-Umschaltung Surge/BOV, Menü „Motor & Sound“ mit 9-Kanal-Mixer (Solo/Mute/Pegel), Tastern „Motor-Simulation“, „Flat-Shift-Test“ (Trabant: Gasstöße), „Gas halten“.
+- Motorwahl setzt Begrenzer, Schaltpunkte, Leerlauf und Leistung. Demo-Fahrlogik des Generators blieb immer im 1. Gang (Drehmassen-Zuschlag 0,016·i²); in der Simulation auf 0,0035 gesetzt.
+- Geprüft: offline alle Motoren × Hörpositionen ohne NaN; im Spiel Begrenzer, Zündunterbrechung, Schub/ALS, Kamerawechsel, Stumm in der Pause.
+
+### Trabant-Fahrzeugprofil
+- Nutzer: „Ja“ zu eigenem Fahrverhalten. 720 kg mit Fahrer, 60 % vorn, Frontantrieb; Federn, Dämpfer, Stabis, Trägheiten mit der Masse skaliert.
+- Gemessen: Trabant 0–100 10,2 s, Bremsen 100–0 47 m, untersteuert unter Last, Lastwechsel bis 27° Schräglauf, fängt sich. Rallyeauto unverändert (0–100 4,7 s).
+
+### Grafik-Überarbeitung (Ziel: DiRT-3-Anmutung)
+- Nutzerentscheidungen: alle vier Bereiche (Auto, Straße/Boden, Bäume, Atmosphäre/Streckenrand), nur Nacht und Dämmerung, zwei Qualitätsstufen.
+- Auto: WRC-Schrägheck (flache Haube, steile Scheibe, Heckscheibe, breite C-Säule), eigene Lackierung (keine echten Marken), Staub wächst über die Prüfung, Heckleuchten, Flügel, Schmutzfänger.
+- Wald aus Zweig- und Laubkarten mit Wind, Waldboden mit Nadelstreu/Moos, staubiges Bankett, Gras, runde Felsen, feinerer Schotter mit Fahrspuren.
+- Streckenrand: Absperrband, Banner (erfundene Partner: Facetten-LED, Kupfer-Heatspreader, 200 W COB, ASA + Chrom), Strohballen, Zuschauer mit Warnwesten und Stirnlampen. Staubfahne (nachts vom Rücklicht rot angestrahlt), Bewegungsunschärfe, leichte Farbabstimmung.
+- Leistung: Vegetation in 100-m-Kacheln mit drei Detailstufen, Auto-Teile zusammengefasst. Dreiecke Hoch 11,5 → 1,75 Mio., Mobil 2,2 → 0,52 Mio.; Zeichenaufrufe 531 → 407 bzw. 286 → 229.
+- Straßen-Albedo auf den alten Stand kalibriert (Lampenvergleich unverändert). Behoben: abgeschnittener Himmel auf der Steppe.
+
+### Benchmark Lazer Sentinel 7" Elite
+- Herstellerdaten: Boost 10 248 lm / 116 W, 1 lx bei 616 m (→ ~380 kcd), 65° × 18°; Low/E-Mark 2049 lm / 23 W, 1 lx bei 276 m, Ref. 12,5.
+- Kombi-Modell (Spot + Breit) aus den Herstellerdaten. Fairer Vergleich bei gleicher elektrischer Leistung: Lazer ~1,5–1,8× Spitze und 20–35 % mehr Reichweite; Eigenbau 15–45 % mehr Licht auf Straße und Rand, bei 23 W dreimal so große Fläche ≥ 10 lx; Eigenbau-Abblendlicht ohne Licht über dem Horizont (Lazer Low 37 %). Details `docs/benchmark_lazer.md`.
+- Test engerer Hotspot (v15c, HSIG 4): Fernlicht +12–24 %, Abblend-Seitenlicht halbiert → nicht übernommen.
+- Nutzer: „Unsere Fernlichtumschaltung ist schon geiler, weil wir das Lichtbild variieren.“ Auftrag: die vorgeschlagenen Änderungen (breite, flache Öffnung; Spot aus LED-fernen, Breite aus LED-nahen Facetten) als Variante rechnen.
+- `optimize2.py`/`optimize_bi2.py` um einstellbare Öffnung und Raster erweitert (`RR`, `RRZ`, `RNX`, `RNZ`). Varianten W1 (200 × 90 mm, Block mittig) und W2 (200 × 90 mm, Block = LED-ferne Reihen über die volle Breite, HSIG 5) gestartet.
+
+### Repository
+- Repo `doctormord/Faceted-rally-light` angelegt: Werkzeuge, Optik, CAD, Benchmark, Doku (README, CLAUDE.md, history, handover, backlog). Alle Werkzeuge aus der neuen Struktur geladen und geprüft.

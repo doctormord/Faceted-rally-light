@@ -1,0 +1,8 @@
+start 0.00881549290615578
+sweep 0 err 0.0006365265782099876 Stufen (Summe mittl. mm) 30.6 geändert 38
+sweep 1 err 0.0006331299786138431 Stufen (Summe mittl. mm) 24.3 geändert 28
+sweep 2 err 0.000633992653918189 Stufen (Summe mittl. mm) 22.5 geändert 13
+sweep 3 err 0.00062875609038261 Stufen (Summe mittl. mm) 23.5 geändert 6
+sweep 4 err 0.0006288329526605199 Stufen (Summe mittl. mm) 23.1 geändert 2
+sweep 5 err 0.0006295218114184926 Stufen (Summe mittl. mm) 22.8 geändert 1
+sweep 6 err 0.0006295218117476127 Stufen (Summe mittl. mm) 22.8 geändert 0
