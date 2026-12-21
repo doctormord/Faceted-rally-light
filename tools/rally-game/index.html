@@ -144,7 +144,7 @@ body.touch #stage{font-size:10px;letter-spacing:1px;max-width:52vw;white-space:n
     </div>
     <div class="best" id="bestTxt"></div>
     <div class="btns"><button class="go" id="go">LOS ▸</button><button class="go alt hidden" id="resume">WEITERFAHREN</button><button class="go alt" id="sndBtn">MOTOR &amp; SOUND</button></div>
-    <div style="font-size:10px;opacity:.55;margin-top:8px">Trabant-Modell: „Trabant“ von <a href="https://sketchfab.com/haricsiko" target="_blank" style="color:inherit">haricsiko</a>, <a href="https://sketchfab.com/3d-models/trabant-c39a112a1d8242e5a913141f703f2687" target="_blank" style="color:inherit">Sketchfab</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:inherit">CC BY 4.0</a> (umgerechnet, Räder getrennt, Texturen verkleinert)</div>
+    <div style="font-size:10px;opacity:.55;margin-top:8px">Karosserien: eigene Geometrie. Proportionen gemessen an „Trabant“ von <a href="https://sketchfab.com/haricsiko" target="_blank" style="color:inherit">haricsiko</a> und „Subaru Impreza 22B Super Drift Style“ von Goss_Bross (beide <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:inherit">CC BY 4.0</a>).</div>
   </div>
 </div>
 
@@ -2154,38 +2154,62 @@ function makeDeer() { const g = new THREE.Group();
 // =================== Fahrzeuge ===================
 // ---- Karosserie: Querschnitte mit Radausschnitten, Lack- und Glas-Gruppe ----
 const WZ = [1.3, -1.3], ARCH = 0.47;
-function loftBody() {
-  // Eigene Low-Poly-Karosserie (kompaktes Rallye-Coupé, Proportionen nach einem 22B-Referenzmodell gemessen, Geometrie neu)
-  // Station: z, Höhe Mitte, Gürtellinie/Deckkante, Breite Schulter, Breite Dachkante, Bodenhöhe, Breite unten (halbe Breiten, m)
-  const ST = [[2.22, 0.52, 0.50, 0.58, 0.42, 0.30, 0.52], [2.16, 0.70, 0.66, 0.74, 0.60, 0.22, 0.70], [2.06, 0.78, 0.74, 0.82, 0.70, 0.20, 0.79], [1.88, 0.82, 0.78, 0.87, 0.76, 0.19, 0.84],
+// Eigene Low-Poly-Karosserien. Station: z, Höhe Mitte, Gürtellinie/Deckkante, Breite Schulter, Breite Dachkante, Bodenhöhe, Breite unten (halbe Breiten, m)
+// Rallye-Coupé: Proportionen nach einem 22B-Referenzmodell gemessen, Geometrie neu
+const RALLY_BODY = { wz: [1.3, -1.3], arch: 0.47, ay: 0.34, ah: 0.36, z0: -2.06, len: 4.24, endZ: 1.9, uzF: 2.0, uzR: -2.0,
+  side: [0.72, -1.18, -0.52], ws: [0.07, 0.84], rw: [-1.52, -0.93], st: [[2.22, 0.52, 0.50, 0.58, 0.42, 0.30, 0.52], [2.16, 0.70, 0.66, 0.74, 0.60, 0.22, 0.70], [2.06, 0.78, 0.74, 0.82, 0.70, 0.20, 0.79], [1.88, 0.82, 0.78, 0.87, 0.76, 0.19, 0.84],
     [1.60, 0.86, 0.81, 0.89, 0.79, 0.17, 0.86], [1.30, 0.89, 0.84, 0.905, 0.80, 0.17, 0.87], [1.00, 0.93, 0.87, 0.90, 0.80, 0.17, 0.86], [0.86, 0.97, 0.93, 0.885, 0.79, 0.17, 0.85],
     [0.55, 1.20, 0.95, 0.875, 0.66, 0.17, 0.845], [0.22, 1.37, 0.97, 0.87, 0.58, 0.17, 0.845], [0.02, 1.43, 0.98, 0.87, 0.56, 0.17, 0.845], [-0.40, 1.455, 0.99, 0.87, 0.56, 0.17, 0.845],
     [-0.85, 1.445, 1.00, 0.885, 0.56, 0.17, 0.85], [-1.05, 1.40, 1.01, 0.90, 0.58, 0.17, 0.86], [-1.30, 1.27, 1.02, 0.91, 0.62, 0.18, 0.87], [-1.55, 1.10, 1.03, 0.90, 0.70, 0.19, 0.86],
-    [-1.62, 1.075, 1.02, 0.895, 0.78, 0.19, 0.86], [-1.88, 1.07, 1.01, 0.86, 0.77, 0.22, 0.83], [-2.04, 1.04, 0.98, 0.81, 0.72, 0.26, 0.78], [-2.12, 0.92, 0.88, 0.74, 0.62, 0.32, 0.70], [-2.16, 0.70, 0.66, 0.62, 0.50, 0.40, 0.58]];
-  const at = z => { let k = 0; while (k < ST.length - 2 && ST[k + 1][0] > z) k++; const A = ST[k], B = ST[k + 1], t = (A[0] - z)/(A[0] - B[0]); return A.map((a, i) => a + (B[i] - a)*t); };
-  const arch = z => { let b = 0; for (const wz of WZ) { const q = (z - wz)/ARCH; if (Math.abs(q) < 1) b = Math.max(b, 0.34 + 0.40*Math.sqrt(1 - q*q)); } return b; };
+    [-1.62, 1.075, 1.02, 0.895, 0.78, 0.19, 0.86], [-1.88, 1.07, 1.01, 0.86, 0.77, 0.22, 0.83], [-2.04, 1.04, 0.98, 0.81, 0.72, 0.26, 0.78], [-2.12, 0.92, 0.88, 0.74, 0.62, 0.32, 0.70], [-2.16, 0.70, 0.66, 0.62, 0.50, 0.40, 0.58]] };
+// Trabant 601: Proportionen aus einem Trabant-Modell gemessen (haricsiko, CC BY 4.0), Geometrie neu
+const TRABI_BODY = { wz: [1.07, -1.07], arch: 0.40, ay: 0.29, ah: 0.35, z0: -1.94, len: 3.58, endZ: 1.5, uzF: 1.55, uzR: -1.85,
+  side: [0.74, -1.12, -0.38], ws: [0.32, 0.78], rw: [-1.31, -1.12], st: [
+    [1.64, 0.62, 0.58, 0.52, 0.42, 0.30, 0.50], [1.62, 0.72, 0.68, 0.64, 0.56, 0.25, 0.62], [1.57, 0.84, 0.80, 0.70, 0.66, 0.24, 0.68], [1.45, 0.88, 0.84, 0.715, 0.69, 0.25, 0.70],
+    [1.20, 0.95, 0.91, 0.72, 0.69, 0.25, 0.70], [0.95, 0.99, 0.95, 0.72, 0.67, 0.27, 0.70], [0.80, 1.02, 0.985, 0.715, 0.64, 0.28, 0.70], [0.60, 1.13, 1.00, 0.71, 0.58, 0.28, 0.70],
+    [0.30, 1.43, 1.00, 0.71, 0.54, 0.28, 0.70], [0.15, 1.44, 1.00, 0.71, 0.54, 0.28, 0.70], [-0.60, 1.44, 1.015, 0.71, 0.54, 0.285, 0.70], [-1.00, 1.42, 1.02, 0.715, 0.54, 0.30, 0.70],
+    [-1.10, 1.405, 1.02, 0.715, 0.54, 0.31, 0.70], [-1.22, 1.24, 1.02, 0.715, 0.56, 0.32, 0.70], [-1.33, 1.06, 1.00, 0.715, 0.62, 0.33, 0.70], [-1.45, 0.98, 0.94, 0.715, 0.67, 0.33, 0.70],
+    [-1.75, 0.94, 0.90, 0.72, 0.69, 0.32, 0.70], [-1.88, 0.91, 0.87, 0.71, 0.68, 0.33, 0.68], [-1.93, 0.85, 0.81, 0.66, 0.60, 0.34, 0.60]] };
+function loftBody(C = RALLY_BODY) {
+  const ST = C.st, at = z => { let k = 0; while (k < ST.length - 2 && ST[k + 1][0] > z) k++; const A = ST[k], B = ST[k + 1], P0 = ST[Math.max(0, k - 1)], P3 = ST[Math.min(ST.length - 1, k + 2)], t = (A[0] - z)/(A[0] - B[0]);
+    const t2 = t*t, t3 = t2*t; return A.map((a, i) => { const b = B[i], m0 = (b - P0[i])/2, m1 = (P3[i] - a)/2, v = (2*t3 - 3*t2 + 1)*a + (t3 - 2*t2 + t)*m0 + (-2*t3 + 3*t2)*b + (t3 - t2)*m1;
+      return Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b)); }); };   // gerundet zwischen den Stationen, ohne Überschwingen
+  const arch = z => { let b = 0; for (const wz of C.wz) { const q = (z - wz)/C.arch; if (Math.abs(q) < 1) b = Math.max(b, C.ay + C.ah*Math.sqrt(1 - q*q)); } return b; };
   const half = z => { const [, top, belt, wsh, wtop, yb, wlow] = at(z), ysh = Math.min(0.72, belt - 0.08), ya = arch(z);
     const P = [[0, yb], [wlow - 0.06, yb], [wlow, yb + 0.09], [wsh - 0.005, (yb + 0.09 + ysh)/2], [wsh, ysh], [wsh - 0.035, belt], [wtop, top - (top - belt > 0.12 ? 0.05 : 0.03)], [wtop*0.5, top - 0.005], [0, top]];
-    for (let i = 1; i <= 3; i++) if (P[i][1] < ya) P[i][1] = ya + 0.02*(i - 1); if (ya > yb) P[0][1] = Math.min(ya, 0.5); return P; };
-  const Zs = []; for (let k = 0; k < ST.length - 1; k++) { const a = ST[k][0], b = ST[k + 1][0], n = Math.max(1, Math.ceil(Math.abs(a - b)/0.16)); for (let m = 0; m < n; m++) Zs.push(a + (b - a)*m/n); } Zs.push(ST[ST.length - 1][0]);
+    for (let i = 1; i <= 3; i++) { if (P[i][1] < ya) P[i][1] = ya + 0.02*(i - 1); P[i][1] = Math.min(P[i][1], ysh - 0.012*(4 - i)); }   /* keine Falten über dem Radlauf */ if (ya > yb) P[0][1] = Math.min(ya, 0.5);
+    // Zwischenpunkte für runde Übergänge: Tür->Schulter, Dachkante->Dach, Dachmitte
+    return [P[0], P[1], P[2], P[3], [(P[3][0] + P[4][0])/2 + 0.006, (P[3][1] + P[4][1])/2], P[4], P[5], P[6], [(P[6][0] + P[7][0])/2 + 0.012, (P[6][1] + P[7][1])/2 + 0.012], P[7], [P[7][0]*0.5, P[8][1] - 0.001], P[8]]; };
+  const Zs = []; for (let k = 0; k < ST.length - 1; k++) { const a = ST[k][0], b = ST[k + 1][0], n = Math.max(2, Math.ceil(Math.abs(a - b)/0.07)); for (let m = 0; m < n; m++) Zs.push(a + (b - a)*m/n); } Zs.push(ST[ST.length - 1][0]);
   const R = Zs.map(z => { const p = half(z); return [...p.slice().reverse().map(([x, y]) => [-x, y, z]), ...p.slice(1).map(([x, y]) => [x, y, z])]; }), nP = R[0].length;
-  const pos = [], uv = [], gla = [], put = (v, g, uz) => { pos.push(...v); uv.push(clamp(((uz ?? v[2]) + 2.06)/4.24, 0.003, 0.997), (v[1] - 0.2)/1.3); gla.push(g); };   // Stirnflächen: Seitenlackierung läuft waagrecht herum statt verzerrt
+  const pos = [], uv = [], gla = [], put = (v, g, uz) => { pos.push(...v); uv.push(clamp(((uz ?? v[2]) - C.z0)/C.len, 0.003, 0.997), (v[1] - 0.2)/1.3); gla.push(g); };   // Stirnflächen: Seitenlackierung läuft waagrecht herum statt verzerrt
   // Scheiben: Seitenfenster (Segment zwischen Gürtel und Dachkante), Front- und Heckscheibe (oben, innerhalb der Säulen)
-  const glassF = (j, c) => { const seg = j < nP/2 - 1 ? nP - 2 - j : j, z = c[2], ax = Math.abs(c[0]), wt = at(z)[4];
-    if (seg === 13) return z < 0.72 && z > -1.18 && Math.abs(z + 0.52) > 0.06;
-    if (seg >= 14) return ((z < 0.84 && z > 0.07) || (z < -0.93 && z > -1.52)) && ax < wt - 0.08; return false; };
-  const tri = (a, b, c, j) => { const cen = [0, 1, 2].map(k => (a[k] + b[k] + c[k])/3), g = j >= 0 && glassF(j, cen) ? 1 : 0;
+  const H = (nP - 1)/2, glassF = (j, c) => { const r = j >= H ? j - H : H - 1 - j, z = c[2], ax = Math.abs(c[0]), wt = at(z)[4];   // r: Segment im Halbprofil
+    if (r === 6) return z < C.side[0] && z > C.side[1] && Math.abs(z - C.side[2]) > 0.06;
+    if (r >= 7) return ((z < C.ws[1] && z > C.ws[0]) || (z < C.rw[1] && z > C.rw[0])) && ax < wt - 0.08; return false; };
+  const tri = (a, b, c, j, gq) => { const cen = [0, 1, 2].map(k => (a[k] + b[k] + c[k])/3), g = gq ?? (j >= 0 && glassF(j, cen) ? 1 : 0);
     const e1 = [0, 1, 2].map(k => b[k] - a[k]), e2 = [0, 1, 2].map(k => c[k] - a[k]), n = [e1[1]*e2[2] - e1[2]*e2[1], e1[2]*e2[0] - e1[0]*e2[2], e1[0]*e2[1] - e1[1]*e2[0]];
-    const uz = Math.abs(n[2]) > 0.75*Math.hypot(...n) && Math.abs(cen[2]) > 1.9 ? Math.sign(cen[2])*2.0 : undefined; put(a, g, uz); put(b, g, uz); put(c, g, uz); };
+    // jedes Dreieck einzeln nach außen drehen (Stirnflächen: in ±z, sonst weg von der Mittelachse)
+    if ((j < 0 && n[2]*cen[2] < 0) || (j >= 0 && flip)) { const t = b; b = c; c = t; }   // Stirnflächen nach ±z, Seitenstreifen einheitlich
+    const uz = Math.abs(n[2]) > 0.75*Math.hypot(...n) && Math.abs(cen[2]) > C.endZ ? (cen[2] > 0 ? C.uzF : C.uzR) : undefined; put(a, g, uz); put(b, g, uz); put(c, g, uz); };
+  const mid = R[Math.floor(R.length/2)], nxt = R[Math.floor(R.length/2) + 1], q0 = mid[H + 4], q1 = mid[H + 5], q2 = nxt[H + 4];
+  const flip = ((q1[1] - q0[1])*(q2[2] - q0[2]) - (q1[2] - q0[2])*(q2[1] - q0[1])) < 0;   // Normale x der Fläche (a, b, c) an der rechten Schulter
   for (let i = 0; i < R.length - 1; i++) for (let j = 0; j < nP - 1; j++) { const a = R[i][j], b = R[i][j + 1], c = R[i + 1][j], d = R[i + 1][j + 1];
-    tri(a, b, c, j); tri(b, d, c, j); }
+    const qc = [0, 1, 2].map(k => (a[k] + b[k] + c[k] + d[k])/4), gq = glassF(j, qc) ? 1 : 0; tri(a, b, c, j, gq); tri(b, d, c, j, gq); }   // Glas je Viereck: gerade Scheibenränder
   for (const [ri, f] of [[0, 1], [R.length - 1, 0]]) { const r = R[ri], c = [0, 1, 2].map(k => r.reduce((s, v) => s + v[k], 0)/r.length); for (let j = 0; j < nP - 1; j++) f ? tri(c, r[j], r[j + 1], -1) : tri(c, r[j + 1], r[j], -1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('glass', new THREE.Float32BufferAttribute(gla, 1));
-  let vol = 0; for (let k = 0; k < pos.length; k += 9) { const [ax, ay, az, bx, by, bz, cx, cy, cz] = pos.slice(k, k + 9); vol += ax*(by*cz - bz*cy) - ay*(bx*cz - bz*cx) + az*(bx*cy - by*cx); }
-  const sw = (A, n) => { for (let k = 0; k < A.length; k += 3*n) for (let q = 0; q < n; q++) { const t = A[k + n + q]; A[k + n + q] = A[k + 2*n + q]; A[k + 2*n + q] = t; } };
-  if (vol < 0) { sw(pos, 3); sw(uv, 2); sw(gla, 1); }   // Außenseite nach außen (alle Attribute mitdrehen)
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('glass', new THREE.Float32BufferAttribute(gla, 1));
-  g.computeVertexNormals(); return g;   // ohne gemeinsame Ecken: flache Facetten (Low-Poly)
+  // Normalen glätten, Kanten über 32° bleiben scharf (Gürtellinie, Dachkante, Stoßfänger)
+  const nT = pos.length/9, fn = new Float32Array(nT*3), map = new Map(), key = k => Math.round(pos[k]*2000) + ',' + Math.round(pos[k + 1]*2000) + ',' + Math.round(pos[k + 2]*2000);
+  for (let t = 0; t < nT; t++) { const o = t*9, ux = pos[o + 3] - pos[o], uy = pos[o + 4] - pos[o + 1], uz = pos[o + 5] - pos[o + 2], vx = pos[o + 6] - pos[o], vy = pos[o + 7] - pos[o + 1], vz = pos[o + 8] - pos[o + 2];
+    fn[t*3] = uy*vz - uz*vy; fn[t*3 + 1] = uz*vx - ux*vz; fn[t*3 + 2] = ux*vy - uy*vx;
+    for (let v = 0; v < 3; v++) { const kk = key(o + v*3); if (!map.has(kk)) map.set(kk, []); map.get(kk).push(t); } }
+  const nrm = new Float32Array(pos.length), cosC = Math.cos(32*Math.PI/180);
+  for (let t = 0; t < nT; t++) { const ax = fn[t*3], ay = fn[t*3 + 1], az = fn[t*3 + 2], al = Math.hypot(ax, ay, az) || 1;
+    for (let v = 0; v < 3; v++) { let sx = 0, sy = 0, sz = 0; for (const u of map.get(key(t*9 + v*3))) { const bx = fn[u*3], by = fn[u*3 + 1], bz = fn[u*3 + 2], bl = Math.hypot(bx, by, bz) || 1;
+        if ((ax*bx + ay*by + az*bz)/(al*bl) > cosC) { sx += bx; sy += by; sz += bz; } }
+      const l = Math.hypot(sx, sy, sz) || 1; nrm[t*9 + v*3] = sx/l; nrm[t*9 + v*3 + 1] = sy/l; nrm[t*9 + v*3 + 2] = sz/l; } }
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); return g;
 }
 const carTex = canvasTex(2048, 1024, (c, W, H) => { const Z = z => (z + 2.06)/4.24*W, Y = y => (1 - (y - 0.2)/1.3)*H;
   // eigene Lackierung: Graphit, weißes Dach, Magenta-Orange-Splitter, Cyan-Linien, Partner-Felder
@@ -2233,61 +2257,62 @@ float mudAt(vec3 p, float glass){ float n = mfbm(p*vec3(4.0, 7.0, 4.0)), n2 = mv
   return clamp(m*(0.45 + 0.75*mud), 0.0, 0.92)*(1.0 - 0.85*glass); }
 vec3 mudCol(vec3 p){ float n = mvn(p*vec3(9.0, 13.0, 9.0)); return mix(vec3(0.40, 0.35, 0.28), vec3(0.56, 0.50, 0.41), n); }
 `;
-// Trabant 601: Modell "Trabant" von haricsiko (sketchfab.com/3d-models/trabant-c39a112a1d8242e5a913141f703f2687), CC BY 4.0,
-// für das Spiel umgerechnet (Maßstab, Räder getrennt, Leuchten getrennt, Texturen verkleinert) – models/trabant.gltf.json
-const TRABI = { scene: null, p: null, wr: 0.2919, wy: 0.2945, front: 1.615, hubs: [[-0.6375, 0.2945, 1.0702], [0.6375, 0.2945, 1.0702], [-0.6113, 0.2945, -1.0702], [0.6113, 0.2945, -1.0702]] };
+const TRABI = { wr: 0.2919, wy: 0.2945, front: 1.615, hubs: [[-0.6375, 0.2945, 1.0702], [0.6375, 0.2945, 1.0702], [-0.6113, 0.2945, -1.0702], [0.6113, 0.2945, -1.0702]] };
 const isTrabi = () => ENG.cfg.layout === 'TRABI2T';
-function loadTrabi() { if (TRABI.p) return TRABI.p;
-  // Artifact-Seiten dürfen keine data:-Adressen abrufen: Datei selbst laden, Puffer dekodieren, im Speicher zu GLB zusammensetzen
-  // Lader erst bei Bedarf holen: das Spiel startet auch, wenn dieses Modul nicht lädt
-  TRABI.p = Promise.all([import('three/addons/loaders/GLTFLoader.js'), loadScript('models/trabant.js', 'NACHTRALLY_TRABANT').then(j => JSON.parse(JSON.stringify(j)))]).then(([{ GLTFLoader }, j]) => new Promise((res, rej) => {
-    const b64 = j.buffers[0].uri.split(',')[1], bs = atob(b64), bin = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) bin[i] = bs.charCodeAt(i);
-    delete j.buffers[0].uri; const js = new TextEncoder().encode(JSON.stringify(j)), jl = (js.length + 3) & ~3, bl = (bin.length + 3) & ~3;
-    const glb = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(glb.buffer); glb.fill(0x20, 20, 20 + jl); glb.set(js, 20);
-    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
-    dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); glb.set(bin, 28 + jl);
-    const cib = self.createImageBitmap; self.createImageBitmap = undefined;   // Texturen über <img> (blob: erlaubt) statt fetch
-    try { new GLTFLoader().parse(glb.buffer, '', res, rej); } finally { self.createImageBitmap = cib; } }))
-    .then(g => { TRABI.scene = g.scene; return g.scene; }).catch(e => { console.warn('Trabant-Modell nicht geladen', e); return null; });
-  return TRABI.p; }
+function loadTrabi() { return Promise.resolve(); }   // Trabant wird jetzt erzeugt, keine Modelldatei mehr
 function rebuildCar() { if (OPT.veh !== 'car' || !car.obj) return; const p = car.obj.position.clone(), q = car.obj.quaternion.clone();
   scene.remove(car.obj); car.obj = makeCar(); car.obj.position.copy(p); car.obj.quaternion.copy(q); scene.add(car.obj); }
+const trabiTex = canvasTex(1024, 512, (c, W, H) => { const Z = z => (z + 1.94)/3.58*W, Y = y => (1 - (y - 0.2)/1.3)*H;
+  c.fillStyle = '#9dbdc8'; c.fillRect(0, 0, W, H);                                    // Gletscherblau
+  c.fillStyle = '#ecebe2'; c.fillRect(0, 0, W, Y(1.30));                               // weißes Dach
+  c.fillStyle = '#2b2d31'; c.fillRect(0, Y(0.36), W, H);                               // Schweller dunkel
+  c.fillStyle = '#d4d8da'; c.fillRect(0, Y(0.875), W, 5);                              // Zierleiste
+  c.strokeStyle = 'rgba(20,30,35,.55)'; c.lineWidth = 3; for (const z of [0.78, -0.38]) { c.beginPath(); c.moveTo(Z(z), Y(0.37)); c.lineTo(Z(z), Y(1.0)); c.stroke(); }
+  c.fillStyle = '#c9cdcf'; c.fillRect(Z(-0.3), Y(0.9), 30, 7);                          // Türgriff
+  c.fillStyle = '#0d0e12'; c.fillRect(0, Y(1.42), W, Y(0.99) - Y(1.42));                // Fensterrahmen (unter dem Glas)
+}, false);
 function makeTrabi() {
-  const g = new THREE.Group(), src = TRABI.scene.clone(true), get = n => { let r = null; src.traverse(o => { if (!r && o.isMesh && (o.name === n || o.parent?.name === n)) r = o; }); return r; };
-  const body = new THREE.Group(); g.add(body);
-  const b0 = get('body'), m0 = b0.material;
-  const paint = new THREE.MeshPhysicalMaterial({ map: m0.map, normalMap: m0.normalMap, roughnessMap: m0.roughnessMap, metalnessMap: m0.metalnessMap,
-    roughness: m0.roughness ?? 0.5, metalness: Math.min(m0.metalness ?? 0, 0.15), clearcoat: 0.55, clearcoatRoughness: 0.12, envMapIntensity: 1.4 });   // Werte aus dem Modell, Lack nicht metallisch
-  paint.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vLoc;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLoc = position;');
-    sh.fragmentShader = 'varying vec3 vLoc;\n' + MUD_GLSL + sh.fragmentShader
-      .replace('#include <map_fragment>', '#include <map_fragment>\n float mudK = mudAt(vLoc, 0.0); diffuseColor.rgb = mix(diffuseColor.rgb, mudCol(vLoc), mudK);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.92, mudK);')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= 1.0 - mudK;');
-    sh.uniforms.mud = MUD; };
-  b0.material = paint; body.add(b0);
-  for (const n of ['glass', 'interior']) { const m = get(n); if (m) body.add(m); }
-  const head = get('head'); head.material = new THREE.MeshBasicMaterial({ color: 0xffffff }); body.add(head);
-  const tail = new THREE.MeshBasicMaterial({ color: 0x500000 }); const tl = get('tail'); tl.material = tail; body.add(tl);
-  // Zusatzscheinwerfer (unsere Lampe) auf einem Bügel vor dem Grill
+  // Eigener Low-Poly-Trabant aus Querschnitten (keine Modelldatei)
+  const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+  const paint = carPaint(trabiTex, { roughness: 0.42, metalness: 0.0, clearcoat: 0.45, clearcoatRoughness: 0.2 }); paint.envMapIntensity = 1.2;
+  const shellG = loftBody(TRABI_BODY), bm = new THREE.Mesh(shellG, paint); body.add(bm);
   const satin = new THREE.MeshStandardMaterial({ color: 0x17181d, roughness: 0.32, metalness: 0.35 }), chrome = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.12, metalness: 1 });
-  const pods = [head], zP = TRABI.front + 0.11;
+  const grey = new THREE.MeshStandardMaterial({ color: 0xb9bdc0, roughness: 0.35, metalness: 0.6 }), rubber = new THREE.MeshStandardMaterial({ color: 0x151517, roughness: 0.85 });
+  const add = (geo, mat, x, y, z, par = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); par.add(m); return m; };
+  // Front: Grill mit Querstäben, runde Scheinwerfer, Stoßstangen
+  add(new THREE.PlaneGeometry(0.7, 0.13), satin, 0, 0.665, 1.632);
+  for (const y of [0.635, 0.665, 0.695]) add(new THREE.BoxGeometry(0.7, 0.012, 0.012), grey, 0, y, 1.636);
+  const head = new THREE.MeshBasicMaterial({ color: 0xffffff }), heads = [];
+  for (const sd of [-1, 1]) { add(new THREE.TorusGeometry(0.085, 0.012, 8, 28), chrome, sd*0.52, 0.68, 1.632); heads.push(add(new THREE.CircleGeometry(0.078, 24), head, sd*0.52, 0.68, 1.63));
+    add(new THREE.BoxGeometry(0.09, 0.035, 0.02), new THREE.MeshBasicMaterial({ color: 0xff9a2a }), sd*0.62, 0.52, 1.635); }   // Blinker
+  for (const [z, y] of [[1.665, 0.36], [-1.965, 0.40]]) { add(new THREE.BoxGeometry(1.46, 0.085, 0.07), grey, 0, y, z); add(new THREE.BoxGeometry(1.48, 0.02, 0.075), rubber, 0, y - 0.04, z); }
+  const plateM = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, roughness: 0.5 });
+  add(new THREE.PlaneGeometry(0.42, 0.1), plateM, 0, 0.46, 1.648); const rp = add(new THREE.PlaneGeometry(0.36, 0.1), plateM, 0, 0.56, -1.95); rp.rotation.y = Math.PI;
+  // Heck: Rückleuchten
+  const tail = new THREE.MeshBasicMaterial({ color: 0x500000 });
+  for (const sd of [-1, 1]) { const t = add(new THREE.PlaneGeometry(0.2, 0.12), tail, sd*0.5, 0.72, -1.938); t.rotation.y = Math.PI; const a = add(new THREE.PlaneGeometry(0.07, 0.12), new THREE.MeshBasicMaterial({ color: 0x9a5a10 }), sd*0.36, 0.72, -1.938); a.rotation.y = Math.PI; }
+  // Spiegel
+  for (const sd of [-1, 1]) { const m = add(new THREE.BoxGeometry(0.035, 0.07, 0.11), grey, sd*0.745, 1.05, 0.62); m.rotation.y = sd*0.2; }
+  // Zusatzscheinwerfer (unsere Lampe) auf einem Bügel vor dem Grill
+  const pods = [...heads], zP = TRABI.front + 0.11;
   const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.1, 8).rotateZ(Math.PI/2), chrome); bar.position.set(0, 0.56, zP - 0.08); g.add(bar);
   for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.1, 0.14, 28).rotateX(Math.PI/2), satin); p.position.set(x, 0.62, zP); g.add(p);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.011, 8, 32), chrome); ring.position.set(x, 0.62, zP + 0.07); g.add(ring);
     const f = new THREE.Mesh(new THREE.CircleGeometry(0.098, 28), new THREE.MeshBasicMaterial({ color: 0xffffff })); f.position.set(x, 0.62, zP + 0.068); g.add(f); pods.push(f); }
-  const wheels = [];
-  for (let i = 0; i < 4; i++) { const m = get('wheel' + i), w = new THREE.Group(); m.parent.remove(m); m.position.set(0, 0, 0); w.add(m);
+  // Radhäuser innen dunkel
+  for (const z of TRABI_BODY.wz) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(TRABI_BODY.arch - 0.02, TRABI_BODY.arch - 0.02, 1.38, 16, 1, true, 0, Math.PI).rotateZ(Math.PI/2).rotateX(-Math.PI/2), rubber); wh.material.side = THREE.DoubleSide; wh.position.set(0, TRABI_BODY.ay, z); body.add(wh); }
+  // Räder: 13-Zoll-Stahlfelge mit Radkappe
+  const tg = tireGeo().scale(0.7, 0.845, 0.845), rimM = new THREE.MeshStandardMaterial({ color: 0xd8dcdf, roughness: 0.3, metalness: 0.7 }), wheels = [];
+  for (let i = 0; i < 4; i++) { const sd = TRABI.hubs[i][0] < 0 ? -1 : 1, w = new THREE.Group(), m = new THREE.Group(); w.add(m);
+    m.add(new THREE.Mesh(tg, rubber)); const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 20).rotateZ(Math.PI/2), rimM); m.add(rim);
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 8, 0, Math.PI*2, 0, Math.PI/2).rotateZ(-sd*Math.PI/2).scale(0.5, 1, 1), chrome); cap.position.x = sd*0.06; m.add(cap);
+    for (let k = 0; k < 4; k++) { const n = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.025, 0.025), satin); const a = k*Math.PI/2; n.position.set(sd*0.062, Math.cos(a)*0.11, Math.sin(a)*0.11); m.add(n); }
     w.rotation.order = 'YXZ'; w.position.fromArray(TRABI.hubs[i]); g.add(w); wheels.push(w); }
   g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   const ck = new THREE.Group(), sw = new THREE.Group(), shell = new THREE.Mesh(); shell.visible = ck.visible = false; ck.add(sw); g.add(ck); g.add(shell);
   g.userData = { wheels, pods, tail, cockpit: ck, sw, body, shell, wr: TRABI.wr, wy: TRABI.wy, lampZ: zP + 0.07 }; return g; }
-function makeCar() {
-  if (isTrabi() && TRABI.scene) return makeTrabi();
-  const g = new THREE.Group();
-  const paint = new THREE.MeshPhysicalMaterial({ map: carTex, roughness: 0.25, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 });
-  const glassM = new THREE.MeshPhysicalMaterial({ color: 0x0a0d14, roughness: 0.03, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.6 }), satin = new THREE.MeshStandardMaterial({ color: 0x17181d, roughness: 0.32, metalness: 0.35 });
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.12, metalness: 1 }), pinkM = new THREE.MeshStandardMaterial({ color: 0xff2d8f, roughness: 0.4, metalness: 0.2 });
+function carPaint(map, opt = {}) {
+  const paint = new THREE.MeshPhysicalMaterial(Object.assign({ map, roughness: 0.25, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 }, opt));
   paint.onBeforeCompile = sh => { sh.vertexShader = 'attribute float glass; varying float vGl; varying vec3 vLoc;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLoc = position; vGl = glass;');
     sh.fragmentShader = 'varying float vGl; varying vec3 vLoc;\nfloat glassK(vec3 p){ float ax = abs(p.x); if (p.y > 1.06 && p.y < 1.36 && p.z < -1.7 && ax < 0.6) return 1.0; if (!(p.y > 1.0 && p.y < 1.39 && p.z > -1.9 && p.z < 0.84)) return 0.0; if (p.z > 0.0 && ax > 0.62) return 0.0; if (abs(p.z + 0.55) < 0.07 && ax > 0.55) return 0.0; if (p.z < -1.18 && ax > 0.5) return 0.0; if (p.z < -1.62 && ax < 0.6) return 0.0; return 1.0; }\n' + sh.fragmentShader
       .replace('#include <map_fragment>', '#include <map_fragment>\n float gk = vGl; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.015, 0.022), gk);')
@@ -2295,6 +2320,14 @@ function makeCar() {
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= 1.0 - mudK;')
       .replace('vec3(0.012, 0.015, 0.022), gk);', 'vec3(0.012, 0.015, 0.022), gk);\n float mudK = mudAt(vLoc, gk); diffuseColor.rgb = mix(diffuseColor.rgb, mudCol(vLoc), mudK);');
     sh.fragmentShader = MUD_GLSL + sh.fragmentShader; sh.uniforms.mud = MUD; }; paint.envMapIntensity = 1.8;
+  return paint; }
+function makeCar() {
+  if (isTrabi()) return makeTrabi();
+  const g = new THREE.Group();
+  const paint = carPaint(carTex);
+  const glassM = new THREE.MeshPhysicalMaterial({ color: 0x0a0d14, roughness: 0.03, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.6 }), satin = new THREE.MeshStandardMaterial({ color: 0x17181d, roughness: 0.32, metalness: 0.35 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.12, metalness: 1 }), pinkM = new THREE.MeshStandardMaterial({ color: 0xff2d8f, roughness: 0.4, metalness: 0.2 });
   const bodyG = loftBody(); const body = new THREE.Mesh(bodyG, paint); g.add(body);
   // Radkästen innen (dunkel), damit man nicht durch die Karosserie sieht
   for (const wz of WZ) { const well = new THREE.Mesh(new THREE.CylinderGeometry(ARCH - 0.02, ARCH - 0.02, 1.86, 24, 1, true, Math.PI/2, Math.PI).rotateZ(Math.PI/2), new THREE.MeshStandardMaterial({ color: 0x060607, roughness: 1, side: THREE.BackSide })); well.position.set(0, 0.34, wz); g.add(well); }
@@ -3022,7 +3055,7 @@ $('load').remove(); $('oHQ').checked = OPT.hq; $('oArc').checked = OPT.arcade; D
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
 if (isTrabi()) loadTrabi().then(() => rebuildCar());
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
-window.__game = { DYN, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
+window.__game = { DYN, loftBody, RALLY_BODY, TRABI_BODY, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
 </script>
 </body>

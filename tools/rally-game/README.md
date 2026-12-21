@@ -12,4 +12,4 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 
 ## Starten
 
-`index.html` per Doppelklick öffnen genügt (Lichtverteilungen und Trabant liegen als `lamps.js` bzw. `models/trabant.js` daneben). Internet wird für three.js vom CDN gebraucht.
+`index.html` per Doppelklick öffnen genügt (die Lichtverteilungen liegen als `lamps.js` daneben). Internet wird für three.js vom CDN gebraucht.
