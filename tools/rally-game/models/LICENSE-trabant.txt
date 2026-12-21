@@ -1,2 +1,2 @@
 This work is based on "Trabant" (https://sketchfab.com/3d-models/trabant-c39a112a1d8242e5a913141f703f2687) by haricsiko (https://sketchfab.com/haricsiko) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
-Changes: converted to glTF (embedded, .gltf.json), scaled to 3.555 m, wheels separated and centred on hubs, textures reduced to 1024 px.
+Changes: converted to embedded glTF, wrapped as models/trabant.js, scaled to 3.555 m, wheels separated and centred on hubs, textures reduced to 1024 px.

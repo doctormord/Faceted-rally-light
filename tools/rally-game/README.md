@@ -9,3 +9,7 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 - Grafik „Hoch“/„Mobil“ (Mobil ist auf Touch-Geräten voreingestellt)
 
 `src/rally_dsp.js` (Motor-DSP aus dem Soundgenerator) und `src/engine_sim.js` (Demo-Fahrlogik fürs Sound-Menü) sind in `index.html` eingebettet; bei Änderungen beide Stellen pflegen.
+
+## Starten
+
+`index.html` per Doppelklick öffnen genügt (Lichtverteilungen und Trabant liegen als `lamps.js` bzw. `models/trabant.js` daneben). Internet wird für three.js vom CDN gebraucht.

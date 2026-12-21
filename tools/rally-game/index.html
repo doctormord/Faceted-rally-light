@@ -2233,7 +2233,7 @@ const isTrabi = () => ENG.cfg.layout === 'TRABI2T';
 function loadTrabi() { if (TRABI.p) return TRABI.p;
   // Artifact-Seiten dürfen keine data:-Adressen abrufen: Datei selbst laden, Puffer dekodieren, im Speicher zu GLB zusammensetzen
   // Lader erst bei Bedarf holen: das Spiel startet auch, wenn dieses Modul nicht lädt
-  TRABI.p = Promise.all([import('three/addons/loaders/GLTFLoader.js'), fetch('models/trabant.gltf.json').then(r => r.json())]).then(([{ GLTFLoader }, j]) => new Promise((res, rej) => {
+  TRABI.p = Promise.all([import('three/addons/loaders/GLTFLoader.js'), loadScript('models/trabant.js', 'NACHTRALLY_TRABANT').then(j => JSON.parse(JSON.stringify(j)))]).then(([{ GLTFLoader }, j]) => new Promise((res, rej) => {
     const b64 = j.buffers[0].uri.split(',')[1], bs = atob(b64), bin = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) bin[i] = bs.charCodeAt(i);
     delete j.buffers[0].uri; const js = new TextEncoder().encode(JSON.stringify(j)), jl = (js.length + 3) & ~3, bl = (bin.length + 3) & ~3;
     const glb = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(glb.buffer); glb.fill(0x20, 20, 20 + jl); glb.set(js, 20);
@@ -3005,7 +3005,9 @@ $('simFlat').onclick = () => { const m = ENG.sim.S.mode; if (ENG.simOn && (m ===
 sndLabels(); setInterval(sndMeters, 60);
 
 // =================== Start ===================
-const data = await fetch('lamps.json').then(r => r.json()); for (const d of data.lamps) LAMPS[d.id] = new Lamp(d);
+// Daten als Skript laden: funktioniert auch per Doppelklick (file://), wo der Browser fetch verbietet
+function loadScript(src, key) { return window[key] ? Promise.resolve(window[key]) : new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = () => res(window[key]); e.onerror = () => rej(new Error(src + ' nicht geladen')); document.head.appendChild(e); }); }
+const data = await loadScript('lamps.js', 'NACHTRALLY_LAMPS').catch(() => fetch('lamps.json').then(r => r.json())); for (const d of data.lamps) LAMPS[d.id] = new Lamp(d);
 $('load').remove(); $('oHQ').checked = OPT.hq; $('oArc').checked = OPT.arcade; DYN.init(); showMenu();
 // Hintergrund im Menü: Strecke schon aufbauen, damit es nicht schwarz ist
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
