@@ -97,7 +97,7 @@ Protokoll: `pruefung.json`, `v15b_pruefung.txt`.
 
 ```bash
 cd optics
-FIN_CUT="-53.2,53.2,-24.4,-64" GUSSET=1 DESIGN=design_v15b.json REFL_H=100 HS_FIN_H=25 COV_PITCH=45 ROD_X=32 TAB_X=62.5 SCREW_KEEPOUT="-57,-88,57,32" OUT=v15b python3 build_m1.py export
+NOSLED=1 FIN_CUT="-53.2,53.2,-24.4,-64" GUSSET=1 DESIGN=design_v15b.json REFL_H=100 HS_FIN_H=25 COV_PITCH=45 ROD_X=32 TAB_X=62.5 SCREW_KEEPOUT="-57,-88,57,32" OUT=v15b python3 build_m1.py export
 OUT=v15b python3 check_insert_m1.py
 OUT=v15b NAME=v15b NCOV=10 python3 make_views_m1.py
 ```

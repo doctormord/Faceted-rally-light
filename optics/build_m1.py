@@ -14,6 +14,7 @@ import os, json
 os.environ.setdefault("DESIGN", "design_m1.json")
 os.environ.setdefault("REFL_H", "110")
 os.environ.setdefault("TAB_X", "47.5")
+os.environ.setdefault("NOSLED", "1")          # LED fest: keine Schlitten-Altlasten (Halteleisten-Schlitz, Schraubenkopf-Kerben, Hubverlängerung)
 import numpy as np, manifold3d as m3, trimesh
 import build_parts as bp
 from config import *

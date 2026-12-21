@@ -124,14 +124,17 @@ def build():
     body = body - cav
     body = body + box(-R - 1, R + 1, yF - FRONT_CLOSE, yF, 0.0, ZP)       # Deckelebene vorn geschlossen
     sy0, sy1 = SL_Y0 - SL_CL - 2.0, SL_Y1 + STROKE + SL_CL + 8.0             # Bereich Leisten/Schlitten
-    body = body - box(POCKET[0], POCKET[1], POCKET[2], POCKET[3] + STROKE, POCKET[4], ZP + 1)
-    body = body - box(-STRIP_X[1] - 0.5, STRIP_X[1] + 0.5, sy0, sy1, ZP - STRIP_T - 0.5, ZP + 1)   # Platz für Halteleisten
-    body = body - m3.Manifold.batch_boolean([cyl_z(sx*26.4, y, ZP - STRIP_T - 2.2, ZP, 7.0) for sx in (-1, 1) for y in (sy0 + 3, (sy0 + sy1)/2, sy1 - 3)], m3.OpType.Add)   # Schraubenköpfe
-    body = body - m3.Manifold.batch_boolean([box(b[0], b[1], b[2], b[3] + STROKE, b[4], ZP + 1) for b in rb], m3.OpType.Add)
+    NOSLED = os.environ.get("NOSLED", "0") == "1"     # LED fest auf dem Kühlkörper (ab v15b): kein Schlittenhub, keine Halteleisten
+    SLD = 0.0 if NOSLED else STROKE
+    body = body - box(POCKET[0], POCKET[1], POCKET[2], POCKET[3] + SLD, POCKET[4], ZP + 1)
+    if not NOSLED:
+        body = body - box(-STRIP_X[1] - 0.5, STRIP_X[1] + 0.5, sy0, sy1, ZP - STRIP_T - 0.5, ZP + 1)   # Platz für Halteleisten
+        body = body - m3.Manifold.batch_boolean([cyl_z(sx*26.4, y, ZP - STRIP_T - 2.2, ZP, 7.0) for sx in (-1, 1) for y in (sy0 + 3, (sy0 + sy1)/2, sy1 - 3)], m3.OpType.Add)   # Schraubenköpfe
+    body = body - m3.Manifold.batch_boolean([box(b[0], b[1], b[2], b[3] + SLD, b[4], ZP + 1) for b in rb], m3.OpType.Add)
     # Kabelkanal nach hinten bis kurz vor die Rückwand, dort Kabelverschraubung M8 (statisch, Reflektorkörper)
     px0 = min(b[0] for b in rb[1:]) - 1; px1 = max(b[1] for b in rb[1:]) + 1
     ych = yR + 14.0
-    body = body - box(px0, px1, ych, rb[1][3] + STROKE, -2.0, ZP + 1)
+    body = body - box(px0, px1, ych, rb[1][3] + SLD, -2.0, ZP + 1)
     gx, gz = (px0 + px1)/2, -5.0
     body = body - ycyl_at(gx, gz, yR - 1, ych + 1, 6.8)                     # M8x1 Gewinde (Kernloch 6.8) für Kabelverschraubung
     # ---- statische Dichtung Kühlkörper/Reflektor: Innenbereich der Deckelebene ----
