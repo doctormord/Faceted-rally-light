@@ -138,11 +138,13 @@ body.touch #stage{font-size:10px;letter-spacing:1px;max-width:52vw;white-space:n
         <label class="row" id="tiltRow" style="display:none"><input type="checkbox" id="oTilt"> Lenken durch Neigen des Handys (quer halten)</label>
         <label class="row"><input type="checkbox" id="oVoice" checked> Beifahrer liest den Aufschrieb vor</label>
         <label class="row"><input type="checkbox" id="oMusic" checked> Synthwave</label>
+        <label class="row"><input type="checkbox" id="oArc" checked> Fahrverhalten „Arcade“ (mehr Grip, gutmütiges Heck, kurze Sprünge; aus = Simulation)</label>
         <label class="row"><input type="checkbox" id="oHQ" checked> Grafik „Hoch“ (aus = „Mobil“: weniger Gras und Zweige, ohne Schatten, Glühen und Bewegungsunschärfe)</label>
       </div>
     </div>
     <div class="best" id="bestTxt"></div>
     <div class="btns"><button class="go" id="go">LOS ▸</button><button class="go alt hidden" id="resume">WEITERFAHREN</button><button class="go alt" id="sndBtn">MOTOR &amp; SOUND</button></div>
+    <div style="font-size:10px;opacity:.55;margin-top:8px">Trabant-Modell: „Trabant“ von <a href="https://sketchfab.com/haricsiko" target="_blank" style="color:inherit">haricsiko</a>, <a href="https://sketchfab.com/3d-models/trabant-c39a112a1d8242e5a913141f703f2687" target="_blank" style="color:inherit">Sketchfab</a>, Lizenz <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:inherit">CC BY 4.0</a> (umgerechnet, Räder getrennt, Texturen verkleinert)</div>
   </div>
 </div>
 
@@ -1555,6 +1557,7 @@ function makeEngineSim() {
 <script type="module">
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -1632,7 +1635,7 @@ function sndButtons() { const m = ENG.simOn ? ENG.sim.S.mode : null; $('simDemo'
   $('simFlat').classList.toggle('on', m === 'flat' || m === 'trabi'); $('simFlat').textContent = ENG.cfg.layout === 'TRABI2T' ? '✊ TRABANT-GASSTÖSSE' : '⚡ FLAT-SHIFT-TEST'; $('simGas').classList.toggle('on', m === 'gas' && ENG.sim.S.manualThr); }
 // Fahrzeugprofil zur Motorwahl: Rallyeauto (Allrad, 1420 kg) oder Trabant 800 RS (Frontantrieb, 720 kg inkl. Fahrer, 60 % vorn)
 const CAR_PROF = { rally: { m: 1420, a: 1.12, b: 1.38, Iz: 2100, Fmax: 14500, brake: 19000, crr: 200, cd: 0.42, fwd: false },
-  trabi: { m: 720, a: 1.0, b: 1.5, Iz: 760, Fmax: 7600, brake: 10400, crr: 110, cd: 0.44, fwd: true } };
+  trabi: { m: 720, a: 1.0, b: 1.14, Iz: 760, Fmax: 7600, brake: 10400, crr: 110, cd: 0.44, fwd: true } };
 function applyEngineToCar() { if (typeof CAR === 'undefined' || typeof SUS === 'undefined') return;
   const P = CAR_PROF[ENG.cfg.layout === 'TRABI2T' ? 'trabi' : 'rally'], km = P.m/1420; Object.assign(CAR, P, { Pmax: ENG.cfg.hp*735.5 });
   // Federn, Dämpfer, Stabis und Trägheiten mit der Masse skaliert: gleiche Eigenfrequenz und gleicher statischer Federweg
@@ -1759,6 +1762,8 @@ function groundAt(x, z, cache) {
   let y = lerp(near, base, wN*0.6);
   y += -(tr.T.open ? 0.08 : 0.3)*clamp((dmin - half - 0.4)/1.8, 0, 1)*clamp((half + 3.5 - dmin)/1.5, 0, 1);   // Graben (Steppe: nur flache Mulde)
   const op = tr.T.open; y += noise2(x*(op ? 0.6 : 1), z*(op ? 0.6 : 1))*(op ? 22 : 8)*clamp((dmin - half - 3)/(op ? 70 : 30), 0, 1) + (noise2(z*3.1, x*2.7))*(op ? 0.35 : 0.6)*clamp((dmin - half - 1)/6, 0, 1);
+  if (dmin < half + 10) { const r = refine(x, z, imin), ry = roadY(r.s);   // Gelände nie über die Fahrbahn (Kuppen): unter Straßenniveau klemmen, nach außen sanft freigeben
+    y = Math.min(y, ry - 0.14 + (tr.T.open ? 0.08 : 0.2)*Math.max(0, Math.abs(r.lat) - half - 0.3)); }
   if (cache) { cache.d = dmin; cache.i = imin; }
   return y;
 }
@@ -2222,7 +2227,46 @@ float mudAt(vec3 p, float glass){ float n = mfbm(p*vec3(4.0, 7.0, 4.0)), n2 = mv
   return clamp(m*(0.45 + 0.75*mud), 0.0, 0.92)*(1.0 - 0.85*glass); }
 vec3 mudCol(vec3 p){ float n = mvn(p*vec3(9.0, 13.0, 9.0)); return mix(vec3(0.40, 0.35, 0.28), vec3(0.56, 0.50, 0.41), n); }
 `;
+// Trabant 601: Modell "Trabant" von haricsiko (sketchfab.com/3d-models/trabant-c39a112a1d8242e5a913141f703f2687), CC BY 4.0,
+// für das Spiel umgerechnet (Maßstab, Räder getrennt, Leuchten getrennt, Texturen verkleinert) – models/trabant.gltf.json
+const TRABI = { scene: null, p: null, wr: 0.2919, wy: 0.2945, front: 1.615, hubs: [[-0.6375, 0.2945, 1.0702], [0.6375, 0.2945, 1.0702], [-0.6113, 0.2945, -1.0702], [0.6113, 0.2945, -1.0702]] };
+const isTrabi = () => ENG.cfg.layout === 'TRABI2T';
+function loadTrabi() { if (TRABI.p) return TRABI.p;
+  TRABI.p = new GLTFLoader().loadAsync('models/trabant.gltf.json').then(g => { TRABI.scene = g.scene; return g.scene; }).catch(e => { console.warn('Trabant-Modell nicht geladen', e); return null; });
+  return TRABI.p; }
+function rebuildCar() { if (OPT.veh !== 'car' || !car.obj) return; const p = car.obj.position.clone(), q = car.obj.quaternion.clone();
+  scene.remove(car.obj); car.obj = makeCar(); car.obj.position.copy(p); car.obj.quaternion.copy(q); scene.add(car.obj); }
+function makeTrabi() {
+  const g = new THREE.Group(), src = TRABI.scene.clone(true), get = n => { let r = null; src.traverse(o => { if (!r && o.isMesh && (o.name === n || o.parent?.name === n)) r = o; }); return r; };
+  const body = new THREE.Group(); g.add(body);
+  const b0 = get('body'), m0 = b0.material;
+  const paint = new THREE.MeshPhysicalMaterial({ map: m0.map, normalMap: m0.normalMap, roughnessMap: m0.roughnessMap, metalnessMap: m0.metalnessMap,
+    roughness: m0.roughness ?? 0.5, metalness: Math.min(m0.metalness ?? 0, 0.15), clearcoat: 0.55, clearcoatRoughness: 0.12, envMapIntensity: 1.4 });   // Werte aus dem Modell, Lack nicht metallisch
+  paint.onBeforeCompile = sh => { sh.vertexShader = 'varying vec3 vLoc;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vLoc = position;');
+    sh.fragmentShader = 'varying vec3 vLoc;\n' + MUD_GLSL + sh.fragmentShader
+      .replace('#include <map_fragment>', '#include <map_fragment>\n float mudK = mudAt(vLoc, 0.0); diffuseColor.rgb = mix(diffuseColor.rgb, mudCol(vLoc), mudK);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.92, mudK);')
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.clearcoat *= 1.0 - mudK;');
+    sh.uniforms.mud = MUD; };
+  b0.material = paint; body.add(b0);
+  for (const n of ['glass', 'interior']) { const m = get(n); if (m) body.add(m); }
+  const head = get('head'); head.material = new THREE.MeshBasicMaterial({ color: 0xffffff }); body.add(head);
+  const tail = new THREE.MeshBasicMaterial({ color: 0x500000 }); const tl = get('tail'); tl.material = tail; body.add(tl);
+  // Zusatzscheinwerfer (unsere Lampe) auf einem Bügel vor dem Grill
+  const satin = new THREE.MeshStandardMaterial({ color: 0x17181d, roughness: 0.32, metalness: 0.35 }), chrome = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.12, metalness: 1 });
+  const pods = [head], zP = TRABI.front + 0.11;
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.1, 8).rotateZ(Math.PI/2), chrome); bar.position.set(0, 0.56, zP - 0.08); g.add(bar);
+  for (const x of [-0.45, 0.45]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.1, 0.14, 28).rotateX(Math.PI/2), satin); p.position.set(x, 0.62, zP); g.add(p);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.011, 8, 32), chrome); ring.position.set(x, 0.62, zP + 0.07); g.add(ring);
+    const f = new THREE.Mesh(new THREE.CircleGeometry(0.098, 28), new THREE.MeshBasicMaterial({ color: 0xffffff })); f.position.set(x, 0.62, zP + 0.068); g.add(f); pods.push(f); }
+  const wheels = [];
+  for (let i = 0; i < 4; i++) { const m = get('wheel' + i), w = new THREE.Group(); m.parent.remove(m); m.position.set(0, 0, 0); w.add(m);
+    w.rotation.order = 'YXZ'; w.position.fromArray(TRABI.hubs[i]); g.add(w); wheels.push(w); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  const ck = new THREE.Group(), sw = new THREE.Group(), shell = new THREE.Mesh(); shell.visible = ck.visible = false; ck.add(sw); g.add(ck); g.add(shell);
+  g.userData = { wheels, pods, tail, cockpit: ck, sw, body, shell, wr: TRABI.wr, wy: TRABI.wy, lampZ: zP + 0.07 }; return g; }
 function makeCar() {
+  if (isTrabi() && TRABI.scene) return makeTrabi();
   const g = new THREE.Group();
   const paint = new THREE.MeshPhysicalMaterial({ map: carTex, roughness: 0.25, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.05 });
   const glassM = new THREE.MeshPhysicalMaterial({ color: 0x0a0d14, roughness: 0.03, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 });
@@ -2424,7 +2468,7 @@ function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
 function say(txt) { if (!OPT.voice || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'de-DE'; u.rate = 1.25; u.pitch = 0.9; speechSynthesis.speak(u); } catch {} }
 
 // =================== Spielzustand ===================
-const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, hq: store.get('hq', !matchMedia('(pointer: coarse)').matches), tod: store.get('tod', 'night'), wx: store.get('wx', 'clear'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
+const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, hq: store.get('hq', !matchMedia('(pointer: coarse)').matches), arcade: store.get('arcade', true), tod: store.get('tod', 'night'), wx: store.get('wx', 'clear'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
 const keys = {}; addEventListener('keydown', e => { keys[e.code] = true; onKey(e); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); }); addEventListener('keyup', e => { keys[e.code] = false; });
 let LAMPS = {}; const car = { obj: null };
 const GS = { mode: 'menu', t: 0, started: false, cnt: 0, score: 0, combo: 1, comboT: 0, driftT: 0, air: 0, maxAir: 0, hits: 0, deerHits: 0, deerDodged: 0, cpi: 0, splits: [], hb: false, cam: 0, noteIdx: 0, penalty: 0, cleanSince: 0, ghost: [], ghostRec: [], maxV: 0, driftTotal: 0, spotDist: [] };
@@ -2479,7 +2523,8 @@ function suspStep(dt) {
   for (const [l, r] of [[0, 1], [2, 3]]) if (cmp[l] > 0 && cmp[r] > 0) { const d2 = SUS.arb*(cmp[l] - cmp[r]); F[l] = Math.max(0, F[l] + d2); F[r] = Math.max(0, F[r] - d2); }
   let Fs = 0, Mp = 0, Mr = 0; for (let i = 0; i < 4; i++) { Fs += F[i]; Mp += F[i]*SUS.W[i][1]; Mr += F[i]*SUS.W[i][0]; }
   const air = Fs < 1;
-  V.vyb += (Fs/m - G)*dt; V.wth += ((Mp + (air ? 0 : m*V.ax*SUS.h))/SUS.Ip + (air ? (V.inThr*0.18 - V.inBrk*0.32) - 0.25*V.wth : 0))*dt; V.wph += ((Mr - (air ? 0 : m*V.ay*SUS.h))/SUS.Ir)*dt;
+  const ARC = OPT.arcade; if (air && ARC) { const fw = Math.cos(V.psi - TK.tr.H[clamp(Math.round(V.s), 0, TK.tr.N - 1)]) > 0 ? 1 : -1; V.thG = fw*Math.atan((roadY(V.s + 2) - roadY(V.s - 2))/4); V.wth -= (V.th - (V.thG || 0))*3*dt + V.wth*2*dt; V.wph -= V.ph*4*dt + V.wph*3*dt; }   // Arcade: Auto richtet sich in der Luft aus
+  V.vyb += (Fs/m - G*(air && ARC ? 1.6 : 1))*dt; V.wth += ((Mp + (air ? 0 : m*V.ax*SUS.h))/SUS.Ip + (air ? (V.inThr*0.18 - V.inBrk*0.32) - 0.25*V.wth : 0))*dt; V.wph += ((Mr - (air ? 0 : m*V.ay*SUS.h))/SUS.Ir)*dt;
   V.yb += V.vyb*dt; V.th = clamp(V.th + V.wth*dt, -0.9, 0.9); V.ph = clamp(V.ph + V.wph*dt, -0.7, 0.7);
   V.Fz = F; V.comp = cmp; V.air = air; V.y = V.yb - SUS.L0 + SUS.cst;
   if (land > 3 && (V.landCD || 0) <= 0) { thump(Math.min(1, land/7)); GS.shake = Math.min(1, land/8); V.landCD = 0.3; } V.landCD = Math.max(0, (V.landCD || 0) - dt);
@@ -2492,8 +2537,8 @@ function stepCar(dt, inp) {
   if (V.crank) { V.crank -= dt; if (V.crank <= 0) { V.crank = 0; V.stalled = false; V.rpm = 1500; V.gear = 1; } }
   if (V.stalled) inp = { ...inp, thr: 0 };
   V.inThr = inp.thr; V.inBrk = inp.brk || 0; suspStep(dt);
-  const tr = TK.tr, onRoad = Math.abs(V.lat) < tr.W/2 + 0.3, mu = (onRoad ? 0.88 : tr.T.open ? 0.72 : 0.62)*(V.air ? 0 : 1)*GRIP, L = CAR.a + CAR.b;
-  const sp = Math.abs(V.u); const maxSt = lerp(0.62, 0.3, clamp(sp/40, 0, 1)), rate = lerp(4.0, 2.0, clamp(sp/40, 0, 1));   // Lenkgeschwindigkeit rad/s
+  const tr = TK.tr, onRoad = Math.abs(V.lat) < tr.W/2 + 0.3, ARC = OPT.arcade, mu = (onRoad ? (ARC ? 1.05 : 0.88) : tr.T.open ? (ARC ? 0.85 : 0.72) : (ARC ? 0.8 : 0.62))*(V.air ? 0 : 1)*(ARC ? Math.sqrt(GRIP) : GRIP), L = CAR.a + CAR.b;
+  const sp = Math.abs(V.u); const maxSt = lerp(0.62, ARC ? 0.36 : 0.3, clamp(sp/40, 0, 1)), rate = lerp(4.0, 2.0, clamp(sp/40, 0, 1))*(ARC ? 1.5 : 1);   // Lenkgeschwindigkeit rad/s
   V.steer += clamp(inp.steer*maxSt - V.steer, -rate*dt, rate*dt);
   const d = V.steer, u = Math.abs(V.u) < 0.5 ? 0.5*Math.sign(V.u || 1) : V.u;
   // Antrieb (Allrad 35/65), Bremse
@@ -2521,15 +2566,15 @@ function stepCar(dt, inp) {
   const af = Math.atan2(V.v + CAR.a*V.r, Math.abs(u)) - d*Math.sign(u), ar = Math.atan2(V.v - CAR.b*V.r, Math.abs(u));
   const muR = mu*(inp.hb ? 0.9 : 1)*(1 - 0.2*V.spin*(1 - clamp(Math.abs(V.u)/20, 0, 1)));
   const capF = Math.sqrt(Math.max(0, (mu*Nf)**2 - Fxf*Fxf)), capR = Math.sqrt(Math.max(0, (muR*Nr)**2 - Fxr*Fxr));
-  const Fyf = -capF*1.1*Math.tanh(af/0.08), Fyr = -capR*1.04*Math.tanh(ar/0.08);   // Hinterachse steifer: stabil, leicht untersteuernd
+  const Fyf = -capF*1.1*Math.tanh(af/(ARC ? 0.065 : 0.08)), Fyr = -capR*(ARC ? 1.2 : 1.04)*Math.tanh(ar/(ARC ? 0.065 : 0.08));   // Hinterachse steifer: stabil, leicht untersteuernd
   const slope = Math.sin(V.th);
-  const du = (Fx*(V.air ? 0 : 1) - Fyf*Math.sin(d) - Math.sign(V.u)*(CAR.cd*V.u*V.u + (CAR.crr + (onRoad ? 0 : 1800))*(V.air ? 0 : 1)) - CAR.m*G*slope*(V.air ? 0 : 1))/CAR.m + V.v*V.r;
+  const du = (Fx*(V.air ? 0 : 1) - Fyf*Math.sin(d) - Math.sign(V.u)*(CAR.cd*V.u*V.u + (CAR.crr + (onRoad ? 0 : ARC ? 800 : 1800))*(V.air ? 0 : 1)) - CAR.m*G*slope*(V.air ? 0 : 1))/CAR.m + V.v*V.r;
   const dv = (Fyr + Fyf*Math.cos(d))/CAR.m - V.u*V.r;
-  const dr = (CAR.a*Fyf*Math.cos(d) - CAR.b*Fyr)/CAR.Iz - V.r*(0.35 + (inp.brk > 0 && !inp.hb ? 1.2 : 0) + 2.2*clamp((Math.abs(Math.atan2(V.v, Math.max(Math.abs(V.u), 1)))*R2D - 18)/30, 0, 1))*(V.air ? 0 : 1);   // Gierdämpfung + Driftassistent gegen Dreher
+  const dr = (CAR.a*Fyf*Math.cos(d) - CAR.b*Fyr)/CAR.Iz - V.r*(0.35 + (inp.brk > 0 && !inp.hb ? 1.2 : 0) + (ARC ? 4 : 2.2)*clamp((Math.abs(Math.atan2(V.v, Math.max(Math.abs(V.u), 1)))*R2D - (ARC ? 12 : 18))/30, 0, 1))*(V.air ? 0 : 1);   // Gierdämpfung + Driftassistent gegen Dreher
   // Stabilitätskontrolle: Gierrate nicht über das hinaus, was der Lenkeinschlag verlangt (aus bei Handbremse und 1,5 s danach)
   V.hbT = inp.hb ? 1.5 : Math.max(0, (V.hbT || 0) - dt);
   let esp = 0; if (!V.air && V.hbT <= 0 && Math.abs(V.u) > 3) { const rDes = V.u*d/(L*(1 + V.u*V.u/2500)), rMax = mu*G/Math.abs(V.u)*1.15;
-    const tgt = clamp(rDes, -rMax, rMax); if (Math.abs(V.r) > Math.abs(tgt) + 0.03 || Math.sign(V.r) !== Math.sign(tgt)) esp = -(V.r - tgt)*(inp.thr > 0 && !inp.brk ? 2.5 : inp.brk ? 12 : 6); if (inp.brk && !inp.hb) V.v *= 1 - Math.min(1, dt*1.2*clamp((V.slip - 8)/20, 0, 1)); }
+    const tgt = clamp(rDes, -rMax, rMax); if (Math.abs(V.r) > Math.abs(tgt) + 0.03 || Math.sign(V.r) !== Math.sign(tgt)) esp = -(V.r - tgt)*(inp.thr > 0 && !inp.brk ? 2.5 : inp.brk ? 12 : 6)*(ARC ? 1.8 : 1); if (inp.brk && !inp.hb) V.v *= 1 - Math.min(1, dt*1.2*clamp((V.slip - 8)/20, 0, 1)); }
   V.u += du*dt; V.v += dv*dt; V.r += (dr + esp)*dt; V.ax = du - V.v*V.r; V.ay = dv + V.u*V.r;
   if (sp < 1.2 && !inp.thr) { V.v *= 1 - Math.min(1, dt*6); V.r *= 1 - Math.min(1, dt*6); if (!inp.brk && Math.abs(V.u) < 0.3) V.u *= 1 - Math.min(1, dt*3); }
   V.psi += V.r*dt; const s = Math.sin(V.psi), c = Math.cos(V.psi);
@@ -2796,13 +2841,13 @@ function frame(now) {
   const sl = (roadY(V.s + 1.5) - roadY(V.s - 1.5))/3; if (OPT.veh === 'car') { V.pitch = V.th; } else V.pitch = lerp(V.pitch, V.air ? V.pitch*0.995 : Math.atan(sl), 1 - Math.exp(-dt*(V.air ? 2 : 22)));
   V.roll = OPT.veh === 'car' ? -V.ph : lerp(V.roll, V.lean, 1 - Math.exp(-dt*6));
   o.rotation.set(0, 0, 0); o.rotateY(Math.PI - V.psi); o.rotateX(-V.pitch); o.rotateZ(-V.roll);   // Modell: +z = vorn
-  const wd = o.userData.wheels; if (wd) { const spin = V.u*dt/0.34; wd.forEach((w, i) => { w.rotation.x += spin; if (OPT.veh === 'car') { if (i < 2) w.rotation.y = -V.steer; w.position.y = 0.34 + clamp(SUS.cst - (V.comp?.[i] ?? SUS.cst), -0.16, 0.14); } }); if (OPT.veh === 'bike') wd[0].rotation.y = -V.steer*0.25; }
+  const wd = o.userData.wheels; if (wd) { const wr = o.userData.wr ?? 0.34, wy0 = o.userData.wy ?? 0.34, spin = V.u*dt/wr; wd.forEach((w, i) => { w.rotation.x += spin; if (OPT.veh === 'car') { if (i < 2) w.rotation.y = -V.steer; w.position.y = wy0 + clamp(SUS.cst - (V.comp?.[i] ?? SUS.cst), -0.16, 0.14); } }); if (OPT.veh === 'bike') wd[0].rotation.y = -V.steer*0.25; }
   // Scheinwerfer an den Fahrzeuganbau koppeln
   const k = KITS[OPT.kit], vv = VEH[OPT.veh], units = vv.units[OPT.kit] || vv.units.def, hh = vv.h[OPT.kit] || vv.h.def, L = curLamp(), I0 = L.imax(OPT.flux);
   const tilt = (OPT.tiltA ?? -Math.max(0.57, Math.atan(hh/100)*R2D))*D2R;   // Standard: Grenze trifft den Boden nach 100 m
   o.updateMatrixWorld(); const q = new THREE.Quaternion(); o.getWorldQuaternion(q);
   spots.forEach((sp, i) => { const on = i < units.length; sp.intensity = on && !GS.lampOff ? I0 : 0; if (!on) return;
-    sp.position.set(units[i], hh, OPT.veh === 'car' ? 2.1 : 0.5).applyQuaternion(q).add(o.position);
+    sp.position.set(units[i], hh, OPT.veh === 'car' ? (o.userData.lampZ ?? 2.1) : 0.5).applyQuaternion(q).add(o.position);
     const dir = new THREE.Vector3(0, Math.sin(tilt), Math.cos(tilt)).applyQuaternion(q); sp.target.position.copy(sp.position).add(dir); sp.target.updateMatrixWorld(); });
   o.userData.pods.forEach(p => p.material.color.setScalar(GS.hb ? 6 : 3));
   if (o.userData.tail) o.userData.tail.color.setRGB(inp.brk || inp.hb ? 14 : 2.2, 0, 0);
@@ -2905,6 +2950,7 @@ $('oFlux').oninput = e => { OPT.flux = +e.target.value; store.set('flux', OPT.fl
 $('oTiltA').oninput = e => { OPT.tiltA = +e.target.value; store.set('tiltA', OPT.tiltA); $('oTiltAO').textContent = OPT.tiltA.toFixed(2).replace('.', ',') + '°'; };
 $('oAmb').oninput = e => { OPT.amb = +e.target.value; store.set('amb2', OPT.amb); $('oAmbO').textContent = (Math.pow(OPT.amb/100, 1.6)*4).toFixed(1).replace('.', ',') + ' lx'; applyConditions(); };
 $('oBloom').oninput = e => { OPT.bloom = +e.target.value; store.set('bloom2', OPT.bloom); $('oBloomO').textContent = OPT.bloom + ' %'; applyConditions(); };
+$('oArc').onchange = e => { OPT.arcade = e.target.checked; store.set('arcade', OPT.arcade); };
 $('oHQ').onchange = e => { OPT.hq = e.target.checked; renderer.shadowMap.enabled = OPT.hq; applyConditions(); scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); };
 $('resume').onclick = () => { closeSnd(); $('menu').classList.add('hidden'); GS.mode = GS.paused; GS.paused = null; last = performance.now(); };
 
@@ -2932,7 +2978,7 @@ function sndMix() { const c = ENG.cfg, any = c.solo.some(Boolean); SND.mix.forEa
   r.s.classList.toggle('on', c.solo[i]); r.m.classList.toggle('on', c.mute[i]); r.sl.value = Math.round(c.gains[i]*100); r.o.textContent = r.sl.value + ' %'; }); }
 function sndLabels() { const c = ENG.cfg; $('sHpO').textContent = c.hp + ' PS'; $('sAlsO').textContent = Math.round(c.als*100) + ' %'; $('sGravO').textContent = Math.round(c.gravel*100) + ' %'; $('sMasterO').textContent = Math.round(c.master*100) + ' %';
   $('sndBtn').textContent = 'MOTOR & SOUND · ' + ENG.lay().name; }
-function sndSave() { const was = CAR.m; ENG.save(); applyEngineToCar(); if (CAR.m !== was && OPT.veh === 'car') V.needSettle = true; sndLabels(); }
+function sndSave() { const was = CAR.m, wasT = car.obj?.userData?.wr !== undefined; ENG.save(); applyEngineToCar(); if (isTrabi() !== wasT) { if (isTrabi()) loadTrabi().then(() => rebuildCar()); else rebuildCar(); } if (CAR.m !== was && OPT.veh === 'car') V.needSettle = true; sndLabels(); }
 function sndMeters() { if ($('snd').classList.contains('hidden')) return; SND.mix.forEach((r, i) => { r.i.style.width = Math.min(100, Math.round(ENG.levels[i]*100)) + '%'; });
   const S = ENG.sim.S; $('simTele').textContent = ENG.simOn ? `${S.msg} · ${Math.round(S.rpm)}/min · Gang ${S.gear || 'N'} · ${Math.round(S.speedKmh)} km/h · Ladedruck ${ENG.cfg.layout === 'TRABI2T' ? '–' : ENG.boost.toFixed(2) + ' bar'}${S.ignitionCut ? ' · ZÜNDUNTERBRECHUNG' : ''}`
     : (ENG.node ? `Audio: ${ENG.mode === 'worklet' ? 'AudioWorklet' : 'ScriptProcessor'} · ${AU.ctx.sampleRate/1000} kHz` : 'Simulation starten, um den Motor zu hören.'); }
@@ -2951,9 +2997,10 @@ sndLabels(); setInterval(sndMeters, 60);
 
 // =================== Start ===================
 const data = await fetch('lamps.json').then(r => r.json()); for (const d of data.lamps) LAMPS[d.id] = new Lamp(d);
-$('load').remove(); $('oHQ').checked = OPT.hq; DYN.init(); showMenu();
+$('load').remove(); $('oHQ').checked = OPT.hq; $('oArc').checked = OPT.arcade; DYN.init(); showMenu();
 // Hintergrund im Menü: Strecke schon aufbauen, damit es nicht schwarz ist
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
+if (isTrabi()) loadTrabi().then(() => rebuildCar());
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
 window.__game = { DYN, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
