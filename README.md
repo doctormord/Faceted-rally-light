@@ -11,7 +11,7 @@ Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und
 | Bereich | Stand |
 |---|---|
 | Optik | **v15b** (gewählt): Öffnung 130 × 80 mm, Facettenblock 8 × 5 fährt für das Fernlicht 6 mm zurück. Größere Öffnungen (W1s 200 × 90, M1 170 × 85) gerechnet: kaum mehr Reichweite, deutlich größer → verworfen |
-| CAD | **v15b komplett für den Testdruck** in `cad/v15b/`: Reflektor, Kühlkörper (Rippen 25 mm), Facettenblock, Mechanik-Modul auf verschraubtem Taschendeckel (Hubmagnet, Führungsstäbe, Gleitlager), Stückliste, Druckanleitung. Kollisionen, Wandstärken, Montageweg und Dichtheit geprüft |
+| CAD | **v15b als STEP** in `cad/v15b/step/`: Reflektor mit flacher Tasche, Facettenblock, Kühlkörper (Rippen 25 mm), Spacer 10/20/35 mm, Deckel mit Führungsstäben (Hubmagnet ab Spacer 35 oder Schubstange M4), Baugruppen je Höhe, Stückliste, Schraubenlängen. Kollisionen, Hub und Dichtnuten geprüft |
 | Werkzeuge | Lichttest-Strecke, Reflektor-Simulation, Nachtrally (Spiel), Sound-Generator: alle lauffähig |
 | Vergleich | Benchmark gegen Lazer Sentinel 7" Elite bei gleicher Leistung: `docs/benchmark_lazer.md` |
 | Nächste Schritte | `docs/backlog.md`, Übergabe: `docs/handover.md`, Verlauf: `docs/history.md` |
@@ -49,7 +49,9 @@ optics/                Raytracer (trace.c), Geometrie, Optimierer, Auswertung, L
   tables/              Lichtstärketabellen (cd je 1000 lm) der wichtigsten Stände
   logs/                Optimierer-Logs
 cad/
-  v15b/                aktueller Satz (Testdruck): STL (Design + Druck), DXF, Prüfprotokoll, Stückliste, Druckanleitung
+  v15b/                aktueller Satz: STEP (Teile + Baugruppen), DXF, Prüfprotokoll, Stückliste
+  v15b_fest/           Optik-Teststück ohne Block (STEP)
+  archive_v15b_tiefe_tasche/  bisheriger v15b-Satz mit tiefer Tasche (STL)
   archive_m1/          verworfene Variante 170 × 85 mm
   stl/                 ältere druckfertige / Design-STLs Stand v13 (Reflektor, Kühlkörper, LED-Modell, Scheibe, Rahmen, Schlitten)
   dxf/                 Laserzuschnitt Frontscheibe PC 3 mm, Klemmrahmen Alu 2 mm

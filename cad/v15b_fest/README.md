@@ -1,16 +1,7 @@
-# v15b – Reflektor fest (Optik-Testdruck)
+# v15b fest – Optik-Teststück (STEP)
 
-Reflektor v15b (130 × 80 mm, 12 × 7 Facetten) als **ein Stück**: Die Facetten des Blocks sind in Abblendstellung fest angeformt. Keine Tasche, kein Hubmagnet, kein Deckel. Zum Testen der Optik (Füllern, Verchromen, Lichtbild).
+`reflektor_fest_ohne_block.step`: v15b-Reflektor als ein Stück, Facetten durchgehend (Block in Abblendstellung angeformt), ohne Tasche, ohne Mechanik. Gebaut mit `optics/step_build_v15b_step.py` (Zwischenstand vor dem Taschenschnitt), gleiche Kühlkörper-Anbindung und Front wie `cad/v15b/`.
 
-- Maße 165 × 90 × 115 mm, ca. 232 cm³ (massiv gerechnet).
-- Spiegelfläche lückenlos (Strahltest vom Brennpunkt: 100 %).
-- Kühlkörper-Dichtnut (Schnur Ø2,5) im Reflektor, geschlossener Ring.
-- Anschlüsse wie gehabt: Einschmelzmuttern M3 für Kühlkörper und Klemmrahmen, Kabelverschraubung M8 hinten.
+Hinweis: Der frühere STL-Stand (`cad/archive_v15b_tiefe_tasche/fest_stl/`) war mit der schmaleren Lasche (85 mm) gebaut; dieses Teil hat die v15b-Lasche (125 mm), passend zum Kühlkörper in `cad/v15b/step/`.
 
-## Druck
-
-`reflektor_v15b_fest_druck.stl` liegt fertig orientiert (Rückseite aufs Bett, Facetten nach oben).
-
-- Stützen nur unter der **Frontlippe** (18 cm², 82 mm hoch, keine Funktionsfläche): Stützen malen/erzwingen oder Baumstützen nur vom Druckbett.
-- Brücken (ohne Stützen, Brückeneinstellung an): Rückkante des vorderen Deckelstegs (2,6 × 130 mm) und Ende des Kabelkanals (ca. 5 mm Spannweite).
-- Schichthöhe 0,12 mm oder variabel, 4 Wände, ASA mit Haube, Brim 5–8 mm.
+Druck: Rückseite aufs Bett, Stützen nur unter der Frontlippe; die Brücke unter dem vorderen Deckelstreifen (2,6 mm) mit Brückeneinstellung drucken.
