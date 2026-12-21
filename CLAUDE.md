@@ -18,6 +18,7 @@ Lies zuerst `docs/handover.md` (aktueller Stand, offene Punkte) und `docs/backlo
 ## CAD (aktuell M1)
 - `optics/build_m1.py` baut den kompletten Satz und prüft Kollisionen (beide Stellungen), Spalte, Wandstärken (Ring wird verbreitert, bis er das Bauteil verlässt) und Dichtheit (`check_seal.seal_check`). Ausgabe muss ohne „ZU DÜNN“/„UNDICHT“ sein. Danach `check_insert_m1.py` (Montageweg des Moduls).
 - Koordinaten: x rechts, y vorn, z oben, Brennpunkt im Ursprung; ZP = 2,6 (Unterseite Kühlkörper).
+- Dichtungen eigens prüfen: `check_seal` wertet berührende Flächen als dicht. Für jede Schnur/Flachdichtung prüfen, dass Nut geschlossen ist, Auflage vollständig und keine Öffnung außerhalb liegt (siehe Dichtring-Prüfung in `build_m1.py`).
 - Montierbarkeit immer mitdenken: Teile müssen auf einem echten Weg einbaubar sein, nicht nur in der Endlage kollisionsfrei (v14 war es nicht).
 - Konstanten für Mechanik oben in `build_m1.py`; Magnet-Hüllmaß `SOL`, Bohrbild `msx`.
 

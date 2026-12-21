@@ -76,6 +76,13 @@
    0.0
   ],
   "Deckelschrauben M3 (Anzahl)": 10,
+  "Dichtring K\u00fchlk\u00f6rper: Konturen (2 = geschlossener Ring)": 2,
+  "Dichtring: Auflage unter der Schnur im ASA (Anteil, Soll 1.0)": 1.0,
+  "Dichtring: Nut frei / Stege beidseits (Anteil, Soll 1.0)": [
+   1.0,
+   1.0
+  ],
+  "Dichtring: \u00d6ffnungen au\u00dferhalb unter dem K\u00fchlk\u00f6rper > 25 mm\u00b2 (Soll 0)": 0,
   "Tasche y (Deckel au\u00dfen \u2026 Front) / x / z [mm]": [
    -84.9,
    -24.4,

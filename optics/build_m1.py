@@ -14,7 +14,8 @@ import os, json
 os.environ.setdefault("DESIGN", "design_m1.json")
 os.environ.setdefault("REFL_H", "110")
 os.environ.setdefault("TAB_X", "47.5")
-os.environ.setdefault("NOSLED", "1")          # LED fest: keine Schlitten-Altlasten (Halteleisten-Schlitz, Schraubenkopf-Kerben, Hubverlängerung)
+os.environ.setdefault("NOSLED", "1")
+os.environ.setdefault("GROOVE_HS", "1")       # Dichtnut Kühlkörper/Reflektor im Alu (unter der Nut liegt hinten nur die 2,4 mm Taschendecke)          # LED fest: keine Schlitten-Altlasten (Halteleisten-Schlitz, Schraubenkopf-Kerben, Hubverlängerung)
 import numpy as np, manifold3d as m3, trimesh
 import build_parts as bp
 from config import *
@@ -82,7 +83,7 @@ def build_variant():
     lip = B(xi0 - LIP_W, xi1 + LIP_W, y_end, y_end + LIP_T, zi0 - LIP_W, zi1 + LIP_W)       # Rand hinten (Deckelflansch)
     # Druck (Rückseite aufs Bett): Stege vom Taschenrand bis unter die Lasche, damit dort nichts frei hängt
     web = m3.Manifold.batch_boolean([B(min(sx*(xo1 - 0.01), sx*(xi1 + LIP_W)), max(sx*(xo1 - 0.01), sx*(xi1 + LIP_W)), y_end + LIP_T - 0.01, -41.3, FRAME_Z0, ZP) for sx in (-1, 1)], m3.OpType.Add)
-    body2 = (body + outer + lip + web) - cav - inner - hole
+    body2 = (body + ((outer + lip + web) - cav)) - inner - hole       # cav nur von den Anbauten: vorderer Deckelsteg (FRONT_CLOSE) bleibt
     # Deckel-Dichtung: Nut im Rand um den Innenraum (Silikonschnur Ø2,5), Schrauben M3 außerhalb der Nut
     rect = m3.CrossSection([[(xi0, zi0), (xi1, zi0), (xi1, zi1), (xi0, zi1)]])
     def xz_solid(cs2, ya, yb): return cs2.extrude(yb - ya).rotate([90, 0, 0]).mirror([0, 1, 0]).translate([0, ya, 0])
@@ -113,6 +114,7 @@ def build_variant():
     hs2 = hs2 + B(VENT_X - 2.7, VENT_X + 2.7, yR, SL_Y0 + 1.1, zv - 2.7, zv + 2.7)
     for x, y in meta['lpos']: hs2 = hs2 + B(x - 1.3, x + 1.3, y - 1.3, y + 1.3, ZP, ZP + 7.01)
     hs2 = hs2 - B(-5.05, 5.05, yR - 10.05, yR - 0.001, ZP - 1, ZP + HS_BASE + 1)
+    hs2 = hs2 - meta['groove_cs'].extrude(GROOVE_D + 0.5).translate([0, 0, ZP - 0.5])         # Dichtnut Ø2,5-Schnur in der Kühlkörper-Unterseite
     hs2 = hs2 - m3.Manifold.batch_boolean([m3.Manifold.cylinder(7, 1.25, 1.25, 30).translate([sx*HOLE_DX, EC_Y, ZP]) for sx in (-1, 1)], m3.OpType.Add)   # M3 für LED (Kernloch 2.5)
     # ---------------- Normteile (Hüllkörper) ----------------
     rods = ycyl(-ROD_X, zc, y_end - ROD_PRESS, y_bk + BUSH_L, ROD_D, 32) + ycyl(ROD_X, zc, y_end - ROD_PRESS, y_bk + BUSH_L, ROD_D, 32)   # Stabende = Lagerende in Abblendstellung
@@ -152,6 +154,23 @@ def build_variant():
     ck["Block x / z / y Facetten / y Rücken [mm]"] = (round(x0, 1), round(x1, 1), round(z0, 1), round(y_min, 1), round(y_max, 1), round(y_bk, 1))
     ck["Deckel∩Reflektor / ∩Magnet / ∩Stäbe(ohne Presssitz) [mm³]"] = (vol(cover, body2), vol(cover, sol), vol(cover, rods ^ B(-1e3, 1e3, y_end, 1e3, -1e3, 1e3)))
     ck["Deckelschrauben M3 (Anzahl)"] = len(cpos)
+    # ---- Dichtung Kühlkörper/Reflektor wirklich prüfen (die Luftprüfung wertet Berührflächen als dicht) ----
+    gcs = meta['groove_cs']; nring = len(gcs.to_polygons()); gA = gcs.area()
+    G = lambda z0, z1: gcs.extrude(z1 - z0).translate([0, 0, z0])
+    ring_out = gcs.offset(1.2, m3.JoinType.Round) - gcs                                  # 1,2 mm Steg beidseits der Nut
+    sup = (G(ZP - 1.5, ZP - 0.02) ^ body2).volume() / max(1e-9, G(ZP - 1.5, ZP - 0.02).volume())   # Auflage unter der Schnur im ASA
+    emp = 1 - (G(ZP + 0.05, ZP + GROOVE_D - 0.05) ^ hs2).volume() / max(1e-9, G(ZP + 0.05, ZP + GROOVE_D - 0.05).volume())
+    walls = (ring_out.extrude(GROOVE_D - 0.1).translate([0, 0, ZP + 0.05]) ^ hs2).volume() / max(1e-9, ring_out.extrude(GROOVE_D - 0.1).translate([0, 0, ZP + 0.05]).volume())
+    # Öffnungen in der Deckelebene außerhalb des Dichtrings (unter dem Kühlkörper): nur Schraubenlöcher erlaubt
+    sec = body2.slice(ZP - 0.05); hsfoot = hs2.slice(ZP + 0.05)
+    inside = meta['seal_inner'].offset(GROOVE_C + GROOVE_W/2, m3.JoinType.Round)
+    opn = (hsfoot - sec) - inside
+    big = [p for p in opn.decompose() if p.area() > 25.0]
+    ck["Dichtring Kühlkörper: Konturen (2 = geschlossener Ring)"] = nring
+    ck["Dichtring: Auflage unter der Schnur im ASA (Anteil, Soll 1.0)"] = round(sup, 3)
+    ck["Dichtring: Nut frei / Stege beidseits (Anteil, Soll 1.0)"] = (round(emp, 3), round(walls, 3))
+    ck["Dichtring: Öffnungen außerhalb unter dem Kühlkörper > 25 mm² (Soll 0)"] = len(big)
+    meta['seal_ok'] = nring == 2 and sup > 0.995 and emp > 0.995 and walls > 0.98 and len(big) == 0
     ck["Tasche y (Deckel außen … Front) / x / z [mm]"] = (round(y_end - RW, 1), round(y_bk + FL_T + WALL, 1), round(xo0, 1), round(xo1, 1), round(zo0, 1))
     meta.update(block=dict(x0=x0, x1=x1, z0=z0, y_min=y_min, y_max=y_max, y_bk=y_bk, zc=zc, y_end=y_end, y_s0=y_s0, y_s1=y_s1, msx=msx, gland=gland, vent=vent, zb=zb,
                            pocket=(xo0, xo1, zo0, y_end - RW, y_bk + FL_T + WALL), cpos=cpos))
@@ -205,6 +224,7 @@ if __name__ == "__main__":
     for n, req, w, k, ws in rows: print(f"{n:52s} Soll {req:3.1f}  Ist min {w:4.1f}  n={k:2d}  {'ok' if w >= req else 'ZU DÜNN'}")
     ex = meta['parts']
     print("\n=== Dichtheit ===")
+    print("Dichtring Kühlkörper/Reflektor:", "geschlossen, aufliegend" if meta.get("seal_ok") else "UNDICHT (Ring offen, Auflage fehlt oder Öffnung außerhalb)")
     for dy, nm in ((0.0, "Abblendstellung"), (-6.0, "Fernlichtstellung")):
         check_seal.seal_check([body2, hs2, L, ex['scheibe'], ex['klemmrahmen'], blk.translate([0, dy, 0]), rods, sol, meta['collars'], meta['cover']], meta['plugs'] + [m3.Manifold.cylinder(meta['block']['y_end'] - (meta['block']['y_end'] - RW) + INSERT_L + 0.2, 1.75, 1.75, 24).rotate([-90, 0, 0]).translate([x, meta['block']['y_end'] - RW - 0.1, z]) for x, z in meta['block']['cpos']], (0, -10, -15), nm)
     if "export" in sys.argv:

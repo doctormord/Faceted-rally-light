@@ -25,6 +25,10 @@ Block Masse Alu [g]: 302.0
 Block x / z / y Facetten / y Rücken [mm]: (-43.3, 43.3, -57.1, -25.9, 23.9, -31.9)
 Deckel∩Reflektor / ∩Magnet / ∩Stäbe(ohne Presssitz) [mm³]: (0.0, 0.0, 0.0)
 Deckelschrauben M3 (Anzahl): 10
+Dichtring Kühlkörper: Konturen (2 = geschlossener Ring): 2
+Dichtring: Auflage unter der Schnur im ASA (Anteil, Soll 1.0): 1.0
+Dichtring: Nut frei / Stege beidseits (Anteil, Soll 1.0): (1.0, 1.0)
+Dichtring: Öffnungen außerhalb unter dem Kühlkörper > 25 mm² (Soll 0): 0
 Tasche y (Deckel außen … Front) / x / z [mm]: (-84.9, -24.4, -50.2, 50.2, -64.0)
 === Wandstärken ===
 M3-Einschmelzmutter Kühlkörper → Reflektor (ASA)     Soll 3.0  Ist min  3.3  n= 4  ok
@@ -41,10 +45,11 @@ M4-Einschmelzmutter Kupplung im Block                Soll 2.0  Ist min  6.0  n= 
 M8 Kabelverschraubung in der Tasche (ASA)            Soll 3.0  Ist min  6.0  n= 1  ok
 M6 Druckausgleich in der Tasche (ASA)                Soll 3.0  Ist min  6.0  n= 1  ok
 === Dichtheit ===
-Dichtheit Abblendstellung: DICHT | Luftteile: 16 | Innenvolumen 563.1 cm³
-Dichtheit Fernlichtstellung: DICHT | Luftteile: 16 | Innenvolumen 563.1 cm³
-reflektor_koerper      dicht True  Maße [165.  117.4 115. ]  Vol 296.2 cm³
-kuehlkoerper_alu       dicht True  Maße [165.  75.  40.]  Vol 227.8 cm³
+Dichtring Kühlkörper/Reflektor: geschlossen, aufliegend
+Dichtheit Abblendstellung: DICHT | Luftteile: 18 | Innenvolumen 555.3 cm³
+Dichtheit Fernlichtstellung: DICHT | Luftteile: 18 | Innenvolumen 555.3 cm³
+reflektor_koerper      dicht True  Maße [165.  117.4 115. ]  Vol 301.3 cm³
+kuehlkoerper_alu       dicht True  Maße [165.  75.  40.]  Vol 225.7 cm³
 facettenblock          dicht True  Maße [92.7 55.8 60.1]  Vol 112.0 cm³
 fuehrungsstaebe        dicht True  Maße [69. 60.  5.]  Vol 2.3 cm³
 hubmagnet_huelle       dicht True  Maße [26. 47. 26.]  Vol 23.8 cm³

@@ -144,7 +144,8 @@ def build():
     inner = inner + m3.CrossSection([[(px0, ych), (px1, ych), (px1, sy0 + 1), (px0, sy0 + 1)]])
     inner = inner.hull()                                     # glatte, konvexe Dichtlinie (keine Knicke)
     groove_cs = inner.offset(GROOVE_C + GROOVE_W/2, m3.JoinType.Round) - inner.offset(GROOVE_C - GROOVE_W/2, m3.JoinType.Round)
-    body = body - groove_cs.extrude(GROOVE_D + 1).translate([0, 0, ZP - GROOVE_D])
+    if os.environ.get("GROOVE_HS", "0") != "1":                     # GROOVE_HS=1: Nut im Alu-Kühlkörper statt im Reflektor (glatte Auflage im ASA)
+        body = body - groove_cs.extrude(GROOVE_D + 1).translate([0, 0, ZP - GROOVE_D])
     # ---- Schraubenpositionen Kühlkörper: auf dem "Grat" mit größtem Abstand zu allen Kanten ----
     # erlaubter Bereich in der Deckelebene: Rahmen+Lasche, hinter der Frontlippe, außerhalb Dichtnut,
     # nicht über dem vorderen Streifen (darunter liegt die Lichtöffnung)
@@ -305,6 +306,7 @@ def build():
     meta['parts'] = dict(schlitten=slider, leisten=strips, stange=rod, scheibe=glass, klemmrahmen=clamp)
     meta['dxf'] = dict(scheibe=off(GL_OFF), klemmrahmen=(off(FR_OUT), off(FR_IN), fpos))
     meta['screw_wall_asa'] = screw_clear
+    meta['groove_cs'] = groove_cs; meta['seal_inner'] = inner      # Dichtnut Kühlkörper (für spätere Anbauten neu schneiden)
     return body, hs, L, cav, checks, meta, (shell, fins)
 
 if __name__ == "__main__":

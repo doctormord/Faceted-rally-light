@@ -35,6 +35,7 @@ Wie M1, siehe Stückliste unten:
 - Tasche hinten offen, Rand mit 10 M3-Einschmelzmuttern und Dichtnut (Silikonschnur Ø2,5)
 - Taschendeckel (ASA, 9 mm) trägt Führungsstäbe Ø5 (Abstand ±32 mm, 6 mm eingepresst), Hubmagnet (2 × M3) und den Block auf 2 Gleitlagern. Das Modul wird von hinten eingesetzt.
 - Abblend-Endlage: Bund liegt an der Schale an. Fernlicht-Endlage: Hubende des Magneten. Stellringe als Überhubschutz (0,5 mm).
+- **Dichtung Kühlkörper/Reflektor:** Silikonschnur Ø2,5 in einer geschlossen umlaufenden Nut in der **Kühlkörper-Unterseite** (CNC, mitfräsen), Länge ca. 0,45 m. Der Reflektor hat dort eine glatte Auflagefläche. Hinten liegt die Dichtlinie über der 2,4 mm starken Taschendecke, direkt hinter der Taschen-Vorderwand, eine Nut im ASA hätte dort nur 0,5 mm Boden gelassen. Bild: `docs/images/v15b_dichtring.png`.
 - Kühlkörper mit 4 × M3 auf dem Reflektor. Das reicht: Die 15 mm dicke Grundplatte biegt sich nicht durch, die Schnur braucht grob 0,4–1,2 kN, 4 Einschmelzmuttern halten etwa 2 kN.
 
 ## Stückliste (je Lampe)
@@ -89,6 +90,7 @@ Prüfen am Testdruck:
 - Kollisionen in beiden Stellungen 0. Spalt Block ↔ Öffnung 0,2 mm, ↔ LED-Teile ≥ 0,5 mm, Restwand zu den Facetten 4,7 mm.
 - Montageweg des Moduls kollisionsfrei (`optics/check_insert_m1.py`).
 - Wandstärken an allen Einschmelzmuttern und Bohrungen in Ordnung (min. 3,2 mm).
+- Dichtring Kühlkörper/Reflektor eigens geprüft: geschlossener Ring, Nut frei mit Stegen beidseits, 100 % Auflage (≥ 1,5 mm ASA) unter der Schnur, keine Öffnung außerhalb des Rings unter dem Kühlkörper. (Die Luftraum-Prüfung allein wertet Berührflächen als dicht und hätte eine fehlende Dichtung nicht bemerkt.)
 - Dicht in beiden Stellungen, alle STL-Dateien geschlossen.
 
 Protokoll: `pruefung.json`, `v15b_pruefung.txt`.
