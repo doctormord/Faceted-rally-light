@@ -13,3 +13,13 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 ## Starten
 
 `index.html` per Doppelklick öffnen genügt (die Lichtverteilungen liegen als `lamps.js` daneben). Internet wird für three.js vom CDN gebraucht.
+
+## 3D-Fahrzeugmodelle
+- `models/cars_bundle.js`: Beide 3D-Modelle (Subaru Impreza 22B & Trabant) als GLB-Bundle, damit das Spiel weiterhin direkt per Doppelklick auf `index.html` (ohne lokalen Webserver) funktioniert.
+- `models/subaru/` & `models/trabant/`: Die entpackten Original-glTF-Dateien samt Texturen (werden automatisch als Fallback geladen, falls `cars_bundle.js` entfernt wird).
+
+## Änderungen v7/v8
+- Rücklichter: Die Lampengläser der Modelle leuchten selbst (Maske aus der roten Modelltextur), dadurch passt die Form aus jedem Blickwinkel; Rückfahrlicht ebenso auf dem weißen Glas (Subaru). Die Glow-Sprites sitzen jetzt auf der gemessenen Glasmitte.
+- Dunst: Der Lichtkegel im Dunst wird über die Schattenkarte des Scheinwerfers verdeckt (Bäume, Böschungen, Zuschauer werfen Schatten in den Dunst; nur bei Grafik „Hoch“).
+- Subaru ohne Logos: Bogen, Sterne, Schriftzug und Grill-Emblem in der Textur übermalt (blau), Geometrie unverändert.
+- Modelltexturen laden auch dort, wo `fetch` auf `blob:` gesperrt ist (z. B. als Claude-Artifact).

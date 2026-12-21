@@ -1,0 +1,2 @@
+This work is based on "Subaru Impreza 22B Super Drift Style" (https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by Goss_Bross (https://sketchfab.com/Adam_Bross) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Changes: logo decals (rear swoosh, stars, lettering, grille emblem) painted over in the base colour texture; geometry unchanged.
