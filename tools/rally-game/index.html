@@ -1557,7 +1557,6 @@ function makeEngineSim() {
 <script type="module">
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -2232,7 +2231,17 @@ vec3 mudCol(vec3 p){ float n = mvn(p*vec3(9.0, 13.0, 9.0)); return mix(vec3(0.40
 const TRABI = { scene: null, p: null, wr: 0.2919, wy: 0.2945, front: 1.615, hubs: [[-0.6375, 0.2945, 1.0702], [0.6375, 0.2945, 1.0702], [-0.6113, 0.2945, -1.0702], [0.6113, 0.2945, -1.0702]] };
 const isTrabi = () => ENG.cfg.layout === 'TRABI2T';
 function loadTrabi() { if (TRABI.p) return TRABI.p;
-  TRABI.p = new GLTFLoader().loadAsync('models/trabant.gltf.json').then(g => { TRABI.scene = g.scene; return g.scene; }).catch(e => { console.warn('Trabant-Modell nicht geladen', e); return null; });
+  // Artifact-Seiten dürfen keine data:-Adressen abrufen: Datei selbst laden, Puffer dekodieren, im Speicher zu GLB zusammensetzen
+  // Lader erst bei Bedarf holen: das Spiel startet auch, wenn dieses Modul nicht lädt
+  TRABI.p = Promise.all([import('three/addons/loaders/GLTFLoader.js'), fetch('models/trabant.gltf.json').then(r => r.json())]).then(([{ GLTFLoader }, j]) => new Promise((res, rej) => {
+    const b64 = j.buffers[0].uri.split(',')[1], bs = atob(b64), bin = new Uint8Array(bs.length); for (let i = 0; i < bs.length; i++) bin[i] = bs.charCodeAt(i);
+    delete j.buffers[0].uri; const js = new TextEncoder().encode(JSON.stringify(j)), jl = (js.length + 3) & ~3, bl = (bin.length + 3) & ~3;
+    const glb = new Uint8Array(12 + 8 + jl + 8 + bl), dv = new DataView(glb.buffer); glb.fill(0x20, 20, 20 + jl); glb.set(js, 20);
+    dv.setUint32(0, 0x46546C67, true); dv.setUint32(4, 2, true); dv.setUint32(8, glb.length, true); dv.setUint32(12, jl, true); dv.setUint32(16, 0x4E4F534A, true);
+    dv.setUint32(20 + jl, bl, true); dv.setUint32(24 + jl, 0x004E4942, true); glb.set(bin, 28 + jl);
+    const cib = self.createImageBitmap; self.createImageBitmap = undefined;   // Texturen über <img> (blob: erlaubt) statt fetch
+    try { new GLTFLoader().parse(glb.buffer, '', res, rej); } finally { self.createImageBitmap = cib; } }))
+    .then(g => { TRABI.scene = g.scene; return g.scene; }).catch(e => { console.warn('Trabant-Modell nicht geladen', e); return null; });
   return TRABI.p; }
 function rebuildCar() { if (OPT.veh !== 'car' || !car.obj) return; const p = car.obj.position.clone(), q = car.obj.quaternion.clone();
   scene.remove(car.obj); car.obj = makeCar(); car.obj.position.copy(p); car.obj.quaternion.copy(q); scene.add(car.obj); }
