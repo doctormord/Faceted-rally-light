@@ -1,6 +1,8 @@
 """v15b als echte B-Rep (STEP) in CadQuery – gleiche Maße und Formeln wie build_parts.py / build_m1.py,
 aber mit flacher Tasche: hinter dem Block nur Hub + Luft, Anschlussfläche (Taschenrand) hinter dem Kühlkörper.
-Dahinter wahlweise Spacer-Rahmen (H = 0/10/20/35 mm), dann der Deckel mit den Führungsstäben.
+Der Block gleitet als Schlitten auf zwei Stangen Ø5, die links und rechts in der Taschenwand eingeklebt sind und zu 45 % herausragen.
+Er wird von vorn eingesetzt; seine Schubrillen enden blind, das Rillenende schlägt in Fernlichtstellung an der Stange an.
+Dahinter wahlweise Spacer-Rahmen (H = 0/10/20/35 mm), dann der Deckel (Zugstange M3 oder Hubmagnet).
 Koordinaten: x rechts, y vorn (Strahl), z oben, Brennpunkt = Ursprung.
 """
 import os as _o, sys as _s
@@ -44,12 +46,10 @@ assert abs(P6['yF'] - yF) < 1e-6, (P6['yF'], yF)
 tpos = [tuple(p) for p in P6['tpos']]; fpos = [tuple(p) for p in P6['fpos']]; cpos = [tuple(p) for p in P6['block']['cpos']]
 
 # ---------------- Block / Tasche (build_m1) ----------------
-STROKE_B, CL, FLANGE, FL_T, BACK = 6.0, 0.25, 3.0, 4.0, 6.0
-ROD_D, ROD_X = 5.0, 32.0
-BUSH_D, BUSH_L = 7.0, 10.0
-INS4_D, INS4_L = 5.6, 8.0
-WALL, RW, LIP_W, LIP_T, ROD_PRESS = 3.5, 9.0, 15.5, 9.0, 6.0
-COL_D, COL_B, OVERTRAVEL = 10.0, 6.0, 0.5
+STROKE_B, CL, FLANGE, FL_T, BACK = 6.0, 0.25, 3.0, 4.0, 6.0     # FLANGE/FL_T nur noch für die Außenmaße (Taschenrand, Spacer, Deckel unverändert)
+WALL, RW, LIP_W, LIP_T = 3.5, 9.0, 15.5, 9.0
+# Führung: Stange Ø5 zu 45 % im Raum, 55 % im ASA; Bett mit Klebespalt, Rille im Block mit Gleitspiel (radial)
+RAIL_D, RAIL_L, RAIL_Z, RAIL_OUT, RAIL_GLUE, RAIL_CL = 5.0, 40.0, -35.0, 0.45, 0.05, 0.10
 SOL = dict(w=26.0, h=26.0, l=35.0)
 r = json.load(open(DES)); cells = r['block']['cells']
 iz0, iz1 = min(c[0] for c in cells), max(c[0] for c in cells); ix0, ix1 = min(c[1] for c in cells), max(c[1] for c in cells)
@@ -64,6 +64,7 @@ xi0, xi1, zi0, zi1 = x0 - FLANGE - 0.4, x1 + FLANGE + 0.4, z0 - FLANGE - 0.4, z1
 xo0, xo1, zo0 = xi0 - WALL, xi1 + WALL, zi0 - WALL
 Z_BLK, Z_CEIL = -1.0, -0.8      # Blockoberkante / Taschendecke: 1 mm tiefer, damit unter der Dichtnut im ASA 1,5 mm stehen bleiben (0,1 % des Lichtstroms trifft diesen Streifen)
 CAB_X, CAB_W, CAB_Z = 4.6, 8.0, -5.0      # Kabelweg der LED nach hinten: Mitte, Breite, Unterkante
+RAIL_X = x1 + CL + RAIL_D*(0.5 - RAIL_OUT); RAIL_Y0, RAIL_Y1 = y_end, y_end + RAIL_L      # Stangenachse ±x; Stange von der Anschlussfläche bis zum Bettgrund
 LX0, LX1, LZ0, LZ1 = xi0 - LIP_W, xi1 + LIP_W, zi0 - LIP_W, zi1 + LIP_W          # Außenkontur Rand/Spacer/Deckel
 log(f"Block x {x0:.2f}..{x1:.2f} z {z0:.2f}..0  y_bk {y_bk:.3f}  Taschenrand y_end {y_end:.3f} (vorher {P6['block']['y_end']:.3f})")
 
@@ -202,13 +203,12 @@ def build_reflector():
     fest = fest.cut(box(CAB_X - CAB_W/2, CAB_X + CAB_W/2, ych - 4.5, ych + 0.1, -8.4, Z_CEIL)).cut(box(CAB_X - CAB_W/2, CAB_X + CAB_W/2, ych, -19.0, CAB_Z, ZP - 0.5))   # Kabelweg LED -> Verschraubung, unter der Dichtnut durch
     assert len(fest.Solids()) == 1, "Einteiler zerfällt"
     log("Tasche (flach) und Taschenrand")
-    hole = box(x0 - CL, x1 + CL, y_bk + FL_T, y_max + 2, z0 - CL, Z_CEIL)
-    yk = y_end + LIP_T                                              # am Rand Öffnung wie Spacer/Deckel, dahinter 45° auf die tiefere Decke
-    inner = prism(wire_pts([(xi0, y, z) for y, z in ((y_end - 1, zi0), (y_bk + FL_T, zi0), (y_bk + FL_T, Z_CEIL), (yk + zi1 - Z_CEIL, Z_CEIL), (yk, zi1), (y_end - 1, zi1))]), (xi1 - xi0, 0, 0))
+    hole = box(x0 - CL, x1 + CL, y_end - 1, y_max + 2, z0 - CL, Z_CEIL)       # durchgehender Schacht, Block kommt von vorn
     outer = fuse([box(xo0, xo1, y_end, y_bk + FL_T + WALL, zo0, ZP), box(xo0, xo1, y_bk + FL_T + WALL - 0.01, y_max + 2.0, zo0, 0.0)])
     lip = box(LX0, LX1, y_end, y_end + LIP_T, LZ0, LZ1)
     web = fuse([box(min(sx*(xo1 - 0.01), sx*LX1), max(sx*(xo1 - 0.01), sx*LX1), y_end + LIP_T - 0.01, -41.3, FRAME_Z0, ZP) for sx in (-1, 1)])
-    body = fuse([body, fuse([outer, lip, web]).cut(cav_lo).cut(cav_hi)]).cut(inner).cut(hole)
+    body = fuse([body, fuse([outer, lip, web]).cut(cav_lo).cut(cav_hi)]).cut(hole)
+    body = body.cut(fuse([ycyl(sx*RAIL_X, RAIL_Z, y_end - 1, RAIL_Y1, RAIL_D + 2*RAIL_GLUE) for sx in (-1, 1)]))      # Stangenbetten, vorn blind (Anschlag)
     body = body.cut(seal)                                           # Dichtnut zum Kühlkörper in der Deckelebene
     body = body.cut(rect_groove(y_end - 0.01, y_end + GROOVE_D))
     body = body.cut(fuse([ycyl(x, z, y_end - 0.1, y_end + INSERT_L, INSERT_D) for x, z in cpos]))
@@ -228,14 +228,13 @@ def build_block():
         fun = lambda X, Z, iz=iz, ix=ix: d.Yc(iz, ix, X, Z)
         fc, e = hf_face(fun, xa - 0.5, xb + 0.5, za - 0.5, zb + 0.5)
         parts.append(split_keep(box(xa, xb, y_bk, y_max + 3, za, zb), fc, lambda c, fun=fun: c.y < float(fun(np.array(c.x), np.array(c.z)))))
-    blk = fuse(parts + [box(x0 - FLANGE, x1 + FLANGE, y_bk, y_bk + FL_T, z0 - FLANGE, Z_BLK)])
-    y_fr = y_bk + BUSH_L + STROKE_B + 1.0
-    cut = [ycyl(sx*ROD_X, zc, y_bk - 1, y_bk + BUSH_L, BUSH_D) for sx in (-1, 1)] + [ycyl(sx*ROD_X, zc, y_bk - 1, y_fr, ROD_D + 0.6) for sx in (-1, 1)]
+    blk = fuse(parts)
+    cut = [ycyl(sx*RAIL_X, RAIL_Z, y_bk - 1, RAIL_Y1 + STROKE_B, RAIL_D + 2*RAIL_CL) for sx in (-1, 1)]      # Schubrillen: hinten offen, vorn blind = Anschlag Fernlicht
     cut += [box(b[0], b[1], b[2], b[3], b[4], ZP + 1) for b in relief_boxes()]
-    cut += [box(x0 - 5, x1 + 5, y_bk - 1, y_max + 5, Z_BLK, 1.0), box(x0 - 5, x1 + 5, y_bk - 1, y_bk + FL_T + 0.05, Z_BLK - 0.3, 1.0)]   # Oberkante unter der Taschendecke
+    cut += [box(x0 - 5, x1 + 5, y_bk - 1, y_max + 5, Z_BLK, 1.0)]   # Oberkante unter der Taschendecke
     cut += [box(CAB_X - CAB_W/2, CAB_X + CAB_W/2, y_bk - 1, -19.0, CAB_Z, 1.0)]                      # Kabelnut: LED-Kabel über den Block in die Tasche
-    cut += [ycyl(0, zc, y_bk - 1, y_bk + INS4_L, INS4_D)]
-    return blk.cut(fuse(cut)), y_fr
+    cut += [ycyl(0, zc, y_bk - 1, y_bk + INSERT_L, INSERT_D)]                                          # M3-Einpressmutter für die Zugstange
+    return blk.cut(fuse(cut))
 
 def build_heatsink(cs_w):
     log("Kühlkörper")
@@ -277,8 +276,7 @@ GLAND = (0.0, -50.0); VENT = (0.0, -7.0); MSX = 11.0
 def build_lid(H):
     yl = y_end - H                                    # Deckel-Innenfläche
     lid = box(LX0, LX1, yl - RW, yl, LZ0, LZ1)
-    cut = [ycyl(sx*ROD_X, zc, yl - ROD_PRESS, yl + 0.1, ROD_D - 0.05) for sx in (-1, 1)]               # Stäbe Ø5, Presssitz 6 tief
-    cut += [ycyl(sx*MSX, zc, yl - INSERT_L, yl + 0.1, INSERT_D) for sx in (-1, 1)]                       # Magnet: 2 × M3-Einschmelzmutter
+    cut = [ycyl(sx*MSX, zc, yl - INSERT_L, yl + 0.1, INSERT_D) for sx in (-1, 1)]                       # Magnet: 2 × M3-Einschmelzmutter
     cut += [ycyl(x, z, yl - RW - 1, yl + 0.1, 3.4) for x, z in cpos]                                     # Deckelschrauben
     cut += [ycyl(0, zc, yl - RW - 1, yl + 1, 6.8), ycyl(GLAND[0], GLAND[1], yl - RW - 1, yl + 1, 6.8), ycyl(VENT[0], VENT[1], yl - RW - 1, yl + 1, 5.2)]   # M8 Mitte, M8 Kabel, M6 Druckausgleich
     return lid.cut(fuse(cut))
@@ -287,35 +285,26 @@ def build_spacer(H):
     sp = box(LX0, LX1, ya, y_end, LZ0, LZ1).cut(box(xi0, xi1, ya - 1, y_end + 1, zi0, zi1))
     sp = sp.cut(fuse([ycyl(x, z, ya - 1, y_end + 1, 3.4) for x, z in cpos]))
     return sp.cut(rect_groove(ya - 0.01, ya + GROOVE_D))           # Nut zur Deckelseite
-def rod_len(H): return round((y_bk + BUSH_L) - (y_end - H - ROD_PRESS), 1)
-def build_rods(H):
-    L = rod_len(H); ya = y_end - H - ROD_PRESS
-    return fuse([ycyl(sx*ROD_X, zc, ya, ya + L, ROD_D) for sx in (-1, 1)]), L
-def build_bush(dy=0.0):
-    return fuse([ycyl(sx*ROD_X, zc, y_bk + dy, y_bk + dy + BUSH_L, BUSH_D - 0.02).cut(ycyl(sx*ROD_X, zc, y_bk + dy - 1, y_bk + dy + BUSH_L + 1, ROD_D + 0.05)) for sx in (-1, 1)])
-def build_collars():
-    yc_ = y_bk - STROKE_B - OVERTRAVEL
-    return fuse([ycyl(sx*ROD_X, zc, yc_ - COL_B, yc_, COL_D).cut(ycyl(sx*ROD_X, zc, yc_ - COL_B - 1, yc_ + 1, ROD_D + 0.02)) for sx in (-1, 1)])
+def build_rails(): return fuse([ycyl(sx*RAIL_X, RAIL_Z, RAIL_Y0, RAIL_Y1, RAIL_D) for sx in (-1, 1)])
 def build_magnet(H):
     yl = y_end - H
-    return fuse([box(-SOL['w']/2, SOL['w']/2, yl, yl + SOL['l'], zc - SOL['h']/2, zc + SOL['h']/2), ycyl(0, zc, yl + SOL['l'], y_bk - 0.5, 4.0)])
-def build_pushrod():
-    return ycyl(0, zc, y_end - RW - 40, y_bk + INS4_L - 1, 4.0)          # M4-Gewindestange, 40 mm hinten raus
+    return fuse([box(-SOL['w']/2, SOL['w']/2, yl, yl + SOL['l'], zc - SOL['h']/2, zc + SOL['h']/2), ycyl(0, zc, yl + SOL['l'], y_bk - 0.5, 3.0)])
+def build_pullrod():
+    return ycyl(0, zc, y_end - RW - 40, y_bk + INSERT_L - 0.5, 3.0)          # M3-Gewindestange, 40 mm hinten raus
 
 if __name__ == '__main__':
     import pickle
     body, cs_w, fest = build_reflector(); log('Reflektor gültig', body.isValid(), 'Vol cm³', round(body.Volume()/1000, 2), 'Flächen', len(body.Faces()))
-    blk, y_fr = build_block(); log('Block gültig', blk.isValid(), 'Vol cm³', round(blk.Volume()/1000, 2), 'Flächen', len(blk.Faces()))
+    blk = build_block(); log('Block gültig', blk.isValid(), 'Vol cm³', round(blk.Volume()/1000, 2), 'Flächen', len(blk.Faces()))
     hs = build_heatsink(cs_w); log('Kühlkörper gültig', hs.isValid(), 'Vol cm³', round(hs.Volume()/1000, 2), 'Flächen', len(hs.Faces()))
     glass, clamp = build_front(); led = build_led()
     parts = dict(reflektor_fest_ohne_block=fest, reflektor_koerper=body, facettenblock=blk, kuehlkoerper_alu=hs, frontscheibe_pc=glass, klemmrahmen_alu=clamp, led_2833_200W=led)
     for H in (0, 10, 20, 35):
         parts[f'deckel_H{H}'] = build_lid(H)
         if H: parts[f'spacer_{H}mm'] = build_spacer(H)
-        parts[f'fuehrungsstaebe_H{H}'] = build_rods(H)[0]
-    parts['gleitlager'] = build_bush(); parts['stellringe'] = build_collars(); parts['hubmagnet_huelle_H35'] = build_magnet(35); parts['schubstange_M4'] = build_pushrod()
-    meta = dict(yF=yF, yR=yR, y_end=y_end, y_bk=y_bk, y_fr=y_fr, zc=zc, x0=x0, x1=x1, z0=z0, y_min=y_min, y_max=y_max, cpos=cpos, tpos=tpos, fpos=fpos,
-                LX=(LX0, LX1, LZ0, LZ1), inner=(xi0, xi1, zi0, zi1), rods={H: rod_len(H) for H in (0, 10, 20, 35)}, GLAND=GLAND, VENT=VENT, MSX=MSX)
+    parts['schlittenstangen'] = build_rails(); parts['hubmagnet_huelle_H35'] = build_magnet(35); parts['zugstange_M3'] = build_pullrod()
+    meta = dict(yF=yF, yR=yR, y_end=y_end, y_bk=y_bk, x1=x1, rail=dict(D=RAIL_D, L=RAIL_L, x=RAIL_X, z=RAIL_Z, y1=RAIL_Y1, nut_ende=RAIL_Y1 + STROKE_B), zc=zc, x0=x0, z0=z0, y_min=y_min, y_max=y_max, cpos=cpos, tpos=tpos, fpos=fpos,
+                LX=(LX0, LX1, LZ0, LZ1), inner=(xi0, xi1, zi0, zi1), GLAND=GLAND, VENT=VENT, MSX=MSX)
     for k, s in parts.items():
         if s.ShapeType() == 'Compound' and len(s.Solids()) == 1: s = s.Solids()[0]
         cq.exporters.export(cq.Workplane().add(s), f'{OUT}/{k}.step')

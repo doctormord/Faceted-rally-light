@@ -1,28 +1,23 @@
 === 1. Gültigkeit (wieder eingelesen) ===
-deckel_H0                    Körper 1  gültig True  Flächen    27  Vol   100.67 cm³  Datei   0.1 MB
-deckel_H10                   Körper 1  gültig True  Flächen    27  Vol   100.67 cm³  Datei   0.1 MB
-deckel_H20                   Körper 1  gültig True  Flächen    27  Vol   100.67 cm³  Datei   0.1 MB
-deckel_H35                   Körper 1  gültig True  Flächen    27  Vol   100.67 cm³  Datei   0.1 MB
-facettenblock                Körper 1  gültig True  Flächen   124  Vol   110.62 cm³  Datei   1.1 MB
+deckel_H0                    Körper 1  gültig True  Flächen    23  Vol   100.90 cm³  Datei   0.1 MB
+deckel_H10                   Körper 1  gültig True  Flächen    23  Vol   100.90 cm³  Datei   0.1 MB
+deckel_H20                   Körper 1  gültig True  Flächen    23  Vol   100.90 cm³  Datei   0.1 MB
+deckel_H35                   Körper 1  gültig True  Flächen    23  Vol   100.90 cm³  Datei   0.1 MB
+facettenblock                Körper 1  gültig True  Flächen   112  Vol   109.04 cm³  Datei   1.1 MB
 frontscheibe_pc              Körper 1  gültig True  Flächen    11  Vol    30.70 cm³  Datei   0.1 MB
-fuehrungsstaebe_H0           Körper 2  gültig True  Flächen     6  Vol     1.38 cm³  Datei   0.0 MB
-fuehrungsstaebe_H10          Körper 2  gültig True  Flächen     6  Vol     1.77 cm³  Datei   0.0 MB
-fuehrungsstaebe_H20          Körper 2  gültig True  Flächen     6  Vol     2.16 cm³  Datei   0.0 MB
-fuehrungsstaebe_H35          Körper 2  gültig True  Flächen     6  Vol     2.75 cm³  Datei   0.0 MB
-gleitlager                   Körper 2  gültig True  Flächen     8  Vol     0.36 cm³  Datei   0.0 MB
-hubmagnet_huelle_H35         Körper 1  gültig True  Flächen     8  Vol    23.89 cm³  Datei   0.0 MB
+hubmagnet_huelle_H35         Körper 1  gültig True  Flächen     8  Vol    23.79 cm³  Datei   0.0 MB
 klemmrahmen_alu              Körper 1  gültig True  Flächen    32  Vol    12.08 cm³  Datei   0.2 MB
 kuehlkoerper_alu             Körper 1  gültig True  Flächen   109  Vol   227.80 cm³  Datei   0.5 MB
 led_2833_200W                Körper 44  gültig True  Flächen   264  Vol     2.46 cm³  Datei   0.7 MB
-reflektor_koerper            Körper 1  gültig True  Flächen   380  Vol   268.95 cm³  Datei   3.6 MB
-schubstange_M4               Körper 1  gültig True  Flächen     3  Vol     0.94 cm³  Datei   0.0 MB
+reflektor_koerper            Körper 1  gültig True  Flächen   379  Vol   283.96 cm³  Datei   3.6 MB
+schlittenstangen             Körper 2  gültig True  Flächen     6  Vol     1.57 cm³  Datei   0.0 MB
 spacer_10mm                  Körper 1  gültig True  Flächen    38  Vol    54.51 cm³  Datei   0.1 MB
 spacer_20mm                  Körper 1  gültig True  Flächen    38  Vol   111.02 cm³  Datei   0.1 MB
 spacer_35mm                  Körper 1  gültig True  Flächen    38  Vol   195.78 cm³  Datei   0.1 MB
-stellringe                   Körper 2  gültig True  Flächen     8  Vol     0.70 cm³  Datei   0.0 MB
+zugstange_M3                 Körper 1  gültig True  Flächen     3  Vol     0.52 cm³  Datei   0.0 MB
 
 === 2. Abgleich mit dem bisherigen v15b-Netz (außerhalb der geänderten Tasche) ===
-reflektor_koerper      neu   192.69 cm³  alt   192.81 cm³  nur neu   1.96  nur alt   2.09 cm³
+reflektor_koerper      neu   192.38 cm³  alt   192.81 cm³  nur neu   1.96  nur alt   2.39 cm³
 facettenblock          (übersprungen: Netz nicht dicht)
 kuehlkoerper_alu       neu   227.78 cm³  alt   225.72 cm³  nur neu   2.09  nur alt   0.02 cm³
 klemmrahmen_alu        neu    12.08 cm³  alt    12.08 cm³  nur neu   0.01  nur alt   0.01 cm³
@@ -34,21 +29,22 @@ Block∩Reflektor Abblend/Fern: (0.0, 0.0)
 Block∩LED / ∩Kühlkörper / ∩Scheibe: (0.0, 0.0, 0.0)
 Reflektor∩Kühlkörper / ∩LED / ∩Scheibe / ∩Klemmrahmen: (0.0, 0.0, 0.0, 0.0)
 Kühlkörper∩LED: 0.0
-Lager∩Block: 0.0
-Stellringe∩Block Abblend/Fern, ∩Reflektor: (0.0, 0.0, 0.0)
-Spalt Block↔Reflektor Abblend (Bund liegt an) / Fern: (0.0, 0.2)
-Spalt Stellring↔Block Fern (Überhub): 0.5
-H0: {'Deckel∩Reflektor': 0.0, 'Stäbe∩Block Abblend/Fern (nur Lagerbereich erlaubt)': (0.0, 0.0), 'Stäbe∩Reflektor / ∩Kühlkörper': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 13.1, 'Stellringe∩Deckel': 0.0}
-H10: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stäbe∩Block Abblend/Fern (nur Lagerbereich erlaubt)': (0.0, 0.0), 'Stäbe∩Reflektor / ∩Kühlkörper': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 23.1, 'Stellringe∩Deckel': 0.0}
-H20: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stäbe∩Block Abblend/Fern (nur Lagerbereich erlaubt)': (0.0, 0.0), 'Stäbe∩Reflektor / ∩Kühlkörper': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 33.1, 'Stellringe∩Deckel': 0.0}
-H35: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stäbe∩Block Abblend/Fern (nur Lagerbereich erlaubt)': (0.0, 0.0), 'Stäbe∩Reflektor / ∩Kühlkörper': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 48.1, 'Stellringe∩Deckel': 0.0, 'Magnet∩Block Abblend/Fern / ∩Reflektor / ∩Spacer': (0.0, 0.0, 0.0, 0.0), 'Luft Magnet↔Block Fern': 0.8}
-Schubstange∩Reflektor / ∩Deckel H0 (Bohrung M8-Verschraubung): (0.0, 0.0)
+Stangen∩Reflektor, ∩Block Abblend/Fern: (0.0, 0.0, 0.0)
+Spalt Block↔Reflektor Abblend / Fern: (0.2, 0.2)
+Anschlag Fern: Überschneidung Stange∩Block bei 6,0 / 6,2 mm Hub (0 / > 0 = schlägt an): (0.0, 2.934)
+Einbau von vorn: größte Überschneidung Block∩(Reflektor+Stangen) auf 100 mm Weg: 0.0
+H0: {'Deckel∩Reflektor': 0.0, 'Stangen∩Deckel / ∩Spacer': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 13.1}
+H10: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stangen∩Deckel / ∩Spacer': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 23.1}
+H20: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stangen∩Deckel / ∩Spacer': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 33.1}
+H35: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stangen∩Deckel / ∩Spacer': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 48.1, 'Magnet∩Block Abblend/Fern / ∩Reflektor / ∩Spacer': (0.0, 0.0, 0.0, 0.0), 'Luft Magnet↔Block Fern': 0.75}
+Zugstange∩Reflektor / ∩Deckel H0 (Bohrung M8-Verschraubung): (0.0, 0.0)
 
-=== 4. Stab und Lager ===
-H  0: Stablänge 35.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
-H 10: Stablänge 45.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
-H 20: Stablänge 55.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
-H 35: Stablänge 70.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
+=== 4. Schlittenführung ===
+Stange Ø5.0 × 40.0 mm bei x ±43.83, z -35.0, y -51.00 … -11.00
+frei im Schacht: 44 % des Querschnitts, 2.25 mm = 45 % des Durchmessers
+Führungslänge Abblend 20.9 mm  Fern 26.9 mm
+Material im Block zwischen Rillenende und Facette (Rillenquerschnitt): kürzeste Stelle ~7.5 mm
+Wand um das Stangenbett 2 mm rundum im ASA: 100.0 % gefüllt
 
 === 5. Dichtnuten (geschlossene Ringe?) ===
 Taschenrand (Reflektor): Materialbereiche in Nuttiefe 2
@@ -93,17 +89,22 @@ Kühlkörper
   ok     ebene Unterseiten (Anzahl Flächen): 1 (Soll 1)
 Ergebnis: alles in Ordnung
 
-=== Abgleich Reflektor/Block mit dem Netz vom 2026-12-21 (außerhalb der Tasche, Abweichungen = Änderungen vom 2026-12-22) ===
-reflektor_koerper    neu   192.81  alt   192.81 cm³  nur neu   1.92  nur alt   1.92 cm³
+=== Abgleich Reflektor/Block mit dem Netz vom 2026-12-21 (Abweichungen = Änderungen vom 2026-12-22) ===
+reflektor_koerper    neu   192.50  alt   192.81 cm³  nur neu   1.92  nur alt   2.22 cm³
    nur neu: 0.96 cm³  x -65..65  y 25..34  z -1..0
    nur neu: 0.40 cm³  x -65..65  y 34..37  z 3..4
    nur neu: 0.25 cm³  x -65..-13  y -24..39  z -60..3
    nur neu: 0.24 cm³  x 13..65  y -24..39  z -44..3
    nur alt: 1.58 cm³  x -70..70  y -24..29  z 1..3
    nur alt: 0.29 cm³  x -82..82  y -21..42  z -97..-11
-facettenblock        neu   110.71  alt   111.99 cm³  nur neu   0.12  nur alt   1.39 cm³
+   nur alt: 0.15 cm³  x 44..46  y -24..-11  z -38..-32
+   nur alt: 0.15 cm³  x -46..-44  y -24..-11  z -38..-32
+facettenblock        neu   109.13  alt   111.99 cm³  nur neu   1.32  nur alt   4.18 cm³
+   nur neu: 0.55 cm³  x 28..36  y -32..-15  z -32..-25
+   nur neu: 0.55 cm³  x -36..-28  y -32..-15  z -32..-25
    nur neu: 0.12 cm³  x -43..43  y -26..23  z -57..-1
-   nur alt: 1.36 cm³  x -46..46  y -32..-8  z -23..0
+   nur neu: 0.09 cm³  x -3..3  y -32..-24  z -31..-26
+   nur alt: 4.14 cm³  x -46..46  y -32..-5  z -60..0
 led_2833_200W        neu     2.46  alt     2.42 cm³  nur neu   0.00  nur alt  -0.04 cm³
 
 === Druckprüfung (printcheck.py, Rückseite aufs Bett) ===

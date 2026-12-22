@@ -44,44 +44,47 @@ for n, old in (('reflektor_koerper', 'reflektor_koerper_design.stl'), ('facetten
 
 print("\n=== 3. Zusammenbau je Spacerhöhe ===")
 body, blk, hs, led = P['reflektor_koerper'], P['facettenblock'], P['kuehlkoerper_alu'], P['led_2833_200W']
-glass, clamp, bush, col = P['frontscheibe_pc'], P['klemmrahmen_alu'], P['gleitlager'], P['stellringe']
-blkF = blk.translate(cq.Vector(0, -6, 0)); bushF = bush.translate(cq.Vector(0, -6, 0))
+glass, clamp, rails = P['frontscheibe_pc'], P['klemmrahmen_alu'], P['schlittenstangen']
+blkF = blk.translate(cq.Vector(0, -6, 0))
 ck = {}
 ck['Block∩Reflektor Abblend/Fern'] = (vol(blk, body), vol(blkF, body))
 ck['Block∩LED / ∩Kühlkörper / ∩Scheibe'] = (vol(blk, led), vol(blk, hs), vol(blk, glass))
 ck['Reflektor∩Kühlkörper / ∩LED / ∩Scheibe / ∩Klemmrahmen'] = (vol(body, hs), vol(body, led), vol(body, glass), vol(body, clamp))
 ck['Kühlkörper∩LED'] = vol(hs, led)
-ck['Lager∩Block'] = vol(bush, blk)
-ck['Stellringe∩Block Abblend/Fern, ∩Reflektor'] = (vol(col, blk), vol(col, blkF), vol(col, body))
+ck['Stangen∩Reflektor, ∩Block Abblend/Fern'] = (vol(rails, body), vol(rails, blk), vol(rails, blkF))
 def mind(a, b):
     from OCP.BRepExtrema import BRepExtrema_DistShapeShape
     dd = BRepExtrema_DistShapeShape(a.wrapped, b.wrapped); dd.Perform(); return round(dd.Value(), 2)
-ck['Spalt Block↔Reflektor Abblend (Bund liegt an) / Fern'] = (mind(blk, body), mind(blkF, body))
-ck['Spalt Stellring↔Block Fern (Überhub)'] = mind(col, blkF)
+ck['Spalt Block↔Reflektor Abblend / Fern'] = (mind(blk, body), mind(blkF, body))
+ck['Anschlag Fern: Überschneidung Stange∩Block bei 6,0 / 6,2 mm Hub (0 / > 0 = schlägt an)'] = (vol(rails, blkF), vol(rails, blk.translate(cq.Vector(0, -6.2, 0))))
+ck['Einbau von vorn: größte Überschneidung Block∩(Reflektor+Stangen) auf 100 mm Weg'] = max(vol(blk.translate(cq.Vector(0, s_, 0)), body) + vol(blk.translate(cq.Vector(0, s_, 0)), rails) for s_ in (0, 2, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 90, 100))
 for H in (0, 10, 20, 35):
-    lid = P[f'deckel_H{H}']; rods = P[f'fuehrungsstaebe_H{H}']; sp = P.get(f'spacer_{H}mm')
+    lid = P[f'deckel_H{H}']; sp = P.get(f'spacer_{H}mm')
     row = {}
     row['Deckel∩Reflektor'] = vol(lid, body)
     if sp is not None: row['Spacer∩Reflektor / ∩Deckel'] = (vol(sp, body), vol(sp, lid))
-    row['Stäbe∩Block Abblend/Fern (nur Lagerbereich erlaubt)'] = (vol(rods, blk), vol(rods, blkF))
-    row['Stäbe∩Reflektor / ∩Kühlkörper'] = (vol(rods, body), vol(rods, hs))
+    row['Stangen∩Deckel / ∩Spacer'] = (vol(rails, lid), vol(rails, sp) if sp is not None else 0.0)
     row['Spalt Block-Rücken↔Deckel Fern'] = mind(blkF, lid)
-    row['Stellringe∩Deckel'] = vol(col, lid)
     if H == 35:
         mg = P['hubmagnet_huelle_H35']
         row['Magnet∩Block Abblend/Fern / ∩Reflektor / ∩Spacer'] = (vol(mg.Solids()[0] if mg.Solids() else mg, blk), vol(mg, blkF), vol(mg, body), vol(mg, P['spacer_35mm']))
         row['Luft Magnet↔Block Fern'] = mind(mg.Solids()[0], blkF) if len(mg.Solids()) else None
     ck[f'H{H}'] = row
-pr = P['schubstange_M4']
-ck['Schubstange∩Reflektor / ∩Deckel H0 (Bohrung M8-Verschraubung)'] = (vol(pr, body), vol(pr, P['deckel_H0']))
+pr = P['zugstange_M3']
+ck['Zugstange∩Reflektor / ∩Deckel H0 (Bohrung M8-Verschraubung)'] = (vol(pr, body), vol(pr, P['deckel_H0']))
 for k, v in ck.items(): print(f"{k}: {v}")
 res['zusammenbau'] = ck
 
-print("\n=== 4. Stab und Lager ===")
-y_bk, y_fr = M['y_bk'], M['y_fr']
-for H, L in M['rods'].items():
-    tip = M['y_end'] - float(H) - 6.0 + L
-    print(f"H {H:>2}: Stablänge {L} mm  Stabende y {tip:.2f}  Lagerende {y_bk + 10:.2f}  Überdeckung Abblend {tip - y_bk:.1f} mm  Fern {min(tip, y_bk - 6 + 10) - (y_bk - 6):.1f} mm  Rest-Freigang im Block Fern {(y_fr - 6) - tip:.1f} mm")
+print("\n=== 4. Schlittenführung ===")
+r_ = M['rail']; yb = M['y_bk']
+print(f"Stange Ø{r_['D']} × {r_['L']} mm bei x ±{r_['x']:.2f}, z {r_['z']}, y {r_['y1'] - r_['L']:.2f} … {r_['y1']:.2f}")
+tm = rails.intersect(cq.Solid.makeBox(2*(M['x1'] + 0.25), 200, 200, cq.Vector(-(M['x1'] + 0.25), -100, -100)))
+seg = tm.Volume()/2/r_['L']; print(f"frei im Schacht: {seg/(np.pi*r_['D']**2/4)*100:.0f} % des Querschnitts, {M['x1'] + 0.25 - r_['x'] + r_['D']/2:.2f} mm = {(M['x1'] + 0.25 - r_['x'] + r_['D']/2)/r_['D']*100:.0f} % des Durchmessers")
+print(f"Führungslänge Abblend {r_['y1'] - yb:.1f} mm  Fern {r_['y1'] - yb + 6:.1f} mm")
+g = cq.Solid.makeCylinder(r_['D']/2 + 0.1, 200, cq.Vector(r_['x'], r_['nut_ende'], r_['z']), cq.Vector(0, 1, 0)).intersect(blk)
+print(f"Material im Block zwischen Rillenende und Facette (Rillenquerschnitt): kürzeste Stelle ~{min(cq.Solid.makeCylinder(0.05, 200, cq.Vector(xx, r_['nut_ende'], r_['z'] + zz), cq.Vector(0, 1, 0)).intersect(blk).Volume()/(np.pi*0.05**2) for xx, zz in ((M['x1'] - 0.1, -1.5), (M['x1'] - 0.1, 0), (M['x1'] - 0.1, 1.5), (M['x1'] - 1.8, 0), (M['x1'] - 1, -1.8))):.1f} mm")
+bed = cq.Solid.makeCylinder(r_['D']/2 + 2.0, r_['L'] + 2, cq.Vector(r_['x'], r_['y1'] - r_['L'], r_['z']), cq.Vector(0, 1, 0)).cut(cq.Solid.makeCylinder(r_['D']/2 + 0.06, r_['L'], cq.Vector(r_['x'], r_['y1'] - r_['L'], r_['z']), cq.Vector(0, 1, 0))).intersect(cq.Solid.makeBox(50, 200, 200, cq.Vector(M['x1'] + 0.26, -100, -100)))
+print(f"Wand um das Stangenbett 2 mm rundum im ASA: {bed.intersect(body).Volume()/bed.Volume()*100:.1f} % gefüllt")
 
 print("\n=== 5. Dichtnuten (geschlossene Ringe?) ===")
 def ring_count(s, y):

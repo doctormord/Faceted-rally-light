@@ -151,3 +151,9 @@ Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatve
 - Einteiler: Fläche ohne Dicke in der Lichtöffnung (Fehler beim Verschmelzen zweier Abzugskörper bei z = 0), der Körper galt trotzdem als „gültig“. Abzüge jetzt nacheinander. Rückseite plan bündig mit dem Kühlkörper, M8-Kabelverschraubung ergänzt.
 - Block: Kabelnut 8 × 4 mm, vorher kein Weg für das LED-Kabel in die Tasche.
 - Neue Prüfung `optics/step_check_dicht.py`: findet am alten Stand 15 Fehler, am neuen keinen. Reflektor-Simulation (3D-Modell) und Lichttabellen nicht nachgezogen, Änderung rechnerisch rund 0,5 % Lichtstrom.
+
+### Schlittenführung mit eingeklebten Stangen (2026-12-22)
+- Nutzer: „man setzt zwei stangen jeweils eine links und rechts in den reflektor, quasi eingeklebt so dass sie 40-50% in den raum reinragen auf länge wie ein geländer. der schlitten hat dann schubrillen … so setzt man den block von vorne ein und er kann nicht nach hinten durchrutschen. in den block kommt in der mitte dann eine m3 einpressmutter (4.5mm montageloch) worin dann die zugstange sitzt.“
+- Umgesetzt: Stangen Ø5 × 40 bei z −35, 45 % frei; Schubrillen vorn blind = Anschlag Fernlicht; Schacht durchgehend, Block ohne Bund, Einbau von vorn frei. Entfallen: Führungsstäbe im Deckel, Gleitlager, Stellringe, M4-Kupplung. Spacerwechsel braucht keine anderen Stäbe mehr.
+- Abblendstellung wird jetzt über Kontermuttern auf der Zugstange eingestellt (vorher Bund am Reflektor). Offen: Spiel der gedruckten Rille am Testdruck prüfen, Winkelfehler des Blocks geht doppelt ins Lichtbild.
+- `optics/step_views.py` entfernt (lief nicht mehr und zeigte die alte Mechanik).
