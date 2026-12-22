@@ -139,3 +139,7 @@ Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatve
 - Tasche flach: Taschenrand direkt hinter der Kühlkörper-Rückseite (y −51,0 statt −75,9), Reflektor 92,5 statt 117 mm hoch. Spacer-Rahmen mit Dichtnut, Deckel für alle Höhen gleich (Stäbe 35/45/55/70 mm, Schrauben M3 × 14/25/35/50). Schubstange M4 durch eine M8-Kabelverschraubung in der Deckelmitte (klemmt und dichtet). Hubmagnet ab 24 mm Spacer, vorgesehen 35 mm. Kabel und Druckausgleich jetzt im Deckel.
 - Geprüft: alle STEP gültig; Kühlkörper/Front volumengleich mit dem alten Stand, Reflektor/Block außerhalb der Tasche ±0,1–0,3 cm³; Zusammenbau aller vier Höhen ohne Überschneidung, Hub frei, Dichtnuten geschlossen. Alter STL-Satz in `cad/archive_v15b_tiefe_tasche/`.
 - Werkzeuge: Lampe heißt jetzt „Eigenbau v15b“ (Spiel, Lichttest-Strecke), v14 als „(alt)“; Reflektor-Simulation mit dem neuen Modell (Spacer 35 + Deckel).
+
+### Quellenangaben der 3D-Fahrzeuge
+- Korrektur: Das seit v8 eingebaute Trabant-Modell stammt von Declan McCulloch, nicht von haricsiko (dessen Modell war nur in einer früheren Version eingebaut und diente als Maßvorlage der Low-Poly-Karosserie). Spielmenü entsprechend berichtigt.
+- Credits beider Modelle (CC BY 4.0, mit Links und Änderungshinweis) in `README.md`, `tools/rally-game/README.md`, im Spielmenü, im Spielcode und im Kopf von `models/cars_bundle.js`.

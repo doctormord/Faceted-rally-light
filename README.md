@@ -122,3 +122,14 @@ Stückliste, Hubmagnet, Montage, Druckanleitung: [`cad/v15b/README.md`](cad/v15b
 Älterer Stand v13:
 
 ![Baugruppe](docs/images/baugruppe.png)
+
+## Quellen und Lizenzen
+
+Die beiden 3D-Fahrzeuge in Nachtrally stehen unter [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/):
+
+- **Trabant:** This work is based on ["Trabant"](https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124) by [Declan McCulloch](https://sketchfab.com/DeclanMcCulloch) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
+  Änderungen: Texturen in `tools/rally-game/models/cars_bundle.js` auf 1024 px verkleinert, Geometrie unverändert.
+- **Subaru:** This work is based on ["Subaru Impreza 22B Super Drift Style"](https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by [Goss_Bross](https://sketchfab.com/Adam_Bross) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
+  Änderungen: Logos in der Textur übermalt, Geometrie unverändert.
+
+Lizenztexte: `tools/rally-game/models/trabant/license.txt`, `tools/rally-game/models/subaru/license.txt`.

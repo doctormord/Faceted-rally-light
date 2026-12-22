@@ -23,3 +23,14 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 - Dunst: Der Lichtkegel im Dunst wird über die Schattenkarte des Scheinwerfers verdeckt (Bäume, Böschungen, Zuschauer werfen Schatten in den Dunst; nur bei Grafik „Hoch“).
 - Subaru ohne Logos: Bogen, Sterne, Schriftzug und Grill-Emblem in der Textur übermalt (blau), Geometrie unverändert.
 - Modelltexturen laden auch dort, wo `fetch` auf `blob:` gesperrt ist (z. B. als Claude-Artifact).
+
+## Quellen und Lizenzen
+
+Die beiden 3D-Fahrzeuge in Nachtrally stehen unter [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/):
+
+- **Trabant:** This work is based on ["Trabant"](https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124) by [Declan McCulloch](https://sketchfab.com/DeclanMcCulloch) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
+  Änderungen: Texturen in `models/cars_bundle.js` auf 1024 px verkleinert, Geometrie unverändert.
+- **Subaru:** This work is based on ["Subaru Impreza 22B Super Drift Style"](https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by [Goss_Bross](https://sketchfab.com/Adam_Bross) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
+  Änderungen: Logos in der Textur übermalt, Geometrie unverändert.
+
+Lizenztexte: `models/trabant/license.txt`, `models/subaru/license.txt`.

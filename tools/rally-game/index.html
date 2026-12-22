@@ -183,7 +183,7 @@ body.touch #stage{font-size:10px;letter-spacing:1px;max-width:52vw;white-space:n
     </div>
     <div class="best" id="bestTxt"></div>
     <div class="btns"><button class="go" id="go">LOS ▸</button><button class="go alt hidden" id="resume">WEITERFAHREN</button><button class="go alt" id="sndBtn">MOTOR &amp; SOUND</button></div>
-    <div style="font-size:10px;opacity:.55;margin-top:8px">3D-Fahrzeuge: „Trabant“ von <a href="https://sketchfab.com/haricsiko" target="_blank" style="color:inherit">haricsiko</a> und „Subaru Impreza 22B Super Drift Style“ von Goss_Bross (beide <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:inherit">CC BY 4.0</a>).</div>
+    <div style="font-size:10px;opacity:.55;margin-top:8px">3D-Fahrzeuge: <a href="https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124" target="_blank" rel="noopener" style="color:inherit">„Trabant“</a> von <a href="https://sketchfab.com/DeclanMcCulloch" target="_blank" rel="noopener" style="color:inherit">Declan McCulloch</a> (Texturen verkleinert) und <a href="https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d" target="_blank" rel="noopener" style="color:inherit">„Subaru Impreza 22B Super Drift Style“</a> von <a href="https://sketchfab.com/Adam_Bross" target="_blank" rel="noopener" style="color:inherit">Goss_Bross</a> (Logos in der Textur übermalt), beide <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>.</div>
   </div>
 </div>
 
@@ -2334,6 +2334,11 @@ const TRABI = { wr: 0.2919, wy: 0.2945, front: 1.615, hubs: [[-0.6375, 0.2945, 1
 const isTrabi = () => ENG.cfg.layout === 'TRABI2T';
 
 const GLTF_CACHE = { rally: null, trabi: null };
+// 3D-Fahrzeugmodelle (models/cars_bundle.js, models/subaru/, models/trabant/), Credits:
+// This work is based on "Trabant" (https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124) by Declan McCulloch (https://sketchfab.com/DeclanMcCulloch) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+//   Änderungen: Texturen im Bundle auf 1024 px verkleinert, Geometrie unverändert.
+// This work is based on "Subaru Impreza 22B Super Drift Style" (https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by Goss_Bross (https://sketchfab.com/Adam_Bross) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+//   Änderungen: Logos in der Textur übermalt, Geometrie unverändert.
 const gltfLoader = new GLTFLoader();
 let _modelsPromise = null;
 
