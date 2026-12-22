@@ -1,10 +1,19 @@
 # v15b – Facettenreflektor 130 × 80 mm mit Bi-Funktion, modular hinten (STEP)
 
-Stand: 2026-12-21. Optik unverändert (`optics/design_v15b.json`, 12 × 7 Facetten, Block 8 × 5 Zellen fährt für Fernlicht 6 mm zurück).
+Stand: 2026-12-22. Facetten unverändert (`optics/design_v15b.json`, 12 × 7 Facetten, Block 8 × 5 Zellen fährt für Fernlicht 6 mm zurück).
 Alle Teile liegen als **echte STEP-Dateien** vor (B-Rep: Facetten als glatte Flächen, Bohrungen als Zylinder), gebaut mit `optics/step_build_v15b_step.py` (CadQuery/OpenCascade).
 Der alte Satz mit tiefer Tasche (STL) liegt in `cad/archive_v15b_tiefe_tasche/`.
 
 ![Ansichten](../../docs/images/v15b_spacer_ansichten.png)
+
+## Änderungen 2026-12-22
+
+![Reflektor mit Tasche, Block, Einteiler](../../docs/images/v15b_dichtrille.png)
+
+- **Dichtnut Kühlkörper/Reflektor sitzt in allen Reflektoren** (3,2 × 1,9 mm, Schnur Ø2,5). Der Kühlkörper ist unten plan, dort wird keine Nut gefräst. **Nicht mit älteren Teilen mischen:** alter Reflektor + neuer Kühlkörper hat keine Nut, neuer Reflektor + alter Kühlkörper hat zwei, und die Schnur wird nicht gepresst.
+- Unter der Nut stehen überall 1,5 mm ASA. Dafür liegen Taschendecke und Blockoberkante 1 mm tiefer (dieser Streifen bekommt 0,1 % des Lichtstroms und bleibt als feste Facette im Reflektor), und der vordere Deckelsteg ist unten 0,8 mm dicker (0,03 % Lichtverlust).
+- **Spalt in der Frontlippe geschlossen:** 1 mm hoch, 130 mm breit, führte von der Deckelebene in die Scheibennut (undicht). Er steckt auch in allen älteren STL-Ständen.
+- **Kabelweg:** Nut 8 × 4 mm oben im Block, vorher war dem LED-Kabel der Weg in die Tasche versperrt. Kostet rechnerisch 0,4 % Lichtstrom.
 
 ## Was neu ist: Raum hinter dem Block per Spacer
 
@@ -32,9 +41,9 @@ Stabende = Lagerende in Abblendstellung (10 mm Lagerüberdeckung in beiden Stell
 
 | Datei | Teil |
 |---|---|
-| `reflektor_koerper.step` | Reflektorkörper ASA mit flacher Tasche |
+| `reflektor_koerper.step` | Reflektorkörper ASA mit flacher Tasche, Dichtnut zum Kühlkörper |
 | `facettenblock.step` | Facettenblock ASA (Gleitlager Ø7, M4-Einschmelzmutter) |
-| `kuehlkoerper_alu.step` | Kühlkörper Alu (CNC), Dichtnut in der Unterseite |
+| `kuehlkoerper_alu.step` | Kühlkörper Alu (CNC), Unterseite plan |
 | `deckel_H0/10/20/35.step` | Deckel ASA (ein Teil, vier Einbaulagen) |
 | `spacer_10mm / 20mm / 35mm.step` | Spacer-Rahmen ASA |
 | `fuehrungsstaebe_H*.step` | 2 × Welle Ø5 h6, Länge 35/45/55/70 mm |
@@ -49,10 +58,11 @@ Slicer (PrusaSlicer, OrcaSlicer, Bambu Studio) lesen STEP direkt. Drucklage wie 
 
 `python3 optics/step_check_v15b_step.py` (Protokoll: `pruefung_step.txt`):
 - alle STEP-Dateien gültig, je ein Volumenkörper (LED: Einzelkörper), nach dem Wiedereinlesen volumengleich
-- Kühlkörper, Frontscheibe, Klemmrahmen gleich dem bisherigen Stand (±0,01 cm³); Reflektor und Block außerhalb der Tasche ±0,1–0,3 cm³ (dünne Haut aus der genaueren Facettenfläche)
+- Frontscheibe, Klemmrahmen gleich dem bisherigen Stand (±0,01 cm³); Kühlkörper +2,1 cm³ (Nut entfallen); Reflektor und Block weichen nur an den Änderungen vom 2026-12-22 ab
 - Zusammenbau H 0/10/20/35: keine Überschneidungen (Block in Abblend- und Fernlichtstellung, Stäbe, Lager, Stellringe, Deckel, Spacer, Magnet, Schubstange)
 - Block: Bund liegt in Abblendstellung an, 0,2 mm Seitenspiel, 6 mm Hub frei; Stellring 0,5 mm Überhub
-- Dichtnuten im Taschenrand und in allen Spacern geschlossen umlaufend; Kühlkörper-Dichtnut unverändert
+- Dichtnuten im Taschenrand und in allen Spacern geschlossen umlaufend
+- `python3 optics/step_check_dicht.py`: Dichtnut zum Kühlkörper frei, Wände ≥ 1,2 mm und Nutgrund ≥ 1,45 mm rundum, Kühlkörper darüber plan, Frontlippe ohne Spalt, Lichtöffnung frei, Kabelweg in beiden Blockstellungen frei
 
 ## Stückliste (je Lampe, Hubmagnet-Variante; Schubstange siehe Tabelle oben)
 

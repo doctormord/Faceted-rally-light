@@ -143,3 +143,11 @@ Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatve
 ### Quellenangaben der 3D-Fahrzeuge
 - Korrektur: Das seit v8 eingebaute Trabant-Modell stammt von Declan McCulloch, nicht von haricsiko (dessen Modell war nur in einer früheren Version eingebaut und diente als Maßvorlage der Low-Poly-Karosserie). Spielmenü entsprechend berichtigt.
 - Credits beider Modelle (CC BY 4.0, mit Links und Änderungshinweis) in `README.md`, `tools/rally-game/README.md`, im Spielmenü, im Spielcode und im Kopf von `models/cars_bundle.js`.
+
+### v15b-STEP korrigiert (2026-12-22)
+- Nutzer (Bilder): „warum ist hier oben für den KK keine Dichtrille mehr drin? wofür ist der durchgehende spalt oben? warum ist bei dem modell ohne hintere kammer oben das modell kaputt? … muss plan sein an dem einteiler“; danach: „ist fürs bearbeiten aber einfacher, die rille ist im reflektor, dann muss ich nicht in den KK fräsen.“
+- Dichtnut Kühlkörper/Reflektor zurück in den Reflektor (alle Varianten), Kühlkörper unten plan. Sie war am 2026-12-21 ins Alu gewandert, weil die Taschendecke nur 2,4 mm dick war. Jetzt Decke und Blockoberkante 1 mm tiefer, 1,5 mm ASA unter der Nut.
+- Spalt in der Frontlippe (1 × 130 mm, Deckelebene → Scheibennut): Der Abzug für den Lichtraum lief 1 mm über die Deckelebene hinaus durch die Lippe. Steckt auch in allen älteren STL-Ständen. Geschlossen.
+- Einteiler: Fläche ohne Dicke in der Lichtöffnung (Fehler beim Verschmelzen zweier Abzugskörper bei z = 0), der Körper galt trotzdem als „gültig“. Abzüge jetzt nacheinander. Rückseite plan bündig mit dem Kühlkörper, M8-Kabelverschraubung ergänzt.
+- Block: Kabelnut 8 × 4 mm, vorher kein Weg für das LED-Kabel in die Tasche.
+- Neue Prüfung `optics/step_check_dicht.py`: findet am alten Stand 15 Fehler, am neuen keinen. Reflektor-Simulation (3D-Modell) und Lichttabellen nicht nachgezogen, Änderung rechnerisch rund 0,5 % Lichtstrom.

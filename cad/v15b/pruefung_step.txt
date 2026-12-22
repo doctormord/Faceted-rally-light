@@ -3,7 +3,7 @@ deckel_H0                    Körper 1  gültig True  Flächen    27  Vol   100.
 deckel_H10                   Körper 1  gültig True  Flächen    27  Vol   100.67 cm³  Datei   0.1 MB
 deckel_H20                   Körper 1  gültig True  Flächen    27  Vol   100.67 cm³  Datei   0.1 MB
 deckel_H35                   Körper 1  gültig True  Flächen    27  Vol   100.67 cm³  Datei   0.1 MB
-facettenblock                Körper 1  gültig True  Flächen   118  Vol   111.98 cm³  Datei   1.1 MB
+facettenblock                Körper 1  gültig True  Flächen   124  Vol   110.62 cm³  Datei   1.1 MB
 frontscheibe_pc              Körper 1  gültig True  Flächen    11  Vol    30.70 cm³  Datei   0.1 MB
 fuehrungsstaebe_H0           Körper 2  gültig True  Flächen     6  Vol     1.38 cm³  Datei   0.0 MB
 fuehrungsstaebe_H10          Körper 2  gültig True  Flächen     6  Vol     1.77 cm³  Datei   0.0 MB
@@ -12,18 +12,23 @@ fuehrungsstaebe_H35          Körper 2  gültig True  Flächen     6  Vol     2.
 gleitlager                   Körper 2  gültig True  Flächen     8  Vol     0.36 cm³  Datei   0.0 MB
 hubmagnet_huelle_H35         Körper 1  gültig True  Flächen     8  Vol    23.89 cm³  Datei   0.0 MB
 klemmrahmen_alu              Körper 1  gültig True  Flächen    32  Vol    12.08 cm³  Datei   0.2 MB
-kuehlkoerper_alu             Körper 1  gültig True  Flächen   151  Vol   225.72 cm³  Datei   0.7 MB
+kuehlkoerper_alu             Körper 1  gültig True  Flächen   109  Vol   227.80 cm³  Datei   0.5 MB
 led_2833_200W                Körper 44  gültig True  Flächen   264  Vol     2.46 cm³  Datei   0.7 MB
-reflektor_koerper            Körper 1  gültig True  Flächen   325  Vol   267.73 cm³  Datei   3.1 MB
+reflektor_koerper            Körper 1  gültig True  Flächen   380  Vol   268.95 cm³  Datei   3.6 MB
 schubstange_M4               Körper 1  gültig True  Flächen     3  Vol     0.94 cm³  Datei   0.0 MB
 spacer_10mm                  Körper 1  gültig True  Flächen    38  Vol    54.51 cm³  Datei   0.1 MB
 spacer_20mm                  Körper 1  gültig True  Flächen    38  Vol   111.02 cm³  Datei   0.1 MB
 spacer_35mm                  Körper 1  gültig True  Flächen    38  Vol   195.78 cm³  Datei   0.1 MB
 stellringe                   Körper 2  gültig True  Flächen     8  Vol     0.70 cm³  Datei   0.0 MB
+
 === 2. Abgleich mit dem bisherigen v15b-Netz (außerhalb der geänderten Tasche) ===
-kuehlkoerper_alu       neu   225.71 cm³  alt   225.72 cm³  nur neu   0.01  nur alt   0.02 cm³
+reflektor_koerper      neu   192.69 cm³  alt   192.81 cm³  nur neu   1.96  nur alt   2.09 cm³
+facettenblock          (übersprungen: Netz nicht dicht)
+kuehlkoerper_alu       neu   227.78 cm³  alt   225.72 cm³  nur neu   2.09  nur alt   0.02 cm³
 klemmrahmen_alu        neu    12.08 cm³  alt    12.08 cm³  nur neu   0.01  nur alt   0.01 cm³
 frontscheibe_pc        neu    30.69 cm³  alt    30.70 cm³  nur neu   0.00  nur alt   0.01 cm³
+led_2833_200W          (übersprungen: Netz nicht dicht)
+
 === 3. Zusammenbau je Spacerhöhe ===
 Block∩Reflektor Abblend/Fern: (0.0, 0.0)
 Block∩LED / ∩Kühlkörper / ∩Scheibe: (0.0, 0.0, 0.0)
@@ -38,28 +43,70 @@ H10: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), '
 H20: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stäbe∩Block Abblend/Fern (nur Lagerbereich erlaubt)': (0.0, 0.0), 'Stäbe∩Reflektor / ∩Kühlkörper': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 33.1, 'Stellringe∩Deckel': 0.0}
 H35: {'Deckel∩Reflektor': 0.0, 'Spacer∩Reflektor / ∩Deckel': (0.0, 0.0), 'Stäbe∩Block Abblend/Fern (nur Lagerbereich erlaubt)': (0.0, 0.0), 'Stäbe∩Reflektor / ∩Kühlkörper': (0.0, 0.0), 'Spalt Block-Rücken↔Deckel Fern': 48.1, 'Stellringe∩Deckel': 0.0, 'Magnet∩Block Abblend/Fern / ∩Reflektor / ∩Spacer': (0.0, 0.0, 0.0, 0.0), 'Luft Magnet↔Block Fern': 0.8}
 Schubstange∩Reflektor / ∩Deckel H0 (Bohrung M8-Verschraubung): (0.0, 0.0)
+
 === 4. Stab und Lager ===
 H  0: Stablänge 35.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
 H 10: Stablänge 45.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
 H 20: Stablänge 55.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
 H 35: Stablänge 70.1 mm  Stabende y -21.90  Lagerende -21.89  Überdeckung Abblend 10.0 mm  Fern 10.0 mm  Rest-Freigang im Block Fern 1.0 mm
+
 === 5. Dichtnuten (geschlossene Ringe?) ===
 Taschenrand (Reflektor): Materialbereiche in Nuttiefe 2
 Spacer 10 mm: Materialbereiche in Nuttiefe 2
 Spacer 20 mm: Materialbereiche in Nuttiefe 2
 Spacer 35 mm: Materialbereiche in Nuttiefe 2
+
 === 6. Deckelschrauben DIN 912 M3 (Einschmelzmutter 6,5 mm, Einschraubtiefe 4–6 mm) ===
 H  0: Klemmlänge 9 mm → M3 × 14 (Einschraubtiefe 5 mm)
 H 10: Klemmlänge 19 mm → M3 × 25 (Einschraubtiefe 6 mm)
 H 20: Klemmlänge 29 mm → M3 × 35 (Einschraubtiefe 6 mm)
 H 35: Klemmlänge 44 mm → M3 × 50 (Einschraubtiefe 6 mm)
 
-=== Abgleich Reflektor/Block mit dem bisherigen v15b-Netz (Netz verschmolzen, außerhalb der Tasche) ===
-reflektor_koerper    neu   192.61  alt   192.81 cm³  nur neu   0.11  nur alt   0.31 cm³  (dünne Haut, ganze Schale verteilt)
-facettenblock        neu   112.07  alt   111.99 cm³  nur neu   0.12  nur alt   0.04 cm³
-Facetten: Fitfehler der B-Spline-Flächen gegen die Facettenformel max 6,8e-5 mm; Außenschale exakt (Bézier 2. Grades).
+=== 7. Dichtnut Kühlkörper, Frontlippe, Öffnung, Rückseite, Kabelweg (step_check_dicht.py) ===
+Reflektor mit Tasche
+  ok     gültig, ein Körper, eine Hülle: 1 (Soll 1)
+  ok     Dichtnut frei: 0.0 (Soll 0)
+  ok     Nutwand innen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutwand außen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutgrund 1,45 mm: 1.0 (Soll 1)
+  ok     Frontlippe geschlossen (kein Spalt zur Scheibennut): 1.0 (Soll 1)
+  ok     Lichtöffnung frei: 0.0 (Soll 0)
+  ok     Membranflächen in der Öffnung: 0 (Soll 0)
+  ok     Block Abblend ohne Überschneidung [mm³]: 0.0 (Soll 0)
+  ok     Kabelweg Ø3,8 Abblend frei [mm³]: 0.0 (Soll 0)
+  ok     Block Fern ohne Überschneidung [mm³]: 0.0 (Soll 0)
+  ok     Kabelweg Ø3,8 Fern frei [mm³]: 0.0 (Soll 0)
+Einteiler
+  ok     gültig, ein Körper, eine Hülle: 1 (Soll 1)
+  ok     Dichtnut frei: 0.0 (Soll 0)
+  ok     Nutwand innen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutwand außen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutgrund 1,45 mm: 1.0 (Soll 1)
+  ok     Frontlippe geschlossen (kein Spalt zur Scheibennut): 1.0 (Soll 1)
+  ok     Lichtöffnung frei: 0.0 (Soll 0)
+  ok     Membranflächen in der Öffnung: 0 (Soll 0)
+  ok     Rückseite: tiefster Punkt minus Ebene Kühlkörper-Rückseite [mm]: -0.0 (Soll 0)
+  ok     Rückwand plan geschlossen bis auf M8-Bohrung: 1.0 (Soll 1)
+  ok     Kabelweg Ø4 von hinten bis vor die Facetten frei: 0.0 (Soll 0)
+Kühlkörper
+  ok     Unterseite über der Schnur plan: 1.0 (Soll 1)
+  ok     ebene Unterseiten (Anzahl Flächen): 1 (Soll 1)
+Ergebnis: alles in Ordnung
 
-=== Druckprüfung (printcheck.py, Lage wie bisher) ===
-reflektor_koerper  165 × 115 × 92,5 mm (vorher 117 hoch), Taschenrand aufs Bett: ungestützt 24,0 cm², davon 18,2 cm² Frontlippe (wie bisher), 3,0 cm² Brücke unter dem vorderen Deckelstreifen (wie bisher)
-facettenblock      Rücken aufs Bett: 0 cm²
-deckel, spacer     Außenseite aufs Bett: 0 cm²
+=== Abgleich Reflektor/Block mit dem Netz vom 2026-12-21 (außerhalb der Tasche, Abweichungen = Änderungen vom 2026-12-22) ===
+reflektor_koerper    neu   192.81  alt   192.81 cm³  nur neu   1.92  nur alt   1.92 cm³
+   nur neu: 0.96 cm³  x -65..65  y 25..34  z -1..0
+   nur neu: 0.40 cm³  x -65..65  y 34..37  z 3..4
+   nur neu: 0.25 cm³  x -65..-13  y -24..39  z -60..3
+   nur neu: 0.24 cm³  x 13..65  y -24..39  z -44..3
+   nur alt: 1.58 cm³  x -70..70  y -24..29  z 1..3
+   nur alt: 0.29 cm³  x -82..82  y -21..42  z -97..-11
+facettenblock        neu   110.71  alt   111.99 cm³  nur neu   0.12  nur alt   1.39 cm³
+   nur neu: 0.12 cm³  x -43..43  y -26..23  z -57..-1
+   nur alt: 1.36 cm³  x -46..46  y -32..-8  z -23..0
+led_2833_200W        neu     2.46  alt     2.42 cm³  nur neu   0.00  nur alt  -0.04 cm³
+
+=== Druckprüfung (printcheck.py, Rückseite aufs Bett) ===
+reflektor_koerper          165 × 115 × 92,5 mm: ungestützt 23,4 cm², davon 18,2 cm² Frontlippe, 4,2 cm² Brücke unter dem vorderen Deckelstreifen
+reflektor_fest_ohne_block  165 × 115 × 83 mm: ungestützt 23,4 cm², dieselben Stellen
+facettenblock              Rücken aufs Bett: 0 cm²

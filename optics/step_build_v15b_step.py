@@ -62,6 +62,8 @@ assert abs(y_bk - P6['block']['y_bk']) < 1e-6
 y_end = yR - LIP_T - 0.5
 xi0, xi1, zi0, zi1 = x0 - FLANGE - 0.4, x1 + FLANGE + 0.4, z0 - FLANGE - 0.4, z1 + 0.2
 xo0, xo1, zo0 = xi0 - WALL, xi1 + WALL, zi0 - WALL
+Z_BLK, Z_CEIL = -1.0, -0.8      # Blockoberkante / Taschendecke: 1 mm tiefer, damit unter der Dichtnut im ASA 1,5 mm stehen bleiben (0,1 % des Lichtstroms trifft diesen Streifen)
+CAB_X, CAB_W, CAB_Z = 4.6, 8.0, -5.0      # Kabelweg der LED nach hinten: Mitte, Breite, Unterkante
 LX0, LX1, LZ0, LZ1 = xi0 - LIP_W, xi1 + LIP_W, zi0 - LIP_W, zi1 + LIP_W          # Außenkontur Rand/Spacer/Deckel
 log(f"Block x {x0:.2f}..{x1:.2f} z {z0:.2f}..0  y_bk {y_bk:.3f}  Taschenrand y_end {y_end:.3f} (vorher {P6['block']['y_end']:.3f})")
 
@@ -104,16 +106,28 @@ def cav_cells(y_cap, need):     # Raum vor der Facettenfläche, je Zelle; need(i
             pc = split_keep(box(xa, xb, ylo, y_cap, za, zb), fc, lambda c, fun=fun: c.y > float(fun(np.array(c.x), np.array(c.z))), allow_empty=True)
             if pc is not None: parts.append(pc)
     return parts, max(errs)
-def strip_cells(y_cap, ztop):   # Streifen über z = 0: Facetten der obersten Reihe bei z -> 0, in z extrudiert
+def strip_cells(y_cap, zbot, ztop):   # Streifen über z = 0: Facetten der obersten Reihe bei z -> 0, in z extrudiert
     parts = []
     for ix in range(d.nx):
         xa, xb = -R + ix*dx, -R + (ix + 1)*dx; xx = np.linspace(xa, xb, 41)
-        yy = d.Yc(d.nz - 1, ix, xx, np.full_like(xx, -EPS))
+        if ix == 0: xa -= 0.1; xx[0] = xa
+        if ix == d.nx - 1: xb += 0.1; xx[-1] = xb
+        yy = d.Yc(d.nz - 1, ix, xx, np.full_like(xx, -EPS)) - 0.1       # 0,1 mm Rücksprung: klare Kante statt hauchdünner Splitterflächen
         pts = [(x, y) for x, y in zip(xx, yy)] + [(xb, y_cap), (xa, y_cap)]
         w = cq.Wire.assembleEdges([cq.Edge.makeSpline([V(x, y, 0) for x, y in zip(xx, yy)]), cq.Edge.makeLine(V(xb, yy[-1], 0), V(xb, y_cap, 0)),
                                    cq.Edge.makeLine(V(xb, y_cap, 0), V(xa, y_cap, 0)), cq.Edge.makeLine(V(xa, y_cap, 0), V(xa, yy[0], 0))])
-        parts.append(prism(w, (0, 0, ztop)))
+        parts.append(prism(w, (0, 0, ztop - zbot)).translate(V(0, 0, zbot)))
     return parts
+
+def seal_ring(za, zb):
+    """Dichtnut Kühlkörper/Reflektor (Schnur Ø2,5) als Körper von za bis zb: Ring um die konvexe Hülle des Innenbereichs."""
+    sy0, sy1 = SL_Y0 - SL_CL - 2.0, SL_Y1 + STROKE + SL_CL + 8.0
+    rb = relief_boxes(); px0 = min(b[0] for b in rb[1:]) - 1; px1 = max(b[1] for b in rb[1:]) + 1; ych = yR + 14.0
+    poly = Polygon(frame_poly).difference(sbox(-1e4, yF - FRONT_CLOSE, 1e4, 1e4))
+    inner_p = unary_union([poly, sbox(-STRIP_X[1] - 0.5, sy0, STRIP_X[1] + 0.5, sy1), sbox(px0, ych, px1, sy0 + 1)]).convex_hull
+    iw = xy_wire(np.asarray(inner_p.exterior.coords)[:-1], za)
+    g_out = prism(off_wire(iw, GROOVE_C + GROOVE_W/2), (0, 0, zb - za)); g_in = prism(off_wire(iw, GROOVE_C - GROOVE_W/2), (0, 0, zb - za))
+    return g_out.cut(g_in), inner_p
 
 def env(c, a, b):
     """Glatte Außenhülle: y >= Yb - c bis yF, in der Ellipse (a, b), z <= ZP."""
@@ -163,12 +177,13 @@ def build_reflector():
     ycap = yfront + 10
     cparts, ef = cav_cells(ycap, lambda iz, ix: True)
     hf = fuse(cparts)
-    strip = fuse(strip_cells(ycap, ZP + 2))
-    cav = fuse([hf.intersect(ell_cyl(R, RZ, -500, 500)).intersect(box(-500, 500, -500, 500, -500, 0)),
-                fuse([hf, strip]).intersect(box(-R, R, -500, 500, -0.05, ZP + 1))])
+    # Zwei überlappende Körper nacheinander abziehen (verschmolzen blieb bei z = 0 eine Fläche ohne Dicke in der Öffnung stehen)
+    cav_lo = hf.intersect(ell_cyl(R, RZ, -500, 500)).intersect(box(-500, 500, -500, 500, -500, 0))
+    cav_hi = fuse(strip_cells(ycap, -0.05, ZP + 1))
     log(f"  Facetten-Fitfehler max {ef:.2e} mm")
-    body = body.cut(cav)
-    body = fuse([body, box(-R - 1, R + 1, yF - FRONT_CLOSE, yF, 0.0, ZP)])
+    body = body.cut(cav_lo).cut(cav_hi)
+    body = fuse([body, box(-R - 1, R + 1, yF - FRONT_CLOSE, yF, 0.0, ZP), box(-R - 1, R + 1, yF - FRONT_T, yF, 0.0, ZP + 2)])   # Deckelsteg vorn; Frontlippe über der Deckelebene wieder schließen
+    body = fuse([body, box(-R, R, yF - FRONT_CLOSE, yF - FRONT_T, Z_CEIL, 0.1).intersect(ell_cyl(R + 1, RZ + 1, -500, 500))])     # Steg unter der Dichtnut auf 1,5 mm verstärkt (0,03 % Lichtverlust)
     body = body.cut(box(POCKET[0], POCKET[1], POCKET[2], POCKET[3], POCKET[4], ZP + 1))
     body = body.cut(fuse([box(b[0], b[1], b[2], b[3], b[4], ZP + 1) for b in rb]))
     px0 = min(b[0] for b in rb[1:]) - 1; px1 = max(b[1] for b in rb[1:]) + 1; ych = yR + 14.0
@@ -181,17 +196,23 @@ def build_reflector():
     grv = xz_prism(offD(FG_C + FG_W/2, yF - GL_T - FG_D), yF - GL_T - FG_D, yF - GL_T + 0.01).cut(xz_prism(offD(FG_C - FG_W/2, yF - GL_T - FG_D - 1), yF - GL_T - FG_D - 1, yF))
     body = body.cut(grv)
     body = body.cut(fuse([ycyl(x, z, yF - INSERT_L, yF + 1, INSERT_D) for x, z in fpos]))
-    fest = body                                                     # Variante fest: Facetten durchgehend, kein Block, keine Tasche
+    seal = seal_ring(ZP - GROOVE_D, ZP + 0.5)[0]
+    # Variante fest: Facetten durchgehend, kein Block, keine Tasche; Rückseite plan mit dem Kühlkörper, Kabelverschraubung M8 x 1 hinten
+    fest = body.cut(seal).cut(box(-500, 500, -500, yR, -500, 500)).cut(ycyl(CAB_X, -5.0, yR - 1, ych - 1, 6.8))
+    fest = fest.cut(box(CAB_X - CAB_W/2, CAB_X + CAB_W/2, ych - 4.5, ych + 0.1, -8.4, Z_CEIL)).cut(box(CAB_X - CAB_W/2, CAB_X + CAB_W/2, ych, -19.0, CAB_Z, ZP - 0.5))   # Kabelweg LED -> Verschraubung, unter der Dichtnut durch
+    assert len(fest.Solids()) == 1, "Einteiler zerfällt"
     log("Tasche (flach) und Taschenrand")
-    hole = box(x0 - CL, x1 + CL, y_bk + FL_T, y_max + 2, z0 - CL, z1 + 0.2)
-    inner = box(xi0, xi1, y_end - 1, y_bk + FL_T, zi0, zi1)
+    hole = box(x0 - CL, x1 + CL, y_bk + FL_T, y_max + 2, z0 - CL, Z_CEIL)
+    yk = y_end + LIP_T                                              # am Rand Öffnung wie Spacer/Deckel, dahinter 45° auf die tiefere Decke
+    inner = prism(wire_pts([(xi0, y, z) for y, z in ((y_end - 1, zi0), (y_bk + FL_T, zi0), (y_bk + FL_T, Z_CEIL), (yk + zi1 - Z_CEIL, Z_CEIL), (yk, zi1), (y_end - 1, zi1))]), (xi1 - xi0, 0, 0))
     outer = fuse([box(xo0, xo1, y_end, y_bk + FL_T + WALL, zo0, ZP), box(xo0, xo1, y_bk + FL_T + WALL - 0.01, y_max + 2.0, zo0, 0.0)])
     lip = box(LX0, LX1, y_end, y_end + LIP_T, LZ0, LZ1)
     web = fuse([box(min(sx*(xo1 - 0.01), sx*LX1), max(sx*(xo1 - 0.01), sx*LX1), y_end + LIP_T - 0.01, -41.3, FRAME_Z0, ZP) for sx in (-1, 1)])
-    body = fuse([body, fuse([outer, lip, web]).cut(cav)]).cut(inner).cut(hole)
+    body = fuse([body, fuse([outer, lip, web]).cut(cav_lo).cut(cav_hi)]).cut(inner).cut(hole)
+    body = body.cut(seal)                                           # Dichtnut zum Kühlkörper in der Deckelebene
     body = body.cut(rect_groove(y_end - 0.01, y_end + GROOVE_D))
     body = body.cut(fuse([ycyl(x, z, y_end - 0.1, y_end + INSERT_L, INSERT_D) for x, z in cpos]))
-    return body, cav, cs_w, fest
+    return body, cs_w, fest
 
 def rect_wire(y, dd):
     w = wire_pts([(xi0, y, zi0), (xi1, y, zi0), (xi1, y, zi1), (xi0, y, zi1)])
@@ -207,10 +228,12 @@ def build_block():
         fun = lambda X, Z, iz=iz, ix=ix: d.Yc(iz, ix, X, Z)
         fc, e = hf_face(fun, xa - 0.5, xb + 0.5, za - 0.5, zb + 0.5)
         parts.append(split_keep(box(xa, xb, y_bk, y_max + 3, za, zb), fc, lambda c, fun=fun: c.y < float(fun(np.array(c.x), np.array(c.z)))))
-    blk = fuse(parts + [box(x0 - FLANGE, x1 + FLANGE, y_bk, y_bk + FL_T, z0 - FLANGE, z1 - 0.3)])
+    blk = fuse(parts + [box(x0 - FLANGE, x1 + FLANGE, y_bk, y_bk + FL_T, z0 - FLANGE, Z_BLK)])
     y_fr = y_bk + BUSH_L + STROKE_B + 1.0
     cut = [ycyl(sx*ROD_X, zc, y_bk - 1, y_bk + BUSH_L, BUSH_D) for sx in (-1, 1)] + [ycyl(sx*ROD_X, zc, y_bk - 1, y_fr, ROD_D + 0.6) for sx in (-1, 1)]
     cut += [box(b[0], b[1], b[2], b[3], b[4], ZP + 1) for b in relief_boxes()]
+    cut += [box(x0 - 5, x1 + 5, y_bk - 1, y_max + 5, Z_BLK, 1.0), box(x0 - 5, x1 + 5, y_bk - 1, y_bk + FL_T + 0.05, Z_BLK - 0.3, 1.0)]   # Oberkante unter der Taschendecke
+    cut += [box(CAB_X - CAB_W/2, CAB_X + CAB_W/2, y_bk - 1, -19.0, CAB_Z, 1.0)]                      # Kabelnut: LED-Kabel über den Block in die Tasche
     cut += [ycyl(0, zc, y_bk - 1, y_bk + INS4_L, INS4_D)]
     return blk.cut(fuse(cut)), y_fr
 
@@ -229,16 +252,7 @@ def build_heatsink(cs_w):
     hs = hs.cut(fuse([zcyl(x, y, ZP - 1, ZP + HS_BASE + 1, 3.4) for x, y in tpos]))
     hs = hs.cut(fuse([zcyl(x, y, ZP + HS_BASE - 0.6, ZP + HS_BASE + HS_FIN_H + 1, 9.0) for x, y in tpos]))
     hs = hs.cut(fuse([zcyl(sx*HOLE_DX, EC_Y, ZP, ZP + 7, 2.5) for sx in (-1, 1)]))
-    # Dichtnut in der Kühlkörper-Unterseite (wie v15b): Ring um die konvexe Hülle des Innenbereichs
-    sy0, sy1 = SL_Y0 - SL_CL - 2.0, SL_Y1 + STROKE + SL_CL + 8.0
-    rb = relief_boxes(); px0 = min(b[0] for b in rb[1:]) - 1; px1 = max(b[1] for b in rb[1:]) + 1; ych = yR + 14.0
-    poly = Polygon(frame_poly).difference(sbox(-1e4, yF - FRONT_CLOSE, 1e4, 1e4))
-    inner_p = unary_union([poly, sbox(-STRIP_X[1] - 0.5, sy0, STRIP_X[1] + 0.5, sy1), sbox(px0, ych, px1, sy0 + 1)]).convex_hull
-    q = np.asarray(inner_p.exterior.coords)[:-1]
-    iw = xy_wire(q, ZP - 0.5)
-    g_out = prism(off_wire(iw, GROOVE_C + GROOVE_W/2), (0, 0, GROOVE_D + 0.5)); g_in = prism(off_wire(iw, GROOVE_C - GROOVE_W/2), (0, 0, GROOVE_D + 0.5))
-    hs = hs.cut(g_out.cut(g_in))
-    return hs, inner_p
+    return hs                                                       # Unterseite plan: die Dichtnut sitzt im Reflektor
 
 def build_front():
     glass = xz_prism(off_wire(xz_wire(D_pts(R, RZ), yF - GL_T), GL_OFF), yF - GL_T, yF)
@@ -290,9 +304,9 @@ def build_pushrod():
 
 if __name__ == '__main__':
     import pickle
-    body, cav, cs_w, fest = build_reflector(); log('Reflektor gültig', body.isValid(), 'Vol cm³', round(body.Volume()/1000, 2), 'Flächen', len(body.Faces()))
+    body, cs_w, fest = build_reflector(); log('Reflektor gültig', body.isValid(), 'Vol cm³', round(body.Volume()/1000, 2), 'Flächen', len(body.Faces()))
     blk, y_fr = build_block(); log('Block gültig', blk.isValid(), 'Vol cm³', round(blk.Volume()/1000, 2), 'Flächen', len(blk.Faces()))
-    hs, inner_p = build_heatsink(cs_w); log('Kühlkörper gültig', hs.isValid(), 'Vol cm³', round(hs.Volume()/1000, 2), 'Flächen', len(hs.Faces()))
+    hs = build_heatsink(cs_w); log('Kühlkörper gültig', hs.isValid(), 'Vol cm³', round(hs.Volume()/1000, 2), 'Flächen', len(hs.Faces()))
     glass, clamp = build_front(); led = build_led()
     parts = dict(reflektor_fest_ohne_block=fest, reflektor_koerper=body, facettenblock=blk, kuehlkoerper_alu=hs, frontscheibe_pc=glass, klemmrahmen_alu=clamp, led_2833_200W=led)
     for H in (0, 10, 20, 35):

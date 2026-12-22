@@ -33,5 +33,5 @@ os.makedirs(_o.path.join(ROOT, 'cad/v15b/sim_stl')+'', exist_ok=True)
 for src, dst in (('reflektor_koerper', 'reflektor_koerper'), ('facettenblock', 'facettenblock'), ('kuehlkoerper_alu', 'kuehlkoerper_alu'), ('led_2833_200W', 'led_2833_200W'),
                  ('frontscheibe_pc', 'frontscheibe_pc'), ('klemmrahmen_alu', 'klemmrahmen_alu'), ('fuehrungsstaebe_H35', 'fuehrungsstaebe'), ('hubmagnet_huelle_H35', 'hubmagnet_huelle'),
                  ('deckel_H35', 'taschendeckel'), ('spacer_35mm', 'spacer')):
-    cq.exporters.export(L(src), f_o.path.join(ROOT, 'cad/v15b/sim_stl')+'/{dst}_design.stl', tolerance=0.03, angularTolerance=0.12)
+    cq.exporters.export(L(src), _o.path.join(ROOT, f'cad/v15b/sim_stl/{dst}_design.stl'), tolerance=0.03, angularTolerance=0.12)
 print('Netze fertig')

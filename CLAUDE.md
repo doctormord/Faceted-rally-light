@@ -38,4 +38,4 @@ Lies zuerst `docs/handover.md` (aktueller Stand, offene Punkte) und `docs/backlo
 ## Optik-Parameter (optimize_bi2.py)
 `RF` Brennweite, `YMAX` Gier-Bereich, `BLOCKZ`/`BLOCKX` Blockzellen, `HSIG`/`HV0`/`HVS` Fernlicht-Ziel (Breite σ, Lage, vertikale Breite), `GLW` Blendgewicht, `SPF`/`SPW` Seitenlicht, `LAMB` Stufenstrafe, `RR`/`RRZ`/`RNX`/`RNZ` Öffnung und Raster.
 
-- CAD ab v15b: STEP über `optics/step_build_v15b_step.py` (CadQuery). Prüfen mit `optics/step_check_v15b_step.py`; STEP-Export immer wieder einlesen und Körperzahl/Volumen vergleichen (Versatzkurven vorher als B-Spline, sonst kommen Schalen statt Körper zurück).
+- CAD ab v15b: STEP über `optics/step_build_v15b_step.py` (CadQuery). Prüfen mit `optics/step_check_v15b_step.py`; Dichtnut, Spalte, Öffnung und Rückseite mit `optics/step_check_dicht.py` (gültiger Körper heißt nicht richtige Form; Reflektor **und** Einteiler ansehen). Die Dichtnut zum Kühlkörper gehört in den Reflektor, der Kühlkörper bleibt unten plan. STEP-Export immer wieder einlesen und Körperzahl/Volumen vergleichen (Versatzkurven vorher als B-Spline, sonst kommen Schalen statt Körper zurück).
