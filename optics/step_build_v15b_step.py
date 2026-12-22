@@ -236,6 +236,18 @@ def build_block():
     cut += [ycyl(0, zc, y_bk - 1, y_bk + INSERT_L, INSERT_D)]                                          # M3-Einpressmutter für die Zugstange
     return blk.cut(fuse(cut))
 
+FIN_RF, FIN_RB = float(os.environ.get('FIN_RF', 24)), float(os.environ.get('FIN_RB', 5))      # Kühlrippen „Hahnenkamm“: Radius oben vorn / oben hinten
+def comb_fin(s, rf=None, rb=None):
+    """Rippe in der Seitenansicht abrunden: vorn großer, hinten kleiner Radius (jede Rippe an ihren eigenen Enden)."""
+    FIN_RF_, FIN_RB_ = rf or FIN_RF, rb or FIN_RB
+    b = s.BoundingBox(); ya, yb, zt = b.ymin, b.ymax, b.zmax; x = b.xmin - 1; k = np.sqrt(0.5)
+    P = lambda y, z: V(x, y, z)
+    w = cq.Wire.assembleEdges([cq.Edge.makeLine(P(ya, b.zmin - 1), P(ya, zt - FIN_RB_)),
+        cq.Edge.makeThreePointArc(P(ya, zt - FIN_RB_), P(ya + FIN_RB_*(1 - k), zt - FIN_RB_*(1 - k)), P(ya + FIN_RB_, zt)), cq.Edge.makeLine(P(ya + FIN_RB_, zt), P(yb - FIN_RF_, zt)),
+        cq.Edge.makeThreePointArc(P(yb - FIN_RF_, zt), P(yb - FIN_RF_*(1 - k), zt - FIN_RF_*(1 - k)), P(yb, zt - FIN_RF_)), cq.Edge.makeLine(P(yb, zt - FIN_RF_), P(yb, b.zmin - 1)),
+        cq.Edge.makeLine(P(yb, b.zmin - 1), P(ya, b.zmin - 1))])
+    return s.intersect(prism(w, (b.xmax - b.xmin + 2, 0, 0)))
+
 def build_heatsink(cs_w):
     log("Kühlkörper")
     tabw = wire_pts([(-TAB_X, yR, ZP), (TAB_X, yR, ZP), (TAB_X, 0, ZP), (-TAB_X, 0, ZP)])
@@ -247,7 +259,16 @@ def build_heatsink(cs_w):
     hcl = ext(ZP + HS_BASE - 0.5, HS_FIN_H + 1)
     fl = [box(x - HS_FIN_T/2, x + HS_FIN_T/2, -500, 500, ZP + HS_BASE - 0.5, ZP + HS_BASE + HS_FIN_H).intersect(hcl) for x in hx]
     vmax = max(s.Volume() for s in fl)
-    hs = fuse([base] + [s for s in fl if s.Volume() >= 0.6*vmax])
+    comb = []
+    for s in (s for s in fl if s.Volume() >= 0.6*vmax):
+        b = s.BoundingBox(); hit = [(x, y) for x, y in tpos if b.xmin - 4.5 < x < b.xmax + 4.5]
+        if not hit: comb.append(comb_fin(s)); continue
+        # Rippe am Schraubenkopf ganz unterbrechen (sonst bleiben dünne Stege stehen), Teilstücke an der Lücke klein abrunden
+        rest = s.cut(fuse([box(b.xmin - 1, b.xmax + 1, y - 5.0, y + 5.0, b.zmin - 1, b.zmax + 1) for _, y in hit]))
+        for p in rest.Solids():
+            q = p.BoundingBox()
+            if q.ymax - q.ymin > 12: comb.append(comb_fin(p, FIN_RF if abs(q.ymax - b.ymax) < 0.1 and q.ymax - q.ymin > FIN_RF + FIN_RB + 1 else FIN_RB))
+    hs = fuse([base] + comb)
     hs = hs.cut(fuse([zcyl(x, y, ZP - 1, ZP + HS_BASE + 1, 3.4) for x, y in tpos]))
     hs = hs.cut(fuse([zcyl(x, y, ZP + HS_BASE - 0.6, ZP + HS_BASE + HS_FIN_H + 1, 9.0) for x, y in tpos]))
     hs = hs.cut(fuse([zcyl(sx*HOLE_DX, EC_Y, ZP, ZP + 7, 2.5) for sx in (-1, 1)]))

@@ -7,7 +7,7 @@ facettenblock                Körper 1  gültig True  Flächen   112  Vol   109.
 frontscheibe_pc              Körper 1  gültig True  Flächen    11  Vol    30.70 cm³  Datei   0.1 MB
 hubmagnet_huelle_H35         Körper 1  gültig True  Flächen     8  Vol    23.79 cm³  Datei   0.0 MB
 klemmrahmen_alu              Körper 1  gültig True  Flächen    32  Vol    12.08 cm³  Datei   0.2 MB
-kuehlkoerper_alu             Körper 1  gültig True  Flächen   109  Vol   227.80 cm³  Datei   0.5 MB
+kuehlkoerper_alu             Körper 1  gültig True  Flächen   151  Vol   222.88 cm³  Datei   0.7 MB
 led_2833_200W                Körper 44  gültig True  Flächen   264  Vol     2.46 cm³  Datei   0.7 MB
 reflektor_koerper            Körper 1  gültig True  Flächen   379  Vol   283.96 cm³  Datei   3.6 MB
 schlittenstangen             Körper 2  gültig True  Flächen     6  Vol     1.57 cm³  Datei   0.0 MB
@@ -19,7 +19,7 @@ zugstange_M3                 Körper 1  gültig True  Flächen     3  Vol     0.
 === 2. Abgleich mit dem bisherigen v15b-Netz (außerhalb der geänderten Tasche) ===
 reflektor_koerper      neu   192.38 cm³  alt   192.81 cm³  nur neu   1.96  nur alt   2.39 cm³
 facettenblock          (übersprungen: Netz nicht dicht)
-kuehlkoerper_alu       neu   227.78 cm³  alt   225.72 cm³  nur neu   2.09  nur alt   0.02 cm³
+kuehlkoerper_alu       neu   222.86 cm³  alt   225.72 cm³  nur neu   2.09  nur alt   4.94 cm³
 klemmrahmen_alu        neu    12.08 cm³  alt    12.08 cm³  nur neu   0.01  nur alt   0.01 cm³
 frontscheibe_pc        neu    30.69 cm³  alt    30.70 cm³  nur neu   0.00  nur alt   0.01 cm³
 led_2833_200W          (übersprungen: Netz nicht dicht)

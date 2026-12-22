@@ -25,6 +25,12 @@ Zwei Stangen Ø5 × 40 mm sind links und rechts in die Taschenwand des Reflektor
 - **Spalt in der Frontlippe geschlossen:** 1 mm hoch, 130 mm breit, führte von der Deckelebene in die Scheibennut (undicht). Er steckt auch in allen älteren STL-Ständen.
 - **Kabelweg:** Nut 8 × 4 mm oben im Block, vorher war dem LED-Kabel der Weg in die Tasche versperrt. Kostet rechnerisch 0,4 % Lichtstrom.
 
+## Kühlkörper „Hahnenkamm“
+
+![Kühlkörper](../../docs/images/v15b_kuehlkoerper.png)
+
+Rippen in der Seitenansicht vorn mit R 24, hinten mit R 5 abgerundet (`FIN_RF`, `FIN_RB` in `step_build_v15b_step.py`). An den beiden Schrauben mitten im Rippenfeld sind die Rippen ganz unterbrochen, dort standen vorher dünne Stege. Rechnerisch 845 → 790 cm² benetzte Fläche, rund 6 % weniger Kühlleistung.
+
 ## Was neu ist: Raum hinter dem Block per Spacer
 
 Der Reflektor hat hinten nur noch eine flache Tasche (Block + 6 mm Hub + Luft). Der Taschenrand liegt direkt hinter der Kühlkörper-Rückseite und ist die feste Anschlussfläche (10 × M3-Einschmelzmutter, Dichtnut für Ø2,5-Schnur). Dahinter wird gestapelt:
@@ -53,7 +59,7 @@ Der Hubmagnet braucht mindestens 24 mm Spacer (bei 35 mm: 13 mm Luft zwischen Ma
 |---|---|
 | `reflektor_koerper.step` | Reflektorkörper ASA mit flacher Tasche, Dichtnut zum Kühlkörper |
 | `facettenblock.step` | Facettenblock ASA (Schubrillen, M3-Einpressmutter, Kabelnut) |
-| `kuehlkoerper_alu.step` | Kühlkörper Alu (CNC), Unterseite plan |
+| `kuehlkoerper_alu.step` | Kühlkörper Alu (CNC), Unterseite plan, 2 × Kernloch 2,5 für M3 (LED), Rippen vorn R 24, hinten R 5 |
 | `deckel_H0/10/20/35.step` | Deckel ASA (ein Teil, vier Einbaulagen) |
 | `spacer_10mm / 20mm / 35mm.step` | Spacer-Rahmen ASA |
 | `schlittenstangen.step` | 2 × Welle Ø5 h6 × 40 mm, eingeklebt |
@@ -68,7 +74,7 @@ Slicer (PrusaSlicer, OrcaSlicer, Bambu Studio) lesen STEP direkt. Drucklage wie 
 
 `python3 optics/step_check_v15b_step.py` (Protokoll: `pruefung_step.txt`):
 - alle STEP-Dateien gültig, je ein Volumenkörper (LED: Einzelkörper), nach dem Wiedereinlesen volumengleich
-- Frontscheibe, Klemmrahmen gleich dem bisherigen Stand (±0,01 cm³); Kühlkörper +2,1 cm³ (Nut entfallen); Reflektor und Block weichen nur an den Änderungen vom 2026-12-22 ab
+- Frontscheibe, Klemmrahmen gleich dem bisherigen Stand (±0,01 cm³); Kühlkörper ohne Nut und mit gerundeten Rippen (−2,8 cm³); Reflektor und Block weichen nur an den Änderungen vom 2026-12-22 ab
 - Zusammenbau H 0/10/20/35: keine Überschneidungen (Block in Abblend- und Fernlichtstellung, Stangen, Deckel, Spacer, Magnet, Zugstange)
 - Block: Einbauweg von vorn über 100 mm frei (Reflektor und Stangen), 6 mm Hub frei, bei 6,2 mm schlägt das Rillenende an; Wand um die Stangenbetten ≥ 2 mm
 - Dichtnuten im Taschenrand und in allen Spacern geschlossen umlaufend

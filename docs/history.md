@@ -157,3 +157,6 @@ Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatve
 - Umgesetzt: Stangen Ø5 × 40 bei z −35, 45 % frei; Schubrillen vorn blind = Anschlag Fernlicht; Schacht durchgehend, Block ohne Bund, Einbau von vorn frei. Entfallen: Führungsstäbe im Deckel, Gleitlager, Stellringe, M4-Kupplung. Spacerwechsel braucht keine anderen Stäbe mehr.
 - Abblendstellung wird jetzt über Kontermuttern auf der Zugstange eingestellt (vorher Bund am Reflektor). Offen: Spiel der gedruckten Rille am Testdruck prüfen, Winkelfehler des Blocks geht doppelt ins Lichtbild.
 - `optics/step_views.py` entfernt (lief nicht mehr und zeigte die alte Mechanik).
+
+### Kühlkörper „Hahnenkamm“ (2026-12-22)
+- Nutzer: „mache die kühlfinnen vorne angerundet und auch hinten minimal mit abrundung. quasi optisch wie ein hahnenkamm“. Rippen vorn R 24, hinten R 5; dünne Stege an zwei Schraubenköpfen entfernt. Rechnerisch rund 6 % weniger Kühlleistung (`thermal.py`-Modell).
