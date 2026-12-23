@@ -2024,10 +2024,20 @@ const VD = { J: null, an: true, B: null, da: null, von: -1, bis: -1, k: false,
   takt(cp) { this.k = !!this.B && this.an && OPT.gfx > 0 && GS.cam < 2 && GS.mode !== 'menu' && !V.air && Math.abs(V.lat) < TK.tr.W/2 + 2.5 && cp.y - V.y < 5; if (!this.k) return;
     const von = clamp(Math.floor((V.s - 8 - OPT.kam*1.5)/12), 0, this.n - 1), bis = clamp(Math.ceil((V.s + 14)/12), 0, this.n - 1); if (von === this.von && bis === this.bis) return; this.von = von; this.bis = bis; this.da.fill(0); for (let p = von; p <= bis; p++) for (let i = 0, o = p*this.w; i < this.w; i++) this.da[i] |= this.B[o + i]; },
   zeigt(c) { return !this.k || !(c.vi >= 0) || (this.da[c.vi >> 3] >> (c.vi & 7) & 1) === 1; } };
+// Je Zeichenaufruf zahlt die CPU, gleich ob drei oder dreihundert Bäume darin stehen. Ab der Ferne, in der alle Bäume dieselbe grobe Form haben, liegen sie darum zusätzlich in 200-m-Blöcken
+function baumBloecke(CHK, LKK, group) { const K = new Map(), rein = (c, m, geo, ab) => { const k = [Math.floor(c.x/200), Math.floor(c.z/200), geo.uuid, m.material.uuid].join(); let b = K.get(k); if (!b) K.set(k, b = { geo, ab, teile: [] }); b.teile.push(m); };
+  for (const c of CHK) for (const m of c.base) rein(c, m, m.userData.fern?.[1] || m.geometry, () => 135);
+  for (const c of LKK) { rein(c, c.ims[2], c.ims[2].geometry, () => Math.max(135, weiteBei(BAUM_F[2], c.U.uA.value) + 1)); for (const m of c.kern) rein(c, m, m.userData.fern?.[1] || m.geometry, () => 135); }
+  const out = []; for (const b of K.values()) { if (b.teile.length < 2) continue; const n = b.teile.reduce((a, m) => a + m.count, 0), v = b.teile[0], im = new THREE.InstancedMesh(b.geo, v.material, n); let o = 0; if (v.instanceColor) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n*3), 3);
+    for (const m of b.teile) { im.instanceMatrix.array.set(m.instanceMatrix.array, o*16); if (im.instanceColor) im.instanceColor.array.set(m.instanceColor.array, o*3); o += m.count; }
+    im.computeBoundingSphere(); im.castShadow = v.castShadow; im.receiveShadow = true; im.visible = false; group.add(im); const s = im.boundingSphere; out.push({ im, x: s.center.x, z: s.center.z, r: s.radius, ab: b.ab, teile: b.teile }); }
+  return out; }
 function updateChunks() { if (!WORLD?.chunks) return; const cp = camera.position, hh = OPT.hq && TOUCH;
   SK.takt(); VD.takt(cp); const weit = Math.min(WORLD.far, SK.weit);
   for (const c of WORLD.chunks) { const d = Math.hypot(c.x - cp.x, c.z - cp.z) - 50, vis = d < weit && (d < 60 || !!SK.kreis(c.x, c.z, 50)) && (d < 20 || VD.zeigt(c)); for (const m of c.base) m.visible = vis; }
   for (const c of WORLD.laubk) { const d = Math.max(0, Math.hypot(c.x - cp.x, c.z - cp.z) - c.r), da = d < weit && (d < 60 || !!SK.kreis(c.x, c.z, 50)) && (d < 10 || VD.zeigt(c)), vis = da && d < c.U.uE.value; for (const m of c.kern) { m.visible = da; if (m.userData.fern) m.geometry = m.userData.fern[+(d > 130)]; } let k = 0; while (k < 2 && d > weiteBei(BAUM_F[k + 1], c.U.uA.value)) k++; c.ims.forEach((m, i) => { m.visible = vis && i === k; }); }
+  // Ferne Blöcke: Sind die meisten Felder eines Blocks zu sehen, zeichnet ein Aufruf sie alle zusammen
+  for (const b of WORLD.blk) { let da = 0, z = 0, vis = Math.hypot(b.x - cp.x, b.z - cp.z) - b.r > b.ab(); if (vis) { for (const m of b.teile) if (m.visible) { da += m.count; z++; } vis = z > 2 && da > b.im.count*0.6; } b.im.visible = vis; if (vis) for (const m of b.teile) m.visible = false; }
   for (const c of WORLD.gchunks) c.im.visible = Math.hypot(c.x - cp.x, c.z - cp.z) < GRAS_U.uE.value + 40;
   const wk = OPT.gfx === 2 ? 1 : OPT.gfx ? 0.62 : 0.45; if (WORLD.mch) for (const c of WORLD.mch) c.im.visible = Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < Math.min(c.weit*wk, SK.weit*1.3) && (c.weit > 1500 || c.r > 160 || !!SK.kreis(c.x, c.z, Math.min(c.r, 160))) && (Math.hypot(c.x - cp.x, c.z - cp.z) - c.r < 20 || VD.zeigt(c)); WORLD.bew?.schritt(); }
 // Vorwärmen: einmal alles zeichnen (auch was noch hinter der Kamera liegt), damit Shader, Texturen und Netze im Countdown auf die Grafikkarte wandern und nicht beim ersten Anblick
@@ -2419,8 +2429,8 @@ function buildWorld(tr) {
   // Bäume (instanziert): Fichten + einige Laubbäume
   const R = rng(tr.T.seed*7 + 1), trees = [], minD = half + (tr.veh === 'bike' ? 1.6 : tr.T.open ? 9 : 3.2);
   const sp = tr.veh === 'bike' ? 3.6 : tr.T.open ? 22 : 4.4;
-  const arten = {}; if (tr.dat) { const F = feldAus(Uint16Array, tr.dat.pfl), i16 = v => v > 32767 ? v - 65536 : v;   // Bewuchs aus den Daten: Fichten und tote Bäume in die Kacheln, alles andere in Bewuchs
-    for (let k = 0; k < F.length; k += 5) { const x = i16(F[k])/32, z = i16(F[k + 2])/32, a = F[k + 3] >> 8, g = (F[k + 3] & 255)/40, yaw = F[k + 4]/100*D2R, r = nearest(x, z, 1), y = r && r.d < 60 ? groundAt(x, z) : Math.min(i16(F[k + 1])/32, rasterY(tr, x, z) + 0.3);
+  const arten = {}; if (tr.dat) { const ps = tr.dat.ps || 32, py = tr.dat.py || 0, F = feldAus(Uint16Array, tr.dat.pfl), i16 = v => v > 32767 ? v - 65536 : v;   // Bewuchs aus den Daten: Fichten und tote Bäume in die Kacheln, alles andere in Bewuchs
+    for (let k = 0; k < F.length; k += 5) { const x = i16(F[k])/ps, z = i16(F[k + 2])/ps, a = F[k + 3] >> 8, g = (F[k + 3] & 255)/40, yaw = F[k + 4]/100*D2R, r = nearest(x, z, 1), y = r && r.d < 60 ? groundAt(x, z) : Math.min(i16(F[k + 1])/32 + py, rasterY(tr, x, z) + 0.3);
       if (r && r.d < half + (a === 11 ? 0.9 + g*0.5 : 1.3)) continue; if (a < 2) { const z1 = (x*7.13 + z*3.71) % 1, los = z1 < 0 ? z1 + 1 : z1; if (!a && los < 0.1) continue; trees.push([x, y, z, a ? g : g*1.12, false, yaw, a === 1, !a && los > (r && r.d < half + 6 ? 0.76 : 0.88)]); } else (arten[a] ||= []).push([x, y, z, g, 0, yaw]); } }
   else for (let z = z0; z < z1; z += sp) for (let x = x0; x < x1; x += sp) { const px = x + (R() - 0.5)*sp*0.9, pz = z + (R() - 0.5)*sp*0.9; const nr = nearest(px, pz, 5); if (!nr) continue;
     const d = Math.abs(nr.lat) > 0 ? Math.hypot(px - tr.X[nr.i], pz - tr.Z[nr.i]) : nr.d; if (d < minD || d > (tr.T.open ? 300 : 95)) continue; if (!tr.T.open && d > 45 && R() < 0.45) continue; if (tr.T.open && R() < 0.75) continue;
@@ -2457,6 +2467,7 @@ function buildWorld(tr) {
       for (const ul of u.values()) { const kern = []; if (fein) { kern.push(mkIM(trunkG, trunkM, ul, trunkMx, OPT.hq)); const kl = M === spruceM ? ul.filter(t => !t[7]) : ul; if (kl.length) kern.push(mkIM(M === spruceM ? coreSG : coreLG, M === spruceM ? coreM : coreLM, kl, crownMx, OPT.hq)); if (kl.length && M === spruceM) kern[1].userData.fern = [coreSG, coreFG]; }
         let ux = 0, uz = 0, ur = 0; for (const t of ul) { ux += t[0]/ul.length; uz += t[2]/ul.length; } for (const t of ul) ur = Math.max(ur, Math.hypot(t[0] - ux, t[2] - uz)); const e = mkIM(G[0], M, ul, crownMx, OPT.hq && !TOUCH); e.visible = false; if (M === spruceM) { e.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(ul.length*3).fill(1), 3); ul.forEach((t, i) => { if (t[7]) { const f = 0.8 + (t[5]*3.7 % 1)*0.5; e.instanceColor.setXYZ(i, 2.9*f, 1.1*f, 0.6); } }); } LKK.push({ kern, x: ux, z: uz, r: ur, U: M.userData.U, ims: G.map((g, i) => { if (!i) return e; const im = new THREE.InstancedMesh(g, M, ul.length); im.instanceMatrix = e.instanceMatrix; im.instanceColor = e.instanceColor; im.boundingSphere = e.boundingSphere; im.castShadow = e.castShadow; im.receiveShadow = true; im.visible = false; group.add(im); return im; }) }); } }
     CHK.push(c); }
+  const BLK = baumBloecke(CHK, LKK, group);
   for (const m of [spruceM, leafM]) deckend(m);
   // Unterholz: Farn- und Grasbüschel am Wegrand (Alpha-Test, instanziert)
   const fernTex = canvasTex(128, 128, (g, w, h) => { g.clearRect(0, 0, w, h); for (let k = 0; k < 9; k++) { const a = -Math.PI/2 + (k - 4)*0.32; g.strokeStyle = ['#4e6a2c', '#3c5a22', '#62803a'][k % 3]; g.lineWidth = 3;
@@ -2591,7 +2602,7 @@ function buildWorld(tr) {
     mtnM = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, side: THREE.DoubleSide }); const mtn = new THREE.Mesh(mg, mtnM); mtn.frustumCulled = false; mtn.renderOrder = -0.5; group.add(mtn); }
   camera.near = tr.dat ? 0.15 : 0.06; camera.far = tr.T.land ? 9500 : tr.dat ? 4300 : tr.T.open ? 4200 : 1400; camera.updateProjectionMatrix();
   const mch = tr.dat ? baueBauten(tr, group) : null, bew = tr.dat ? new Bewuchs(tr, group, arten, rockG) : null; if (tr.dat) BM.felsen.color.setRGB(...(tr.T.open ? [0.30, 0.205, 0.125] : tr.T.land === 'kueste' ? [0.30, 0.255, 0.19] : tr.T.land ? [0.17, 0.168, 0.16] : [0.105, 0.105, 0.098])); if (tr.dat) { baueLoecher(tr, group); belebe(tr, group, trees, arten); }
-  WORLD = { chunks: CHK, laubk: LKK, gchunks: GCH, mch, bew, wasser, far: tr.T.land ? [600, 900, 1700][OPT.gfx] : tr.dat ? [300, 420, 700][OPT.gfx] : tr.T.open ? 4000 : OPT.hq ? 320 : 230, roadK: kind === 'gravel' ? 0.1446/0.1255 : 1, group, reflectors, mtnM, bounds: [x0, x1, z0, z1], trees: trees.length + Object.values(arten).reduce((a, l) => a + l.length, 0), mats: { groundM, roadM, spruceM, leafM, fernM } }; applyConditions();
+  WORLD = { chunks: CHK, laubk: LKK, blk: BLK, gchunks: GCH, mch, bew, wasser, far: tr.T.land ? [600, 900, 1700][OPT.gfx] : tr.dat ? [300, 420, 700][OPT.gfx] : tr.T.open ? 4000 : OPT.hq ? 320 : 230, roadK: kind === 'gravel' ? 0.1446/0.1255 : 1, group, reflectors, mtnM, bounds: [x0, x1, z0, z1], trees: trees.length + Object.values(arten).reduce((a, l) => a + l.length, 0), mats: { groundM, roadM, spruceM, leafM, fernM } }; applyConditions();
 }
 
 // =================== Bedingungen: Tageszeit, Wetter, Nebelbänke, Gewitter ===================

@@ -116,7 +116,8 @@ def strecke(id):
         if n == 'Frost_DeadTree': a = 1
         if n.startswith('Frost_Rock'): a = 11
         if a is not None: art.setdefault(a, []).append(D[gr['ab']:gr['ab'] + gr['anzahl']])
-    pfl = []
+    pfl = []; alle = np.concatenate([np.concatenate(T)[:, :3] for T in art.values()])/100.; gross = np.abs(alle).max() > 1020   # Strecken über ±1 km: Lage in 1/8 m statt 1/32 m, Höhe um die Mitte
+    ps = 8 if gross else 32; py = float(np.round((alle[:, 2].min() + alle[:, 2].max())/2)) if gross else 0.0; assert np.abs(alle[:, :2]).max()*ps < 32767 and np.abs(alle[:, 2] - py).max()*32 < 32767, 'Strecke zu groß'
     for a, T in sorted(art.items()):
         T = np.concatenate(T); xy = T[:, :2]/100.; w = baum.query(xy)[0]; ja = np.ones(len(T), bool)
         if a == 0: ja = (w < 95) | (np.random.default_rng(3).random(len(T)) < (.55 if J.get('land') else .3))   # fern ausgeduennt
@@ -124,7 +125,7 @@ def strecke(id):
         if a == 11: ja = (w < 150) & (T[:, 6] > .7)
         T = T[ja]
         if a == 12: T = T.copy(); T[:, 6] = np.clip((T[:, 4] + 16)*8, 0, 255)/40   # statt der Größe die Längsneigung
-        pfl += [np.c_[np.round(T[:, 0]/100*32), np.round(T[:, 2]/100*32), np.round(T[:, 1]/100*32), np.full(len(T), a)*256 + np.clip(np.round(T[:, 6]*40), 0, 255), np.round(T[:, 3] % 360*100)]]
+        pfl += [np.c_[np.round(T[:, 0]/100*ps), np.round((T[:, 2]/100 - py)*32), np.round(T[:, 1]/100*ps), np.full(len(T), a)*256 + np.clip(np.round(T[:, 6]*40), 0, 255), np.round(T[:, 3] % 360*100)]]
     pfl = np.concatenate(pfl)
     K = B['kreise']
     li = [[round(l['x']/100, 1), round(l['z']/100, 1), round(l['y']/100, 1), l['cd'], *l['farbe'], round(l['radius']/100, 1)] for l in B['lichter']]
@@ -136,6 +137,7 @@ def strecke(id):
     if os.path.exists(f):
         P = np.concatenate([x[1] for x in lies(f)]); r = float(np.abs(P[:, [0, 2]]).max()); n = 150; a = np.linspace(-1, 1, n); a = np.sign(a)*np.abs(a)**1.6*r; gx, gy = np.meshgrid(a, a); dd, ii = cKDTree(P[:, [0, 2]]).query(np.c_[gx.ravel(), gy.ravel()], k=3); w = 1/(dd + 1); y = (P[ii, 1]*w).sum(1)/w.sum(1); innen = (np.abs(gx.ravel()) < ecke - 1) & (np.abs(gy.ravel()) < ecke - 1); y[innen] = h(gx.ravel()[innen], gy.ravel()[innen])
         e['fern'] = dict(n=n, r=r, lo=float(y.min()), y=lege(np.round((y - y.min())*20).astype('<u2')))
+    if gross: e.update(ps=ps, py=py)
     print(id, 'Bauten', sum(map(len, bau.values())), 'Pflanzen', len(pfl), 'Kreise', len(K), 'Lichter', len(li), 'Loecher', len(loch)); return e
 
 T = {i: strecke(i) for i in WPS}; namen = sorted({n for t in T.values() for n in t['bau']} | {'SM_Pinie_a', 'SM_Pinie_b', 'SM_Zypresse_a', 'SM_Zypresse_b', 'SM_Laubbaum', 'SM_Macchia', 'SM_Oleander_rosa', 'SM_Oleander_weiss', 'SM_Alpenrose', *(n for n in ('SM_Olive_a', 'SM_Olive_b', 'SM_Rebzeile_a') if os.path.exists(Q + f'bauten/{n}.glb')), 'SM_Flugzeug', 'SM_Zeppelin', 'SM_Schwarm', 'SM_Laeufer', 'SM_Blitz_0', 'SM_Blitz_1', 'SM_Blitz_2', 'SM_Igel', 'SM_Reh_a', 'SM_Reh_b'} | {f'SM_{n}_{k}' for n in ('Hase', 'Fuchs', 'Katze') for k in 'ab'})
