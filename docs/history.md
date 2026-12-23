@@ -270,3 +270,11 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Regler „Mondlicht“ und „Kameraabstand“ während der Fahrt (Taste O, auf dem Handy eigener Knopf) und im Menü. In der Dämmerung wirkt derselbe Regler auf das Restlicht am Himmel. Kamera im Hochformat wieder näher.
 - Schneewetter wechselt: Sternenhimmel mit einzelnen Flocken, dazwischen Schneewolken mit kräftigem Schneefall (Übergang 14 s, zeitgesteuert, nicht ortsfest).
 - Lehre: Bei einer Beschwerde „zu dunkel“ nicht einfach aufhellen, sondern erst mit echten Lux-Werten vergleichen und dem Nutzer einen Regler geben.
+
+### Nachtrag: messen, wie man fährt; schwarzes Bild auf WP 6 (2026-12-23)
+- Nutzer: „Ich bin mir nicht sicher, wie hilfreich dann das für die Aussage der FPS ist, wenn man normalerweise ja nicht aus der Perspektive fährt.“ Berechtigt. Protokoll vom S26 (WP 3, Schnee, „Hoch“) nach Kamera getrennt: hinter dem Auto 76 fps (schlechteste 10 m: 54), Fahrersicht 81 (46), Streckenrand 85 (51), Hubschrauber 50 (37). Die Zuordnung der Kameras stammt aus einer nachgerechneten Fahrt.
+- Die Selbstfahrt läuft jetzt fest aus der Fahrsicht. „Wechselt selbst“ ist nur noch zum Zuschauen, Zuschauerkameras zählen nicht. Die Randkamera sucht eine Stelle außerhalb der Baumkronen mit freiem Blick, sonst bleibt die Fahrsicht.
+- **325 ms Ruckler beim Umschalten in die Fahrersicht:** Das ganze Auto auszublenden nahm auch seine Lampen aus der Szene, und eine andere Lampenzahl lässt alle Shader neu bauen. Jetzt liegt die Karosserie auf einer Ebene, die die Kamera nicht zeigt.
+- Nutzer: „Wp 6 sieht man gar nichts.“ Himmel normal, alles andere schwarz, nur auf dem Handy. Ursache: `pow()` mit einer Zahl, die genau gegenüber der Sonne durch Rundung knapp negativ wird. Handy-Grafikchips liefern dort „keine Zahl“, die Umgebungsreflexion verteilt sie auf jede beleuchtete Fläche. Ob es passiert, hängt vom Sonnenstand der Strecke ab, darum nur WP 6. Mit künstlich eingesetztem Fehler ließ sich dasselbe Bild am Rechner erzeugen. Jetzt begrenzt.
+- Starttor steht vor dem Auto statt über der Kamera, Schnee im Lichtkegel behält Zeichnung, Auspuffwolken lösen sich bei Fahrt auf.
+- Lehre: Basis von `pow()` und Argument von `sqrt()` in Shadern immer begrenzen. Am Rechner fällt der Fehler nicht auf.
