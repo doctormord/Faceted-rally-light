@@ -341,3 +341,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer wünscht einen dezenten Videofilter wie in den „Backrooms“-Spielen, „so ein bisschen, dass es ein bisschen realitätischer aussieht“. Regler „Kamerabild“, Vorgabe 50 %: Farbsaum am Rand, weichere Kanten, rötlicher Lichthof, blassere Farben, angehobenes Schwarz, Korn 24-mal je Sekunde. Alles im letzten vorhandenen Durchgang.
 - Im Leuchtentest sind Kamerabild und Bildwölbung aus, damit das Lichtbild unverfälscht bleibt.
 - Selbstfahrer mit zufälliger Bildrate geprüft (30 bis 120 Bilder je Sekunde, mit Aussetzern): 44 Fahrten auf der neuen Straße, 4 mit Anstoß. 18 Fahrten ohne Wild auf zwei der betroffenen Strecken: kein Anstoß. Die gelernten Werte halten also, der Schwachpunkt bleibt das Ausweichen vor Wild.
+
+### Nachtrag: Kamerabild lebendiger, Licht bleibt messbar (2026-12-23)
+- Nutzer schickt Bilder von Spielen im Bodycam-Stil: „Sowas meine ich“. Dazu: „Natürlich soll es bei uns nicht wie ne schlechte bodycam aussehen sondern so dass man auch den Scheinwerfer klar benchmarking kann“.
+- Neu: Bewegungsunschärfe zum Bildrand, wächst mit dem Tempo und nimmt mit der Entfernung ab (Tiefenbild), damit Sterne und Berge stehen bleiben; das Auto und der Lichtkegel davor bleiben scharf. Feines Kamerazittern aus Tempo und Belag. Bildwölbung 12 % mit passend erweitertem Blickwinkel, die Bildmitte bleibt gleich groß.
+- Gebaut und wieder verworfen: nachregelnde Belichtung, Aufhellung, Farbstich und angehobenes Schwarz. Sie hätten den Vergleich von Scheinwerfern verfälscht, allein das angehobene Schwarz machte dunkle nasse Fahrbahn 5 bis 8 % heller.
+- Gemessen an acht Stellen der Fahrbahn (WP 6 trocken, WP 1 nass) bei Reglerstellung 50 %: höchstens 0,6 % Abweichung, bei 100 % höchstens 2 %.
