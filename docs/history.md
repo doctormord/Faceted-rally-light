@@ -334,3 +334,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: „Was eigentlich mit leichter tonnenwölbung?“ Gelesen als Verzeichnung eines Kameraobjektivs.
 - Das Bild wölbt sich in der Vorgabe um 6 %, einstellbar von 0 bis 20 % („Bildwölbung“, Taste O und Optionen). Die Ecken bleiben in den Ecken, dafür rückt die Bildmitte etwas näher. So entsteht kein schwarzer Rand.
 - Gerechnet wird im vorhandenen Dunst-Durchgang, nur die Lesestelle verschiebt sich. Ein eigener Durchgang war nicht nötig. Anzeigen und Tasten bleiben gerade.
+
+### Nachtrag: Dachprofil der Straße und Kamerabild (2026-12-23)
+- Nutzer: „eigentlich meine ich so die Straße, die ja immer links und rechts ein bisschen abschüssig ist.“ Die Fahrbahn war in der Browserfassung bis dahin quer völlig eben. Jetzt liegt die Mitte auf Asphalt 7,5 cm und auf Schotter 9,5 cm höher (rund 2,4 und 3 % Gefälle), der Scheitel ist ausgerundet, Furten bleiben flach (`dachY`).
+- Räder, Reifenspuren, Schlaglöcher, Verkehrsinseln und Tiere folgen derselben Höhe. Nebenbei behoben: Rehe liefen 14 cm tief in der Fahrbahn.
+- Nutzer wünscht einen dezenten Videofilter wie in den „Backrooms“-Spielen, „so ein bisschen, dass es ein bisschen realitätischer aussieht“. Regler „Kamerabild“, Vorgabe 50 %: Farbsaum am Rand, weichere Kanten, rötlicher Lichthof, blassere Farben, angehobenes Schwarz, Korn 24-mal je Sekunde. Alles im letzten vorhandenen Durchgang.
+- Im Leuchtentest sind Kamerabild und Bildwölbung aus, damit das Lichtbild unverfälscht bleibt.
+- Selbstfahrer mit zufälliger Bildrate geprüft (30 bis 120 Bilder je Sekunde, mit Aussetzern): 44 Fahrten auf der neuen Straße, 4 mit Anstoß. 18 Fahrten ohne Wild auf zwei der betroffenen Strecken: kein Anstoß. Die gelernten Werte halten also, der Schwachpunkt bleibt das Ausweichen vor Wild.
