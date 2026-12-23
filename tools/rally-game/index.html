@@ -2190,13 +2190,26 @@ function netz(name) { if (SZ.netze.has(name)) return SZ.netze.get(name); const L
     if (p.u) g.setAttribute('uv', new THREE.BufferAttribute(feldAus(Float32Array, p.u), 2)); g.setIndex(new THREE.BufferAttribute(feldAus(p.z > 65535 ? Uint32Array : Uint16Array, p.i), 1)); g.computeBoundingBox(); g.computeBoundingSphere(); g.userData.keep = true; return { g, art: p.art, m: netzMat(p.art) }; });
   SZ.netze.set(name, L); return L; }
 const netzTeil = (name, mats) => { const g = new THREE.Group(); for (const p of netz(name)) { const m = new THREE.Mesh(p.g, mats || p.m); m.castShadow = p.m === BM.fest; g.add(m); } return g; };
+// ---- Häuser: alle Häuser einer 300-m-Kachel stecken in einem gemeinsamen Netz. So darf jedes anders aussehen, ohne dass je Bauform ein eigener Zeichenaufruf anfällt ----
+const HAUS = /^SM_(Berghaus|Chalet|Med)_|^SM_Chalet$/;
+function baueHaeuser(L, group, mch, schatten) { const K = new Map(), n3 = new THREE.Matrix3(), v = new THREE.Vector3();
+  for (const h of L) for (const t of h.N) { const k = Math.floor(h.m.elements[12]/300) + ',' + Math.floor(h.m.elements[14]/300) + t.art; (K.get(k) || K.set(k, []).get(k)).push({ g: t.g, mat: t.m, m: h.m, weit: h.weit }); }
+  for (const l of K.values()) { let nv = 0, ni = 0; for (const t of l) { nv += t.g.attributes.position.count; ni += t.g.index.count; } const fest = l[0].mat === BM.fest;
+    const P = new Float32Array(nv*3), Q = new Int8Array(nv*3), C = fest ? new Uint16Array(nv*3) : new Float32Array(nv*3), I = new Uint32Array(ni); let o = 0, j = 0, weit = 0;
+    for (const t of l) { const p = t.g.attributes.position, q = t.g.attributes.normal, c = t.g.attributes.color.array, ix = t.g.index.array; n3.getNormalMatrix(t.m); weit = Math.max(weit, t.weit);
+      for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(t.m).toArray(P, (o + i)*3); v.fromBufferAttribute(q, i).applyMatrix3(n3).normalize(); Q[(o + i)*3] = v.x*127; Q[(o + i)*3 + 1] = v.y*127; Q[(o + i)*3 + 2] = v.z*127; }
+      for (let i = 0; i < c.length; i++) C[o*3 + i] = fest ? c[i]*65535 : c[i]; for (let i = 0; i < ix.length; i++) I[j++] = ix[i] + o; o += p.count; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(Q, 3, true)); g.setAttribute('color', new THREE.BufferAttribute(C, 3, fest)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere();
+    const im = new THREE.Mesh(g, l[0].mat), b = g.boundingSphere; im.castShadow = schatten && fest; im.receiveShadow = fest; group.add(im); mch.push({ im, x: b.center.x, z: b.center.z, r: b.radius, weit }); } }
 // ---- Bauten: je Netz und 300-m-Kachel eine Instanzgruppe, nach Größe unterschiedlich weit sichtbar ----
-function baueBauten(tr, group) { const e = tr.dat, cc = new THREE.Color(), mch = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), Yx = new THREE.Vector3(0, 1, 0), Zx = new THREE.Vector3(0, 0, 1), p = new THREE.Vector3(), s = new THREE.Vector3();
+function baueBauten(tr, group) { const dorf = [], e = tr.dat, cc = new THREE.Color(), mch = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), Yx = new THREE.Vector3(0, 1, 0), Zx = new THREE.Vector3(0, 0, 1), p = new THREE.Vector3(), s = new THREE.Vector3();
   for (const [n, L] of Object.entries(e.bau)) { const N = netz(SZ.J.netze[n] ? n : `${e.id}/${n}`); if (!N.length) { console.warn('Netz fehlt', n); continue; } let gr = 0; for (const t of N) gr = Math.max(gr, t.g.boundingSphere.radius);
+    if (HAUS.test(n)) { for (const b of L) dorf.push({ N, weit: clamp(gr*110, 170, 5000), m: new THREE.Matrix4().compose(p.set(b[0], b[8] != null ? groundAt(b[0], b[2]) + b[8] : b[1], b[2]), q.setFromAxisAngle(Yx, -b[3]*D2R).multiply(q2.setFromAxisAngle(Zx, b[4]*D2R)), s.set(b[5], b[6], b[7])) }); continue; }
     const K = new Map(); for (const b of L) { const k = Math.floor(b[0]/300) + ',' + Math.floor(b[2]/300); (K.get(k) || K.set(k, []).get(k)).push(b); }
     const weit = clamp(gr*110, 170, 5000), schatten = !/Med|Fest|Berghaus|Chalet|Neben|Kirche|Leitung/.test(n) || TK.tr.T.zeit !== 'nacht';
     for (const l of K.values()) for (const t of N) { const im = new THREE.InstancedMesh(t.g, n.includes('tanzt') && t.m === BM.fest ? BM.tanz : t.m, l.length), F = FARBEN[t.art]; if (F) l.forEach((b, i) => im.setColorAt(i, cc.setRGB(...F[Math.floor(Math.abs(b[0]*7.13 + b[2]*3.77)) % F.length]))); l.forEach((b, i) => { q.setFromAxisAngle(Yx, -b[3]*D2R).multiply(q2.setFromAxisAngle(Zx, b[4]*D2R)); m4.compose(p.set(b[0], b[8] != null ? groundAt(b[0], b[2]) + b[8] : b[1], b[2]), q, s.set(b[5], b[6], b[7])); im.setMatrixAt(i, m4); });
       im.computeBoundingSphere(); im.castShadow = schatten && t.m === BM.fest; im.receiveShadow = t.m === BM.fest; group.add(im); const c = im.boundingSphere; mch.push({ im, x: c.center.x, z: c.center.z, r: c.radius, weit }); } }
+  if (dorf.length) baueHaeuser(dorf, group, mch, TK.tr.T.zeit !== 'nacht');
   return mch; }
 // ---- Bewuchs aus Netzen (Pinien, Zypressen, Büsche, Felsen): wenige Instanzgruppen, laufend mit dem gefüllt, was die Kamera sieht ----
 const PFL_NETZ = [null, null, 'SM_Laubbaum', 'SM_Pinie_a', 'SM_Pinie_b', 'SM_Zypresse_a', 'SM_Zypresse_b', 'SM_Macchia', 'SM_Oleander_rosa', 'SM_Oleander_weiss', 'SM_Alpenrose'];
