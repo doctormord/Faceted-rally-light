@@ -163,7 +163,7 @@ body.touch #fps{left:max(12px,env(safe-area-inset-left));right:auto;top:calc(max
 </div>
 <div class="hud" id="mini"><b id="miV">0</b><small>km/h</small><i id="miG">1</i><div><s id="miR"></s></div><em id="miP">0 %</em></div>
 <div class="hud" id="fps"></div>
-<div id="schnell"><label><span id="sAmbN">Mondlicht</span><output id="sAmbO"></output><input type="range" id="sAmb" min="0" max="100"></label><label>Kameraabstand<output id="sKamO"></output><input type="range" id="sKam" min="3" max="12" step="0.1"></label><button id="sStd">Zurück auf Standard</button></div>
+<div id="schnell"><label><span id="sAmbN">Mondlicht</span><output id="sAmbO"></output><input type="range" id="sAmb" min="0" max="100"></label><label>Kameraabstand<output id="sKamO"></output><input type="range" id="sKam" min="3" max="12" step="0.1"></label><label>Bildwölbung<output id="sWoelbO"></output><input type="range" id="sWoelb" min="0" max="20"></label><button id="sStd">Zurück auf Standard</button></div>
 <div id="frei"><button id="freiZu">Regler ▴</button><div id="freiR"></div></div>
 <div class="hud hidden" id="lux"></div>
 <div class="hidden" id="foto"><img id="fotoB" alt="Foto"><div><a id="fotoL">BILD SPEICHERN</a><span>Auf dem Handy: Bild lange drücken. Tippen schließt.</span></div></div>
@@ -208,6 +208,7 @@ body.touch #fps{left:max(12px,env(safe-area-inset-left));right:auto;top:calc(max
         <label class="row" style="justify-content:space-between">Neigung Scheinwerfer <input type="range" id="oTiltA" min="-4" max="3" step="0.05" value="-0.57" style="flex:1"><output id="oTiltAO"></output></label>
         <label class="row" style="justify-content:space-between"><span id="oAmbN">Mondlicht</span> <input type="range" id="oAmb" min="0" max="100" value="50" style="flex:1"><output id="oAmbO"></output></label>
         <label class="row" style="justify-content:space-between">Kameraabstand <input type="range" id="oKam" min="3" max="12" step="0.1" style="flex:1"><output id="oKamO"></output></label>
+        <label class="row" style="justify-content:space-between">Bildwölbung (Objektiv) <input type="range" id="oWoelb" min="0" max="20" style="flex:1"><output id="oWoelbO"></output></label>
         <label class="row" style="justify-content:space-between">Bloom (Glühen) <input type="range" id="oBloom" min="0" max="100" value="4" style="flex:1"><output id="oBloomO"></output></label>
         <label class="row" id="tiltRow" style="display:none"><input type="checkbox" id="oTilt"> Lenken durch Neigen des Handys (quer halten)</label>
         <label class="row"><input type="checkbox" id="oVoice" checked> Beifahrer liest den Aufschrieb vor</label>
@@ -1930,9 +1931,9 @@ const SKY_GLSL = `uniform vec3 zen, hor, glut, gegen, sunDir; uniform float gb;
 // Alpha des Hauptbilds = 1 − Spiegelanteil: nasse Straße, Pfützen und Wasser schreiben weniger als 1, alles andere 1.
 const hazePass = new ShaderPass({ defines: { HAZE_N: 48, SSR_N: 26, AO: 1 }, uniforms: { ...LU, tScene: { value: rtMain.texture }, tDepth: { value: rtMain.depthTexture }, invProj: { value: new THREE.Matrix4() }, proj: { value: new THREE.Matrix4() }, viewM: { value: new THREE.Matrix4() }, camW: { value: new THREE.Matrix4() }, camPos: { value: new THREE.Vector3() }, px: { value: new THREE.Vector2(1, 1) },
     zen: { value: null }, hor: { value: null }, glut: { value: null }, gegen: { value: null }, sunDir: { value: null }, gb: { value: 6 }, envK: { value: 1 }, aoK: { value: 0.6 }, knie: { value: 0 },
-    sig: { value: 0.01 }, gain: { value: 1 }, mb: { value: 0 }, grade: { value: 1 }, tDiffuse: { value: null }, tShadow: { value: null }, shM: { value: new THREE.Matrix4() }, useSh: { value: 0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: '#include <packing>\n' + LAMP_GLSL + SKY_GLSL + `uniform sampler2D tScene, tDepth, tShadow; uniform mat4 invProj, proj, viewM, camW, shM; uniform vec3 camPos; uniform vec2 px; uniform float sig, gain, mb, grade, useSh, envK, aoK, knie; varying vec2 vUv;
+    sig: { value: 0.01 }, gain: { value: 1 }, mb: { value: 0 }, woelb: { value: 0 }, grade: { value: 1 }, tDiffuse: { value: null }, tShadow: { value: null }, shM: { value: new THREE.Matrix4() }, useSh: { value: 0 } },
+  vertexShader: 'varying vec2 vBild; void main(){ vBild = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: '#include <packing>\n' + LAMP_GLSL + SKY_GLSL + `uniform sampler2D tScene, tDepth, tShadow; uniform mat4 invProj, proj, viewM, camW, shM; uniform vec3 camPos; uniform vec2 px; uniform float sig, gain, mb, grade, useSh, envK, aoK, knie, woelb; varying vec2 vBild;
     float shVis(vec3 p){ if (useSh < 0.5) return 1.0; vec4 sc = shM*vec4(p, 1.0); sc.xyz /= sc.w; if (sc.x < 0.0 || sc.y < 0.0 || sc.x > 1.0 || sc.y > 1.0 || sc.z > 1.0) return 1.0; return step(sc.z - 0.0015, unpackRGBAToDepth(texture2D(tShadow, sc.xy))); }   // Bäume/Gelände werfen Schatten in den Dunst
     float tiefe(vec2 u){ float z = texture2D(tDepth, u).r*2.0 - 1.0; return proj[3][2]/(z + proj[2][2]); }   // Abstand entlang der Blickachse (m)
     vec3 ort(vec2 u){ float z = tiefe(u); vec2 n = u*2.0 - 1.0; return vec3(n.x*z/proj[0][0], n.y*z/proj[1][1], -z); }
@@ -1943,7 +1944,9 @@ const hazePass = new ShaderPass({ defines: { HAZE_N: 48, SSR_N: 26, AO: 1 }, uni
         tv = t; dt *= 1.24; t += dt; }
       if (tr.x < 0.0) return bisher; vec3 c = vec3(0.0); float w = 0.0; for (int i = -3; i <= 3; i++) { float g = exp(-float(i*i)*0.18); vec2 u = tr + vec2(0.0, float(i))*rau*min(0.06, 0.012 + t*0.0016); c += min(texture2D(tScene, clamp(u, 0.001, 0.999)).rgb, vec3(18.0))*g; w += g; }
       vec3 himW = himmel(normalize((camW*vec4(R, 0.0)).xyz))*envK; float rand = smoothstep(0.0, 0.08, tr.x)*smoothstep(1.0, 0.92, tr.x)*smoothstep(1.0, 0.9, tr.y); return max(bisher + (c/w - himW)*F*rand, bisher*0.35); }
-    void main(){ vec4 s0 = texture2D(tScene, vUv); vec3 col = s0.rgb; float dz = texture2D(tDepth, vUv).r;
+    // Leichte Tonnenwölbung wie bei einem Kameraobjektiv: Die Bildecken bleiben in den Ecken, deshalb entsteht kein schwarzer Rand. Hier statt in einem eigenen Durchgang, damit es keine Bildrate kostet.
+    void main(){ vec2 wd = vBild - 0.5, wa = vec2(px.y/px.x, 1.0); vec2 vUv = 0.5 + wd*(1.0 + woelb*dot(wd*wa, wd*wa)/(0.25*dot(wa, wa)))/(1.0 + woelb);
+      vec4 s0 = texture2D(tScene, vUv); vec3 col = s0.rgb; float dz = texture2D(tDepth, vUv).r;
       vec4 vp = invProj*vec4(vUv*2.0 - 1.0, dz*2.0 - 1.0, 1.0); vp /= vp.w; float dist = dz >= 0.999999 ? 400.0 : length(vp.xyz);
       float sp = clamp(1.0 - s0.a, 0.0, 1.0);
       #if SSR_N > 0
@@ -1994,7 +1997,7 @@ function vorwaermen() { const A = [], B = [], licht = o => { let l = false; o.tr
   const sch = () => { for (const l of [spots[0], moon]) l.shadow.needsUpdate = true; }; sch();
   rtMain.scissorTest = true; rtMain.scissor.set(0, 0, 2, 2); renderer.setRenderTarget(rtMain); try { renderer.render(scene, camera); } finally { rtMain.scissorTest = false; rtMain.scissor.set(0, 0, rtMain.width, rtMain.height); renderer.setRenderTarget(null); for (const o of A) o.visible = false; for (const o of B) o.frustumCulled = true; sch(); } }
 function renderAll() { updateChunks(); renderer.setRenderTarget(rtMain); renderer.render(scene, camera); renderer.setRenderTarget(null);
-  const hu = hazePass.uniforms; hu.invProj.value.copy(camera.projectionMatrixInverse); hu.proj.value.copy(camera.projectionMatrix); hu.viewM.value.copy(camera.matrixWorldInverse); hu.px.value.set(1/rtMain.width, 1/rtMain.height); hu.envK.value = scene.environmentIntensity*0.6; hu.aoK.value = 0.62; hu.camW.value.copy(camera.matrixWorld); hu.camPos.value.copy(camera.position);
+  const hu = hazePass.uniforms; hu.invProj.value.copy(camera.projectionMatrixInverse); hu.proj.value.copy(camera.projectionMatrix); hu.viewM.value.copy(camera.matrixWorldInverse); hu.px.value.set(1/rtMain.width, 1/rtMain.height); hu.envK.value = scene.environmentIntensity*0.6; hu.aoK.value = 0.62; hu.woelb.value = OPT.woelb/100; hu.camW.value.copy(camera.matrixWorld); hu.camPos.value.copy(camera.position);
   const sm = spots[0].shadow.map; hu.useSh.value = !window.__noHazeShadow && renderer.shadowMap.enabled && sm && spots[0].intensity > 0 ? 1 : 0; if (sm) { hu.tShadow.value = sm.texture; hu.shM.value.copy(spots[0].shadow.matrix); }
   composer.render(); }
 addEventListener('resize', resize); resize();
@@ -3264,7 +3267,7 @@ function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
 function say(txt) { if (!OPT.voice || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'de-DE'; u.rate = 1.25; u.pitch = 0.9; speechSynthesis.speak(u); } catch {} }
 
 // =================== Spielzustand ===================
-const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, gfx: store.get('gfx', matchMedia('(pointer: coarse)').matches ? 1 : 2), hq: true, schaden: store.get('schaden', 'leicht'), arcade: store.get('arcade', true), tod: store.get('tod2', 'auto'), wx: store.get('wx2', 'wet'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), ambS: store.get('ambS', 20), kam: store.get('kam', 5.8), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
+const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, gfx: store.get('gfx', matchMedia('(pointer: coarse)').matches ? 1 : 2), hq: true, schaden: store.get('schaden', 'leicht'), arcade: store.get('arcade', true), tod: store.get('tod2', 'auto'), wx: store.get('wx2', 'wet'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), ambS: store.get('ambS', 20), kam: store.get('kam', 5.8), woelb: store.get('woelb', 6), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
 const keys = {}; addEventListener('keydown', e => { keys[e.code] = true; onKey(e); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); }); addEventListener('keyup', e => { keys[e.code] = false; });
 let LAMPS = {}; const car = { obj: null };
 const GS = { mode: 'menu', t: 0, started: false, cnt: 0, score: 0, combo: 1, comboT: 0, driftT: 0, air: 0, maxAir: 0, hits: 0, deerHits: 0, deerDodged: 0, cpi: 0, splits: [], hb: false, cam: 0, noteIdx: 0, penalty: 0, cleanSince: 0, ghost: [], ghostRec: [], maxV: 0, driftTotal: 0, spotDist: [] };
@@ -3808,9 +3811,10 @@ let reglerT = 0; for (const [k, name, a, b, st, f] of REGLER) { const z = docume
 function reglerZeigen() { for (const [k, , , , , f] of REGLER) { const i = $('freiR').querySelector(`[data-r=${k}]`), v = k === 'amb' ? OPT[ambArt()] : FREI[k]; i.value = v; i.nextSibling.textContent = k === 'amb' ? ambText() : f(v).replace('.', ','); } }
 function setzeAmb(v) { const a = ambArt(); OPT[a] = v; store.set(a === 'amb' ? 'amb2' : a, v); schnellZeigen(); clearTimeout(reglerT); reglerT = setTimeout(applyConditions, 120); }
 function setzeKam(v) { OPT.kam = v; store.set('kam', v); schnellZeigen(); }
-function schnellZeigen() { for (const p of ['s', 'o']) { $(p + 'Amb').value = OPT[ambArt()]; $(p + 'AmbO').textContent = ambText(); $(p + 'AmbN').textContent = zeitKey() === 'nacht' ? 'Mondlicht' : 'Restlicht am Himmel'; $(p + 'Kam').value = OPT.kam; $(p + 'KamO').textContent = OPT.kam.toFixed(1).replace('.', ',') + ' m'; } reglerZeigen(); }
-for (const p of ['s', 'o']) { $(p + 'Amb').oninput = e => setzeAmb(+e.target.value); $(p + 'Kam').oninput = e => setzeKam(+e.target.value); $(p + 'Amb').onchange = $(p + 'Kam').onchange = e => e.target.blur(); }
-$('sStd').onclick = () => { setzeAmb(AMB_STD[ambArt()]); setzeKam(5.8); };
+function setzeWoelb(v) { OPT.woelb = v; store.set('woelb', v); schnellZeigen(); }
+function schnellZeigen() { for (const p of ['s', 'o']) { $(p + 'Amb').value = OPT[ambArt()]; $(p + 'AmbO').textContent = ambText(); $(p + 'AmbN').textContent = zeitKey() === 'nacht' ? 'Mondlicht' : 'Restlicht am Himmel'; $(p + 'Kam').value = OPT.kam; $(p + 'KamO').textContent = OPT.kam.toFixed(1).replace('.', ',') + ' m'; $(p + 'Woelb').value = OPT.woelb; $(p + 'WoelbO').textContent = OPT.woelb + ' %'; } reglerZeigen(); }
+for (const p of ['s', 'o']) { $(p + 'Amb').oninput = e => setzeAmb(+e.target.value); $(p + 'Kam').oninput = e => setzeKam(+e.target.value); $(p + 'Woelb').oninput = e => setzeWoelb(+e.target.value); $(p + 'Amb').onchange = $(p + 'Kam').onchange = $(p + 'Woelb').onchange = e => e.target.blur(); }
+$('sStd').onclick = () => { setzeAmb(AMB_STD[ambArt()]); setzeKam(5.8); setzeWoelb(6); };
 // Fahrersicht: Karosserie auf eine Ebene legen, die die Kamera nicht zeigt. Das ganze Auto auszublenden nähme auch seine Lampen weg,
 // und jede andere Lampenzahl lässt alle Shader neu bauen (S26: 325 ms beim Umschalten)
 function versteckeAuto(o, weg) { if (o.userData.weg === weg) return; o.userData.weg = weg; o.traverse(c => { if (!c.isLight) c.layers.set(weg ? 1 : 0); }); }

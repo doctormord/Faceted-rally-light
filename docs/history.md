@@ -329,3 +329,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nachweis mit abgeschaltetem Probieren, je 6 Fahrten: WP 6 Schnee 133,0 statt 140,5 s, WP 2 trocken 104,7 statt 107,5 s, WP 3 Schnee 95,7 statt 97,1 s. WP 7 trocken fiel über 8 Lernfahrten von 82,4 auf 78,4 s.
 - Der Stand aus rund 130 Rechenfahrten ist als Startwert eingebaut (`LERN.VOR`), das Gerät lernt von dort weiter.
 - Wild: Mit höherem Tempo traf er etwa jede dritte Fahrt ein Reh, weil die Ausweichspur zu spät erreicht war. Er prüft jetzt ausdrücklich auch starkes Bremsen und beide Seiten. Abschluss: 32 Fahrten auf allen WPs, 5 Rehe getroffen, 2 Fahrten mit Einschlag beim Ausweichen, beide auf WP 4.
+
+### Nachtrag: Leichte Tonnenwölbung im Bild (2026-12-23)
+- Nutzer: „Was eigentlich mit leichter tonnenwölbung?“ Gelesen als Verzeichnung eines Kameraobjektivs.
+- Das Bild wölbt sich in der Vorgabe um 6 %, einstellbar von 0 bis 20 % („Bildwölbung“, Taste O und Optionen). Die Ecken bleiben in den Ecken, dafür rückt die Bildmitte etwas näher. So entsteht kein schwarzer Rand.
+- Gerechnet wird im vorhandenen Dunst-Durchgang, nur die Lesestelle verschiebt sich. Ein eigener Durchgang war nicht nötig. Anzeigen und Tasten bleiben gerade.
