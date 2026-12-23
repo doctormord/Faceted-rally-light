@@ -263,3 +263,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Geprüft und offen
 - Geprüft im Browser ohne Grafikkarte: Selbstfahrt auf allen sieben Strecken, davon Wald, Kehren und Berg im Schnee. Immer im Ziel, nie festgehangen, keine Einschläge, alle Fotos hell genug. Vorher S26-Protokolle: WP 2 „Mittel“ 60 fps im Mittel mit 12 Rucklern; WP 3 „Hoch“ im Schnee 50 bis 55 fps, nach Absenken der Auflösung etwa 70.
 - Offen: Bildrate nach den Änderungen auf dem S26 und auf dem PC, Klang nach Gehör, Gegner, eigene Spuren im Schnee.
+
+### Nachtrag: Mondlicht, Kameraabstand, Schneewolken (2026-12-23)
+- Nutzer: „Bei Schnee ist aber wirklich sehr hell jetzt. Ist das real bei 0.3lx mond? Kamera ist auch sehr weit weg. Mach lieber nen regler“ und „Schnee und Sternen… ist auch nice, dann schneit aber eher wenig oder du musst einzelne Wolkenbänder haben.“
+- Berechtigt: Die Schneenacht lief mit 1,3 lx, dem Standard der übrigen Strecken. Vollmond hat rund 0,3 lx. Schnee hat jetzt einen eigenen Wert mit Standard 0,3 lx; die Aufhellung durch den Schnee bleibt, damit nichts wieder schwarz wird.
+- Regler „Mondlicht“ und „Kameraabstand“ während der Fahrt (Taste O, auf dem Handy eigener Knopf) und im Menü. In der Dämmerung wirkt derselbe Regler auf das Restlicht am Himmel. Kamera im Hochformat wieder näher.
+- Schneewetter wechselt: Sternenhimmel mit einzelnen Flocken, dazwischen Schneewolken mit kräftigem Schneefall (Übergang 14 s, zeitgesteuert, nicht ortsfest).
+- Lehre: Bei einer Beschwerde „zu dunkel“ nicht einfach aufhellen, sondern erst mit echten Lux-Werten vergleichen und dem Nutzer einen Regler geben.
