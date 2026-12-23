@@ -8,6 +8,7 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 - Menü „Motor & Sound“: 4 Motoren, Turbo Surge/BOV, Hörposition, Leistung, ALS, 9-Kanal-Mixer, Simulationstaster
 - Grafik „Mobil“, „Mittel“ (auf Touch-Geräten voreingestellt), „Hoch“
 - Selbstfahrt (Menü): fährt gewählte Prüfungen allein, macht Fotos und führt ein Bildraten-Protokoll
+- `verdeckt_bundle.js`: welche Baumgruppen vom Fahrbild aus nie zu sehen sind (`src/verdeckt_backen.cjs`, `src/verdeckt_packen.py`); nach Änderungen an Strecke oder Bäumen neu erzeugen
 - `szene_bundle.js` (Strecken, Bauten; gebaut mit `src/szene_bauen.py`) und `klang_bundle.js` (Geräusche, Besatzung; `src/klang_bauen.py`). Die Quelldaten stammen aus der Unreal-Fassung und liegen nicht im Repo.
 
 `src/rally_dsp.js` (Motor-DSP aus dem Soundgenerator) und `src/engine_sim.js` (Demo-Fahrlogik fürs Sound-Menü) sind in `index.html` eingebettet; bei Änderungen beide Stellen pflegen.
