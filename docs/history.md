@@ -303,3 +303,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Fernlicht: Die Selbstfahrt setzte es in jedem Bild neu, H blieb dadurch wirkungslos.
 - WP 6 hat im Ort Gehwege, Treppen, Hauszugänge, Stützmauern und Geländer. Leitplanken enden abgesenkt und stehen nicht mehr vor Haustüren. Die Daten kommen aus demselben Satz wie für die Unreal-Fassung.
 - Lehre: Bei „es ploppt“ nicht nur den Umschaltpunkt messen, sondern die ganze Annäherung ansehen.
+
+### Nachtrag: Kein Haus wie das andere (2026-12-23)
+- Nutzer: „Wäre aber schon schön, wenn jedes Haus ein bisschen anders aussieht, zumindest Anordnung der Fenster oder Größe oder Dachfarbe oder Holzfarbe. Also muss ja nicht alles super unique sein, aber doch eine gewisse echte Varianz wäre schon schön.“
+- Statt acht Grundtypen gibt es 73 Hausnetze mit anderen Fenstern, Dächern, Anbauten, Holz-, Putz-, Laden- und Türfarben, dieselben für Unreal und Browser. Gleiche Häuser stehen auf WP 6 mindestens 74 m auseinander, auf WP 7 38 m und auf WP 5 702 m. Türen, Wege und Stoßkreise bleiben unverändert.
+- Technik: Alle Häuser einer 300-m-Kachel werden beim Start zu einem Netz zusammengefasst. Mehr Bauformen kosten dadurch keine zusätzlichen Zeichenaufrufe. Das Szenenpaket wächst von 6,9 auf 8,5 MB.
