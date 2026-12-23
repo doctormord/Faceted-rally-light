@@ -1,6 +1,6 @@
 # Handover
 
-Stand: 2026-12-20. Zum Weitermachen: dieses Dokument, dann `backlog.md`. Arbeitsregeln in `../CLAUDE.md`.
+Stand: 2026-12-23 (Spiel), 2026-12-20 (Optik, CAD: neuere Einträge in `history.md`). Zum Weitermachen: dieses Dokument, dann `backlog.md`. Arbeitsregeln in `../CLAUDE.md`.
 
 ## Wo das Projekt steht
 
@@ -13,7 +13,7 @@ Stand: 2026-12-20. Zum Weitermachen: dieses Dokument, dann `backlog.md`. Arbeits
 **Wärme.** Begrenzender Punkt ist der Reflektor-Hotspot unter der LED: verchromtes ASA ~20 W (Stand) / ~35 W (25 km/h), alu-bedampftes ASA ~45 / ~80 W. Darüber Aluminium-Reflektor. Kühlkörper allein trägt ~54 W im Stand bis ~240 W bei 100 km/h. Annahme 35 % der el. Leistung als Licht (~105 lm/W, nicht gemessen).
 
 **Werkzeuge.** Alle vier laufen (`python3 -m http.server`, dann `tools/<name>/`):
-- `rally-game`: Nachtrally, zuletzt Grafik-Überarbeitung, 9-Layer-Motorsound, Trabant-Profil. Leistung nur in Dreiecken/Zeichenaufrufen gemessen, **nicht auf einem echten Handy** – Rückmeldung des Nutzers steht aus.
+- `rally-game`: Nachtrally mit lebendiger Welt (Stand 2026-12-23): sieben Autoprüfungen aus den Daten der Unreal-Fassung, Wetter und Tageszeit, Schäden, Besatzung, Geräusche mit Ort, Leuchtentest, freie Kamera, Selbstfahrt als Testpaket. Grafikstufen Mobil, Mittel (Handy), Hoch. Alle Tricks und Lehren: letzter Abschnitt in `history.md`. **Offen:** Bildrate nach den letzten Änderungen auf dem S26, Klang nach Gehör.
 - `light-test-track`: v15b Standard (`own15`), v14 auswählbar. `reflector-sim`: v15b (Tabellen + 3D-Modell mit Deckel), Erzeugung `optics/beams_v15b.py`, `optics/export_glb_v15b.py`. Alle drei Werkzeuge nutzen dieselbe Weichzeichnung (σ 0,3° v / 1,2° h).
 - `sound-generator`: Original des Nutzers, unverändert.
 

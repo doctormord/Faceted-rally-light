@@ -160,3 +160,106 @@ Append-only. Neue Einträge unten anhängen. Frühere Phasen sind aus dem Chatve
 
 ### Kühlkörper „Hahnenkamm“ (2026-12-22)
 - Nutzer: „mache die kühlfinnen vorne angerundet und auch hinten minimal mit abrundung. quasi optisch wie ein hahnenkamm“. Rippen vorn R 24, hinten R 5; dünne Stege an zwei Schraubenköpfen entfernt. Rechnerisch rund 6 % weniger Kühlleistung (`thermal.py`-Modell).
+
+## Nachtrally: lebendige Welt im Browser (2026-12-23)
+
+Dieser Abschnitt ist zugleich **Orientierung für neue Projekte**: erst die Vorgaben des Nutzers, dann alle Tricks in der Reihenfolge, in der sie dazukamen, dann die Fehlgriffe und die Regeln, die daraus folgen. Zahlen sind gemessen, wenn nicht anders vermerkt. „S26“ ist das Handy des Nutzers (Galaxy S26, Chrome).
+
+### Was der Nutzer vorgegeben hat (der Reihe nach)
+1. **Zielbild:** nasse Waldstraße, Schlamm, Publikum mit Fackeln, detaillierte Autos. Daraus entstand eine Unreal-Fassung für den PC. Die Browser-Fassung bekommt dieselben Ideen und ist das schnelle Anschauungsmodell dafür. Maßstab fürs Bild ist der PC, „aber das s26 hat schon bumms“.
+2. **Griffigkeit:** Die erste Unreal-Fassung war viel zu rutschig. Gewünscht: nass, trocken, Regen, Schnee.
+3. **Licht und Bedienung:** Lampen, Rück- und Bremslicht genau in den Gläsern, beim Subaru nicht rund. Lampenwahl mit Umschalt auch rückwärts. Handschaltung. Freie Kamera mit Höhe, Winkel, Abstand, Helligkeit. Foto. Leuchtentest aus Fahrersicht oder Hubschrauber. Meterskala. Tiere abschaltbar. Fahrwerk überarbeiten.
+4. **Strecken:** Steppe mit Felsdurchfahrt, Häusern, Tankstelle. Kein abruptes Streckenende. Neue Prüfungen: klassisches Bergrennen, Serpentinen bergab zum Dorf am See mit halboffener Galerie, Küste. Dämmerung und Nacht. Stimmung wie Ridge Racer, Forza, Alpen, San Marino.
+5. **Leben:** Flugzeug, Zeppelin, Schornstein, Merch, kleine Tiere, Leute im Alltag, abgesperrte Kreuzungen mit Ampel, Mittelinsel, Maut, Wasserfall, Steppenläufer, Lagerfeuer, Party mit Lichtern, Musik, leise Naturgeräusche, „alles macht Geräusche“, Nebelbank, dynamisches Wetter, Gewitter, halber Baum, Furten mit Gischt, Besatzung mit Ragdoll, Schadensmodell, Auspuffqualm. Dazu: „Nicht nur was raus picken, alles kommt auf die Liste.“
+6. **Schaden und Belag:** krumme Räder, weniger Leistung, kaputtes Licht, hörbarer Motorschaden. Belag darf überall und mehrfach wechseln, mit verschmiertem Dreck auf dem Asphalt.
+7. **Glaubwürdigkeit:** Felsen müssen in die Natur passen. Kulisse braucht einen Zusammenhang (Festival statt einzelner Bühne), Bohrinsel raus, Schlaglöcher am Rand und kaputter Asphalt. Immer an der Wirklichkeit prüfen.
+8. **Test auf dem S26:** Vorderräder drehen sich nicht, kein Reset-Knopf, Layout passt nicht, Rückwärtsgang tut nicht, „Auto kippt auch sehr leicht … Zug druckstufe?“. Idee des Nutzers: Bildrate gegen den Streckenfortschritt protokollieren, „um zu sehen wo es hakt“.
+9. **Schnee im Wald** („der endgegner“): stellenweise ganz dunkel, und unterwegs sprang die Auflösung.
+10. **Selbstfahrt:** Der Rechner fährt, der Nutzer schaut zu, unterwegs entstehen Bilder. Nur auf Wunsch (Haken), daraus kann ein Testpaket werden, auch für Unreal.
+11. **Alte Arcade-Tricks:** weniger Flocken bei Tempo, Nebel in der Ferne zum Verdecken, Streckenführung begrenzt die Polygone (Daytona USA, Sega Rally).
+
+### Tricks der Reihe nach
+
+**A. Welt und Daten**
+1. **Eine Datenquelle für zwei Engines.** `src/szene_bauen.py` wandelt die Unreal-Daten (Strecken, Gelände, Bauten, Netze, Himmel) in `szene_bundle.js`. So sehen beide Fassungen gleich aus, und eine Änderung an der Strecke wirkt in beiden.
+2. **Klein verpacken:** Höhenraster als Differenzen, Ganzzahlen statt Kommazahlen, gzip, dann Base64 als Skriptdatei. Sieben Strecken samt Netzen sind 6,3 MB und starten auch per Doppelklick ohne Webserver.
+3. **Netze beim Umwandeln vereinfachen:** Figuren und Felsen über ein Punktraster zusammenlegen; beim Laub nur einen Teil der Blätter behalten und diese vergrößern.
+4. **Gelände in drei Stufen:** fein an der Straße, Raster bis 95 m, grob bis zum Rand. Die gröberen Ränder liegen etwas tiefer, dann gibt es keine Spalten.
+5. **Belag, Dreck und Wassertiefe als Werte je Meter.** Ein Material zeichnet Schotter, Staub und Asphalt, die Reibung liest dieselben Werte. Belagwechsel kosten deshalb keine neuen Materialien.
+6. **Instanzgruppen in 300-m-Kacheln**, Sichtweite nach Größe des Gegenstands. Bei Bewuchs werden wenige Gruppen laufend mit dem gefüllt, was die Kamera sieht; fern reicht eine Kugel mit Stamm.
+
+**B. Bild**
+7. **Nässe, Schnee und Zeit als gemeinsame Werte aller Oberflächen.** Wetter wechselt stufenlos in 14 s, ohne Shader neu zu bauen.
+8. **Spiegelanteil im Alphakanal** des Hauptbilds: nur nasse Flächen lösen die Spiegelung im Bildraum aus. Findet der Strahl nichts, bleibt die Himmelsspiegelung.
+9. **Lichtkegel im Dunst** mit der Schattenkarte der Scheinwerfer verdecken, sonst leuchtet der Dunst durch Bäume.
+10. **Feste Zahl echter Lichtquellen.** Die nächsten Lampen werden reihum aus einem Vorrat belegt. Eine wechselnde Anzahl würde neue Shader und damit Ruckler erzeugen.
+11. **Ein Teilchenvorrat für alles** (Rauch, Dampf, Gischt, Flammen, Funken), vom Scheinwerfer angestrahlt.
+12. **Schneenacht aufhellen:** Schnee und tiefe Wolken werfen Licht zurück. Grundlicht × 2,6, dazu Aufhellung vom Boden und hellerer Dunst. Vorher waren Stellen im Wald schwarz.
+
+**C. Auto**
+13. **Räder aus dem fertigen Modell lösen:** zusammenhängende Teile in Radgröße suchen, je Rad eine eigene Gruppe. Jetzt drehen und lenken sie, ohne das Modell in einem Programm zu bearbeiten.
+14. **Leuchtende Gläser in echter Form:** die Dreiecke der Gläser direkt aus Modell und Textur nehmen, je Seite ein Material. So kann auch nur eine Seite kaputtgehen.
+15. **Aufgemalte Scheiben ausschneiden:** Dreiecke im Scheibenbereich entfernen, dünnes Glas davor, dunkle Innenseite, einfacher Innenraum mit Käfig.
+16. **Besatzung an gedämpften Federn:** Oberkörper und Kopf folgen Kurven, Bremsen und Landungen, nach harten Treffern hängen sie kurz schlaff im Gurt. Sieht fast wie eine Ragdoll aus und kostet nichts.
+17. **Beulen:** Punkte um den Treffer nach innen drücken. Netz vorher kopieren, sonst haben alle Autos die Beule.
+18. **Schadensmodell mit wenigen Werten von 0 bis 1** (Rad, Lenkung, Motor, Kühler, Getriebe, Dämpfer, Reifen, Licht), die auf Fahrphysik, Bild und Ton wirken. Ein Licht bleibt immer.
+
+**D. Fahrwerk**
+19. **Zugstufe rund doppelt so hart wie Druckstufe**, beide bei hoher Geschwindigkeit nachgiebiger.
+20. **Reifen und Achse folgen dem Boden verzögert** (40 rad/s). Vorher war die 14-cm-Bankettkante ein Sprung in einem Rechenschritt und erzeugte Radlasten bis 431 kN. Wanken bei 90 km/h über die Kante: 40° → 6,3°.
+21. **Anschlagpuffer, der Energie schluckt** und nur 8 % zurückgibt (siehe Fehlgriffe).
+
+**E. Bedienung auf dem Handy**
+22. **Finger an den Knopf binden** (`setPointerCapture`). Der Rückwärtsgang ging nicht, weil beim Wechsel der Beschriftung auf „R“ das berührte Element verschwand und der Browser „losgelassen“ meldete.
+23. **Eigene Kamera im Hochformat** (höher, weiter hinten), kompakte Anzeigen, Reset-Knopf.
+
+**F. Messen**
+24. **Bildrate gegen den Weg protokollieren:** je 10 m Mittel, längstes Bild, Rechenzeit, Dreiecke, Auflösung. Damit ließ sich jeder Ruckler einer Stelle und einer Ursache zuordnen. Das war die nützlichste Einzelidee des Tages und kam vom Nutzer.
+25. **Leuchtentest** mit Lux-Tafeln auf dem geradesten Streckenstück, Meterskala, Hubschrauberblick.
+26. **Selbstfahrt:** fährt gewählte Strecken, wechselt die Kamera, macht alle 400 m, an besonderen Orten und bei niedriger Bildrate ein Foto, misst die Helligkeit je Foto, erkennt Festhängen, speichert Bilder und Protokoll. Zählt nicht als Bestzeit. Die Feldnamen sind mit der Unreal-Fassung abgestimmt.
+
+**G. Tempo**
+27. **Vorwärmen im Countdown:** einmal alles zeichnen, auch was hinter der Kamera liegt. Danach entstehen unterwegs keine neuen Shader, Texturen oder Netze mehr. Vorher bis 108 ms je Ruckler auf dem S26.
+28. **Auflösung unterwegs nur senken, nie erhöhen.** Jede Änderung legt alle Bildpuffer neu an und kostet auf dem S26 selbst rund 70 ms. Gesenkt wird erst nach zwei schwachen Messfenstern, erhöht erst beim nächsten Start.
+29. **Gleichmäßige 60 statt schwankender 70 bis 110 Bilder** auf 120-Hz-Displays, 120 als Schalter.
+30. **Schatten im Takt:** Lampenschatten jedes zweite Bild, Sonnenschatten nur alle 7 m Weg, unter dem Auto ein weicher Ersatzschatten. Reichweite der Lampenschatten auf dem Handy 110 m.
+31. **Kürzere Detailstufen auf dem Handy**, auch bei „Hoch“. Größter Einzelgewinn: WP 3 im Schnee von rund 3,5 auf 1,6 Mio. Dreiecke im Mittel (zusammen mit 30; der alte Wert stammt aus dem Handy-Protokoll, der neue aus dem Prüflauf am Rechner).
+32. **Sichtkarte (Daytona-Trick, gerechnet statt gebaut):** Für alle 50 m Strecke steht fest, welche 64-m-Felder hinter Kuppen und Hängen verschwinden. Rechnet beim Laden in 23 bis 137 ms.
+33. **Nebelgrenze:** Hinter der Sichtweite des Dunstes wird nichts gezeichnet (Schnee rund 230 m, nie unter 170 m).
+34. **Weniger Flocken bei Tempo:** auf dem Handy die Hälfte, mit der Geschwindigkeit bis 65 % weniger. Bei Fahrt fallen sie als Striche ohnehin mehr auf. Gewinn nicht einzeln gemessen.
+
+Wirkung von 32 und 33 zusammen, mittlere Dreiecke in Mio. (Handy-Einstellungen):
+
+| Strecke | Zustand | ohne | mit | Ersparnis |
+|---|---|---|---|---|
+| WP 3 Kehrenhatz | Schnee, Hoch | 1,77 | 1,60 | 10 % |
+| WP 1 Schwarzwald | Schnee, Hoch | 1,45 | 1,40 | 3 % (Spitze 22 %) |
+| WP 5 Bergrennen | Schnee, Hoch | 0,73 | 0,51 | 30 % (Spitze 43 %) |
+| WP 5 Bergrennen | klar, Hoch | 0,89 | 0,79 | 11 % |
+| WP 6 Seeserpentinen | nass, Mittel | 1,04 | 0,89 | 14 % |
+| WP 4 Steppe | Mittel | 0,30 | 0,28 | 7 % |
+| WP 7 Küste, WP 3 klar | | 0,68 / 1,21 | 0,69 / 1,21 | keine |
+
+Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (Kurve und Kuppe vor jedem teuren Abschnitt). Bei fertigen Strecken bringen Detailstufen und Schatten mehr.
+
+**H. Ton**
+35. **Geräusche mit Ort:** Die neun lautesten Quellen laufen, Pegel nach Entfernung, Richtung über Stereo, Dopplereffekt bei Flugzeug und Zeppelin, Donner verzögert nach Entfernung. Eigene Datei, die nach dem Menü lädt.
+
+### Fehlgriffe, aus denen man lernt
+- **Trampolin:** Nur die Radlast zu begrenzen machte aus Landungen 6 m hohe Hüpfer. Begrenzen heißt, Energie irgendwo zu vernichten.
+- **Auflösung automatisch hochdrehen** erzeugte die Ruckler, die sie verhindern sollte.
+- **Einzelner Fehler, viele Symptome:** Sichtbarkeit der Räder hing an der Kameranummer; mit neuen Kameras fehlten sie. Auf „nicht Fahrersicht“ prüfen, nicht auf „Kamera 0“.
+- **Links und rechts:** Räder, Lampen und Schaden zählten verschieden. Achsen und Reihenfolge einmal festlegen und aufschreiben.
+- **Kulisse ohne Grund** (Bohrinsel, einzelne Bühne, freie Felswand) fällt sofort als falsch auf.
+
+### Regeln für das nächste Projekt
+1. Messanzeige und Protokoll gegen den Fortschritt am ersten Tag einbauen.
+2. Früh auf dem echten Gerät testen. Alles hier Gemessene am Rechner war dort nur die halbe Wahrheit.
+3. Selbstfahrt früh bauen: sie prüft jede Strecke, jedes Wetter und liefert Bilder.
+4. Strecken gleich mit Sichtbegrenzung entwerfen.
+5. Erst Ruckler (einzelne lange Bilder) beseitigen, dann die mittlere Bildrate. Ruckler stören mehr.
+6. Wünsche vollständig als Liste führen, nicht auswählen.
+
+### Geprüft und offen
+- Geprüft im Browser ohne Grafikkarte: Selbstfahrt auf allen sieben Strecken, davon Wald, Kehren und Berg im Schnee. Immer im Ziel, nie festgehangen, keine Einschläge, alle Fotos hell genug. Vorher S26-Protokolle: WP 2 „Mittel“ 60 fps im Mittel mit 12 Rucklern; WP 3 „Hoch“ im Schnee 50 bis 55 fps, nach Absenken der Auflösung etwa 70.
+- Offen: Bildrate nach den Änderungen auf dem S26 und auf dem PC, Klang nach Gehör, Gegner, eigene Spuren im Schnee.

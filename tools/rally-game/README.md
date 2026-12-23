@@ -3,10 +3,12 @@
 Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamps.json`). Eine Datei (`index.html`), three.js 0.170 vom CDN.
 
 - Fahrzeuge: Rallyeauto (Allrad, 1420 kg) / Trabant 800 RS (Frontantrieb, 720 kg, bei Motorwahl „Trabant“), Downhill-Bike
-- Prüfungen: WP1–3 Wald, WP4 Steppe, zwei Bike-Trails; Nacht/Dämmerung, Klar/Regen/Schnee
-- Tasten: ←→ lenken, ↑ Gas, ↓ Bremse/rückwärts, Leer Handbremse, H Fernlicht, L Lampe wechseln, C Kamera, R zurücksetzen, M Musik, Esc Menü
+- Prüfungen: WP1–3 Wald, WP4 Steppe, WP5 Bergrennen, WP6 Seeserpentinen, WP7 Küste, zwei Bike-Trails; fünf Tageszeiten und wechselndes Wetter mit Regen, Schnee und Gewitter
+- Tasten: ←→ lenken, ↑ Gas, ↓ Bremse/rückwärts, Leer Handbremse, H Fernlicht, L Lampe, C Kamera, T Tageszeit, N Wetter (mit Umschalt jeweils rückwärts), G Handschaltung (E hoch, Q runter), F freie Kamera, B Leuchtentest, V Meterskala, P Foto, R zurücksetzen, M Musik, Esc Menü
 - Menü „Motor & Sound“: 4 Motoren, Turbo Surge/BOV, Hörposition, Leistung, ALS, 9-Kanal-Mixer, Simulationstaster
-- Grafik „Hoch“/„Mobil“ (Mobil ist auf Touch-Geräten voreingestellt)
+- Grafik „Mobil“, „Mittel“ (auf Touch-Geräten voreingestellt), „Hoch“
+- Selbstfahrt (Menü): fährt gewählte Prüfungen allein, macht Fotos und führt ein Bildraten-Protokoll
+- `szene_bundle.js` (Strecken, Bauten; gebaut mit `src/szene_bauen.py`) und `klang_bundle.js` (Geräusche, Besatzung; `src/klang_bauen.py`). Die Quelldaten stammen aus der Unreal-Fassung und liegen nicht im Repo.
 
 `src/rally_dsp.js` (Motor-DSP aus dem Soundgenerator) und `src/engine_sim.js` (Demo-Fahrlogik fürs Sound-Menü) sind in `index.html` eingebettet; bei Änderungen beide Stellen pflegen.
 
