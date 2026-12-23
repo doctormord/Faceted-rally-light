@@ -7,14 +7,14 @@ const cl=(o,m,sc)=>{const n=o.isInstancedMesh?new T.InstancedMesh(o.geometry,m,o
 G.scene.updateMatrixWorld(true);const Q=[],frei=[];let feld=null;const Zi=[];const haken=(n,z)=>{n.onBeforeRender=()=>{if(z.da){n.q=null;return}n.q=frei.pop()||gl.createQuery();gl.beginQuery(gl.ANY_SAMPLES_PASSED,n.q)};n.onAfterRender=()=>{if(n.q){gl.endQuery(gl.ANY_SAMPLES_PASSED);Q.push([n.q,z]);n.q=null}};z.n.push(n)};
 const key=(a,c)=>a+Math.round(c.x)+','+Math.round(c.z);
 for(const c of W.chunks){c.base.forEach(m=>cl(m,M0,A));const z={k:key('c',c),c,n:[],r:75};c.base.forEach(m=>haken(cl(m,Z0,B),z));Zi.push(z)}
-for(const c of W.laubk){const z={k:key('l',c),c,n:[],r:c.r};haken(cl(c.ims[1],Z1,B),z);haken(cl(c.ims[2],Z2,B),z);z.laub=1;Zi.push(z)}
+for(const c of W.laubk){const z={k:key('l',c),c,n:[],r:c.r};haken(cl(c.ims[1],Z1,B),z);haken(cl(c.ims[2],Z2,B),z);(c.kern||[]).forEach(m=>{cl(m,M0,A);haken(cl(m,Z0,B),z)});z.laub=1;Zi.push(z)}
 for(const c of W.mch||[]){if(c.weit>1500||c.r>160)continue;const z={k:key('m',c)+','+Math.round(c.r),c,n:[],r:c.r};haken(cl(c.im,Z0,B),z);Zi.push(z)}
 let bo=0;for(const o of W.group.children)if(o.isMesh&&!o.isInstancedMesh&&o.geometry.attributes.position.count>5000&&!(W.mch||[]).some(c=>c.im===o)&&!o.material.transparent){cl(o,M0,A);bo++}
 const N=512,rt=new T.WebGLRenderTarget(N,N),cam=new T.PerspectiveCamera(92,1,0.3,900);
 window.__zi=Zi;window.__info=[Zi.length,new Set(Zi.map(z=>z.k)).size,tr.N,bo].join(' ');
 window.__pos=async i=>{const s=Math.min(tr.N-1,i*12);for(const z of Zi)z.da=0;const nxx=Math.cos(tr.H[s]),nzz=Math.sin(tr.H[s]);
 for(const [q,h] of [[-2.4,1.2],[2.4,2.6],[0,4.2]]){const x=tr.X[s]+nxx*q,z0=tr.Z[s]+nzz*q,y=tr.Y[s]+h;cam.position.set(x,y,z0);
-for(const z of Zi){const d=Math.hypot(z.c.x-x,z.c.z-z0);const vis=d-z.r<720;z.n.forEach((n,j)=>n.visible=vis&&!z.da&&(!z.laub||(d-z.r<140)===(j===0)))}
+for(const z of Zi){const d=Math.hypot(z.c.x-x,z.c.z-z0);const vis=d-z.r<720;z.n.forEach((n,j)=>n.visible=vis&&!z.da&&(!z.laub||j>1||(d-z.r<140)===(j===0)))}
 R.setRenderTarget(rt);for(let k=0;k<4;k++){cam.rotation.set(0,k*Math.PI/2-tr.H[s],0);cam.updateMatrixWorld();R.autoClear=true;R.render(A,cam);R.autoClear=false;R.render(B,cam);R.autoClear=true}R.setRenderTarget(null);gl.flush();
 await new Promise(r=>setTimeout(r,0));for(const [q,z] of Q){let w=0;while(!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)&&w++<400)await new Promise(r=>setTimeout(r,2));if(w>=400||gl.getQueryParameter(q,gl.QUERY_RESULT))z.da=1;frei.push(q)}Q.length=0}
 const b=[];Zi.forEach((z,j)=>{if(z.da)b[j>>3]=(b[j>>3]||0)|1<<(j&7)});return Array.from({length:Math.ceil(Zi.length/8)},(_,j)=>b[j]||0)}},id);

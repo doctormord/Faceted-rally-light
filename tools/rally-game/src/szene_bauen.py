@@ -9,7 +9,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 Q, AUS = sys.argv[1].rstrip('/') + '/', sys.argv[2]
-WPS = ('wald', 'kamm', 'kehre', 'steppe', 'berg', 'see', 'kueste')
+WPS = tuple(sys.argv[3].split(',')) if len(sys.argv) > 3 else ('wald', 'kamm', 'kehre', 'steppe', 'berg', 'see', 'kueste')   # drittes Argument: nur diese Strecken (danach mit szene_tausch.py einsetzen)
 WEG = {'SM_Bohrinsel', 'SM_Tafel', 'trabant', 'SM_Flamme'}
 F = json.load(open(Q + 'bauten/leben_farben.json')); HI = json.load(open(Q + 'himmel/himmel.json'))
 EXT = dict(Beton=[.16, .155, .145], Metall_weiss=[.55, .55, .56], Metall=[.09, .095, .11], Rot=[.42, .012, .015], Gummi=[.012, .012, .013], Putz=[.42, .36, .27], Fenster_dunkel=[.02, .025, .035], Holz=[.11, .062, .032], Holz_hell=[.24, .155, .085], Dach=[.14, .035, .025], Ziegel=[.2, .07, .045], Tuer=[.06, .033, .018], Blech=[.3, .31, .32], Stroh=[.42, .3, .1], Reflex=[.7, .1, .03], Fels=[.24, .18, .115], Fels_grau=[.10, .10, .105], Zelt=[.6, .59, .56], Absperr=[.6, .1, .05], Fell=[.2, .11, .05], Auge=[.01, .01, .01], Horn=[.2, .15, .1])
@@ -50,10 +50,12 @@ def laub(P, N, U, I, anteil, gross, R):
     ja = R.random(k) < anteil; z = np.stack([np.bincount(lab, P[:, j], k)/np.bincount(lab, minlength=k) for j in range(3)], 1); P = z[lab] + (P - z[lab])*gross
     I = I[ja[lab[I[:, 0]]]]; b = np.unique(I); neu = np.zeros(n, int); neu[b] = np.arange(len(b)); return P[b], N[b], U[b], neu[I]
 
-LAUBWERK = {'SM_Pinie_a': (.075, 3.4), 'SM_Pinie_b': (.075, 3.4), 'SM_Zypresse_a': (.08, 3.2), 'SM_Zypresse_b': (.08, 3.2), 'SM_Laubbaum': (.09, 3.2), 'SM_Macchia': (.09, 3.0), 'SM_Oleander_rosa': (.09, 3.), 'SM_Oleander_weiss': (.09, 3.), 'SM_Alpenrose': (.09, 3.), 'SM_Bougainvillea': (.09, 3.2), 'SM_Baum_halb': (.2, 2.2), 'SM_Laeufer': (.12, 1.6)}
+LAUBWERK = {'SM_Pinie_a': (.075, 3.4), 'SM_Pinie_b': (.075, 3.4), 'SM_Zypresse_a': (.08, 3.2), 'SM_Zypresse_b': (.08, 3.2), 'SM_Laubbaum': (.09, 3.2), 'SM_Macchia': (.09, 3.0), 'SM_Oleander_rosa': (.09, 3.), 'SM_Oleander_weiss': (.09, 3.), 'SM_Alpenrose': (.09, 3.), 'SM_Bougainvillea': (.09, 3.2), 'SM_Baum_halb': (.2, 2.2), 'SM_Laeufer': (.12, 1.6), 'SM_Olive_a': (.055, 3.9), 'SM_Olive_b': (.055, 3.9), 'SM_Rebzeile_a': (.075, 2.4), 'SM_Terrakotta': (.15, 2.4)}
+SCHLANK = {'SM_Rebzeile_a': ('Holz_grau', 'Rinde')}   # nur das Laub: Pfosten und dichter Kern kommen aus SM_Rebzeile_einfach
 def netz(name, f, sprosse=''):
     R = np.random.default_rng(len(name)); S = {}
     for m, P, N, U, I in lies(f):
+        if m in SCHLANK.get(name, ()): continue
         if m == 'Fels' and 'Schlucht' not in f and 'Bogen' not in f: m = 'Fels_grau'
         if name in LAUBWERK and (m.startswith(('Laub', 'Bluete')) or m == 'Stroh'):
             a, g = LAUBWERK[name]
@@ -105,9 +107,12 @@ def strecke(id):
         if n in WEG: continue
         s = b['skala']; s = s if isinstance(s, list) else [s]*3; dz = z - float(h(np.array([x]), np.array([y]))[0]); w = baum.query((x, y))[0]
         bau[n].append([round(x, 2), round(z, 2), round(y, 2), round(b['yaw'], 1), round(b.get('neig', 0), 1), round(s[0], 3), round(s[2], 3), round(s[1], 3), round(dz, 2) if abs(dz) < 1.2 and w < 14 and not n.startswith(('Fels', 'Fall', 'Neben', 'Galerie')) else None])
+    for gr in W['gruppen']:   # Rebzeilen: 8-m-Stücke, in Kacheln zusammengefasst
+        if gr['name'].startswith('SM_Rebzeile'):
+            for t in D[gr['ab']:gr['ab'] + gr['anzahl']]: bau['SM_Rebzeile_einfach'].append([round(float(t[0])/100, 2), round(float(t[2])/100, 2), round(float(t[1])/100, 2), round(float(t[3]), 1), round(float(t[4]), 1), 1, round(float(t[8]), 2), 1, None])
     art = {}
     for gr in W['gruppen']:
-        n = gr['name']; a = 0 if 'Hemlock' in n else {'SM_Laubbaum': 2, 'SM_Pinie_a': 3, 'SM_Pinie_b': 4, 'SM_Zypresse_a': 5, 'SM_Zypresse_b': 6, 'SM_Macchia': 7, 'SM_Oleander_rosa': 8, 'SM_Oleander_weiss': 9, 'SM_Alpenrose': 10}.get(n)
+        n = gr['name']; a = 0 if 'Hemlock' in n else {'SM_Laubbaum': 2, 'SM_Pinie_a': 3, 'SM_Pinie_b': 4, 'SM_Zypresse_a': 5, 'SM_Zypresse_b': 6, 'SM_Macchia': 7, 'SM_Oleander_rosa': 8, 'SM_Oleander_weiss': 9, 'SM_Alpenrose': 10, 'SM_Rebzeile_a': 12, 'SM_Rebzeile_b': 12, 'SM_Olive_a': 13, 'SM_Olive_b': 14}.get(n)
         if n == 'Frost_DeadTree': a = 1
         if n.startswith('Frost_Rock'): a = 11
         if a is not None: art.setdefault(a, []).append(D[gr['ab']:gr['ab'] + gr['anzahl']])
@@ -117,7 +122,9 @@ def strecke(id):
         if a == 0: ja = (w < 95) | (np.random.default_rng(3).random(len(T)) < (.55 if J.get('land') else .3))   # fern ausgeduennt
         if a in (7, 8, 9, 10): ja = w < 120
         if a == 11: ja = (w < 150) & (T[:, 6] > .7)
-        T = T[ja]; pfl += [np.c_[np.round(T[:, 0]/100*32), np.round(T[:, 2]/100*32), np.round(T[:, 1]/100*32), np.full(len(T), a)*256 + np.clip(np.round(T[:, 6]*40), 0, 255), np.round(T[:, 3] % 360*100)]]
+        T = T[ja]
+        if a == 12: T = T.copy(); T[:, 6] = np.clip((T[:, 4] + 16)*8, 0, 255)/40   # statt der Größe die Längsneigung
+        pfl += [np.c_[np.round(T[:, 0]/100*32), np.round(T[:, 2]/100*32), np.round(T[:, 1]/100*32), np.full(len(T), a)*256 + np.clip(np.round(T[:, 6]*40), 0, 255), np.round(T[:, 3] % 360*100)]]
     pfl = np.concatenate(pfl)
     K = B['kreise']
     li = [[round(l['x']/100, 1), round(l['z']/100, 1), round(l['y']/100, 1), l['cd'], *l['farbe'], round(l['radius']/100, 1)] for l in B['lichter']]
@@ -131,7 +138,7 @@ def strecke(id):
         e['fern'] = dict(n=n, r=r, lo=float(y.min()), y=lege(np.round((y - y.min())*20).astype('<u2')))
     print(id, 'Bauten', sum(map(len, bau.values())), 'Pflanzen', len(pfl), 'Kreise', len(K), 'Lichter', len(li), 'Loecher', len(loch)); return e
 
-T = {i: strecke(i) for i in WPS}; namen = sorted({n for t in T.values() for n in t['bau']} | {'SM_Pinie_a', 'SM_Pinie_b', 'SM_Zypresse_a', 'SM_Zypresse_b', 'SM_Laubbaum', 'SM_Macchia', 'SM_Oleander_rosa', 'SM_Oleander_weiss', 'SM_Alpenrose', 'SM_Flugzeug', 'SM_Zeppelin', 'SM_Schwarm', 'SM_Laeufer', 'SM_Blitz_0', 'SM_Blitz_1', 'SM_Blitz_2', 'SM_Igel', 'SM_Reh_a', 'SM_Reh_b'} | {f'SM_{n}_{k}' for n in ('Hase', 'Fuchs', 'Katze') for k in 'ab'})
+T = {i: strecke(i) for i in WPS}; namen = sorted({n for t in T.values() for n in t['bau']} | {'SM_Pinie_a', 'SM_Pinie_b', 'SM_Zypresse_a', 'SM_Zypresse_b', 'SM_Laubbaum', 'SM_Macchia', 'SM_Oleander_rosa', 'SM_Oleander_weiss', 'SM_Alpenrose', *(n for n in ('SM_Olive_a', 'SM_Olive_b', 'SM_Rebzeile_a') if os.path.exists(Q + f'bauten/{n}.glb')), 'SM_Flugzeug', 'SM_Zeppelin', 'SM_Schwarm', 'SM_Laeufer', 'SM_Blitz_0', 'SM_Blitz_1', 'SM_Blitz_2', 'SM_Igel', 'SM_Reh_a', 'SM_Reh_b'} | {f'SM_{n}_{k}' for n in ('Hase', 'Fuchs', 'Katze') for k in 'ab'})
 NETZE = {}; summe = 0
 for n in namen:
     f = Q + f'bauten/{n}.glb'; orte = [i for i in WPS if os.path.exists(Q + f'strecken/{i}/{n}.glb')]
@@ -139,7 +146,7 @@ for n in namen:
         for i in [i for i in orte if n in T[i]['bau']]: NETZE[f'{i}/{n}'], d = netz(n, Q + f'strecken/{i}/{n}.glb'); summe += d
         continue
     NETZE[n], d = netz(n, f); summe += d
-    if n in LAUBWERK and n not in ('SM_Baum_halb', 'SM_Laeufer', 'SM_Bougainvillea'): NETZE[n + '#fern'], _ = netz(n, f, 'fern')
+    if n in LAUBWERK and n not in ('SM_Baum_halb', 'SM_Laeufer', 'SM_Bougainvillea', 'SM_Terrakotta', 'SM_Rebzeile_a'): NETZE[n + '#fern'], _ = netz(n, f, 'fern')
 bilder = {k: base64.b64encode(open(Q + 'bauten/' + v, 'rb').read()).decode() for k, v in BILD.items()}
 from PIL import Image; import io
 w = Image.open(Q + 'himmel/T_Wolken.png').convert('RGB').resize((512, 512), Image.LANCZOS); b = io.BytesIO(); w.save(b, 'WEBP', quality=82); bilder['Wolken'] = base64.b64encode(b.getvalue()).decode()

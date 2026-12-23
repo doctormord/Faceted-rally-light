@@ -363,3 +363,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Schlaglöcher sind im Schnee zugefahren: 30 % der Tiefe, weiche Ränder.
 - Nutzer: „Manchmal drücken die Rücken und der Po von Fahrer und Beifahrer durch die Sitze“ und die Scheibe wirke wie nicht vorhanden. Der Rücken steckte schon in Ruhe 11 cm in der Lehne. Lehne und Sitzfläche sitzen jetzt hinter und unter den Figuren, nach hinten gibt der Rumpf kaum noch nach. Das Glas spiegelt den Himmel, flach gesehen stärker.
 - Nutzer: kleines Flugzeug mit Banner und nachts ein Feuerwerk bei der Party. Banner 24 x 3 m auf WP 4, 5 und 7, solange es hell ist; Feuerwerk 45 s über den Festivals auf WP 2 und 4, ein einziger Zeichenaufruf. Es beleuchtet die Straße bewusst nicht, damit das Lichtbild der Scheinwerfer vergleichbar bleibt.
+
+### Nachtrag: Neue WP 7, Verdeckung für alle Strecken (2026-12-23)
+- Nutzer: „Wp7 nice, ich hab leider gar nicht soviel von Meer gesehen, vielleicht wegen der Mauer? … doppel spitzkeere wäre iwo nice und doppel Serpentine und bißchen Weinbau und mediterrane finka“. WP 7 ist jetzt 3.886 m lang: Küstenstraße, zwei Serpentinen durch Weinberge auf Schotter zur Finca, Olivenhain, doppelte Spitzkehre zurück ans Meer. Die Mauer ist niedriger und wechselt mit Leitplanke. Aus der Fahrkamera sind im Schnitt 7,8 % Meer im Bild, vorher 0,2 %.
+- Reben: 2.315 Stücke zu 8 m. Pfosten und dichter Kern (152 Dreiecke) stehen in Kacheln, das lose Laub kommt nur in der Nähe dazu und schrumpft mit der Entfernung stufenlos weg.
+- `szene_bauen.py` baut auf Wunsch nur einzelne Strecken, `szene_tausch.py` setzt sie in das vorhandene Bundle ein. Geprüft: Die übrigen sechs Strecken blieben byteweise gleich.
+- Verdeckungsdaten liegen jetzt für alle sieben Strecken vor (139 KB). WP 6 spart an einer geprüften Stelle 45 % der Zeichenaufrufe, die offene Steppe fast nichts.
+- Der Selbstfahrer hat die neue WP 7 je achtmal trocken und im Schnee gelernt: 120 s und 150 s. Vier Kontrollfahrten mit schwankender Bildrate ohne Anstoß. Bestzeit und Geist von WP 7 beginnen neu, weil die Strecke eine andere ist.
