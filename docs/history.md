@@ -347,3 +347,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Neu: Bewegungsunschärfe zum Bildrand, wächst mit dem Tempo und nimmt mit der Entfernung ab (Tiefenbild), damit Sterne und Berge stehen bleiben; das Auto und der Lichtkegel davor bleiben scharf. Feines Kamerazittern aus Tempo und Belag. Bildwölbung 12 % mit passend erweitertem Blickwinkel, die Bildmitte bleibt gleich groß.
 - Gebaut und wieder verworfen: nachregelnde Belichtung, Aufhellung, Farbstich und angehobenes Schwarz. Sie hätten den Vergleich von Scheinwerfern verfälscht, allein das angehobene Schwarz machte dunkle nasse Fahrbahn 5 bis 8 % heller.
 - Gemessen an acht Stellen der Fahrbahn (WP 6 trocken, WP 1 nass) bei Reglerstellung 50 %: höchstens 0,6 % Abweichung, bei 100 % höchstens 2 %.
+
+### Nachtrag: Blaue Wand am See, Ziel 60 Bilder je Sekunde (2026-12-23)
+- Nutzer: „im letzten Drittel eine blaue Wand links hinter den Bäumen die clippt mit Bäumen und Hintergrund“. Stelle: WP 6 bei 3030 bis 3100 m, Blick über den See.
+- Ursache: Die Spiegelung im Bildraum rechnete auch auf weit entferntem Wasser und legte das gespiegelte Ufer zusätzlich über den Dunst. Wo der Suchstrahl endete, brach die Fläche mit harter Kante ab. Jetzt blendet die Spiegelung zwischen 70 und 200 m, am Strahlende und mit der Nebeldichte aus.
+- Nutzer: „solange das Spiel immer mindestens 60fps macht ist alles gut“. Letzte Fahrt auf dem S26 mit Kamerabild (WP 6, Hoch): im Mittel 110, langsamster 10-m-Abschnitt 72,5. Die Auflösung wird jetzt schon unter 55 statt unter 42 Bildern je Sekunde gesenkt, das Protokoll zeigt den Anteil unter 60.
