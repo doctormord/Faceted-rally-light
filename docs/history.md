@@ -465,3 +465,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Messung auf dem S26 (WP 9, Hoch, Abendrot): Auf den letzten 250 m fiel die Bildrate im Mittel auf 59, Tiefpunkt 48, auch bei kleiner Auflösung. Also bremst dort die Menge der Dreiecke, nicht die Bildpunktzahl. Die Leute am Ziel hatten bis zu 870 000 Dreiecke im Bild.
 - Ferne Leute bekommen kürzere Dreieckslisten aus denselben Eckendaten (ab 22, 45 und 80 m). Punkte, die auf etwa denselben Bildpunkt fallen, werden zusammengelegt; Absperrgitter bleiben ausgenommen, weil ihre dünnen Stäbe sonst verschwinden. Am Handy stehen 15 % weniger Leute. Ergebnis bei 6100 m: rund 35 % weniger Dreiecke für das Publikum. Auf dem S26 noch nicht nachgemessen.
 - Auflösung: Sie sinkt während der Fahrt und stieg bisher nur um 0,15 je Fahrt. Jetzt zählt, wie viel Luft gemessen wurde (120 Bilder: von 1,3 auf 1,7 zur nächsten Fahrt), und nach 10 min Pause beginnt das abgekühlte Handy eine Stufe schärfer.
+
+### Nachtrag: einzelne verspätete Bilder auf WP 9 (2026-12-24)
+- S26-Lauf nach der Vereinfachung: letzte 250 m im Mittel 59, Tiefpunkt 55 (vorher 48). Der Rest waren einzelne Bilder mit 25 statt 17 ms, keine dauerhaft langsame Stelle.
+- Alle 7 m wird der Mondschatten neu gezeichnet, und etwa jedes zweite Mal fiel das auf dasselbe Bild wie der Scheinwerferschatten. Jetzt wechseln sie sich ab, und die Pflanzen warten in diesem Bild mit. Schwerstes Bild am Ziel: 3,5 statt 3,8 Millionen Dreiecke. Auf dem S26 noch nicht nachgemessen.
+- Die Auflösung steigt absichtlich nur zwischen den Fahrten: Jede Änderung kostet unterwegs einen Ruckler von etwa 70 ms.
