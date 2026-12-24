@@ -2789,16 +2789,18 @@ function loftBody(C = RALLY_BODY) {
       const l = Math.hypot(sx, sy, sz) || 1; nrm[t*9 + v*3] = sx/l; nrm[t*9 + v*3 + 1] = sy/l; nrm[t*9 + v*3 + 2] = sz/l; } }
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3)); return g;
 }
-const carTex = canvasTex(2048, 1024, (c, W, H) => { const Z = z => (z + 2.06)/4.24*W, Y = y => (1 - (y - 0.2)/1.3)*H;
+const lackTex = gelb => canvasTex(2048, 1024, (c, W, H) => { const Z = z => (z + 2.06)/4.24*W, Y = y => (1 - (y - 0.2)/1.3)*H;
+  const grund = gelb ? '#e89600' : '#1d1f27', linie = gelb ? '#16171d' : '#3df2ff';   // der Gegner ist gelb, damit man ihn nachts und im Schnee erkennt
   // eigene Lackierung: Graphit, weißes Dach, Magenta-Orange-Splitter, Cyan-Linien, Partner-Felder
-  c.fillStyle = '#1d1f27'; c.fillRect(0, 0, W, H);
-  c.fillStyle = '#eef0f4'; c.fillRect(0, 0, W, Y(1.37));   // Dach
-  const gr = c.createLinearGradient(Z(-2), 0, Z(2.1), 0); gr.addColorStop(0, '#ff2d8f'); gr.addColorStop(0.6, '#ff5a3a'); gr.addColorStop(1, '#ffb43d');
+  c.fillStyle = grund; c.fillRect(0, 0, W, H);
+  c.fillStyle = gelb ? grund : '#eef0f4'; c.fillRect(0, 0, W, Y(1.37));   // Dach
+  const gr = c.createLinearGradient(Z(-2), 0, Z(2.1), 0); (gelb ? ['#16171d', '#16171d', '#2a2c35'] : ['#ff2d8f', '#ff5a3a', '#ffb43d']).forEach((f, k) => gr.addColorStop([0, 0.6, 1][k], f));
   const poly = (pts, f) => { c.fillStyle = f; c.beginPath(); pts.forEach(([z, y], i) => i ? c.lineTo(Z(z), Y(y)) : c.moveTo(Z(z), Y(y))); c.closePath(); c.fill(); };
-  poly([[-2.1, 0.55], [-0.9, 0.62], [0.2, 0.95], [2.2, 0.98], [2.2, 0.8], [0.5, 0.72], [-0.6, 0.45], [-2.1, 0.43]], gr);   // Hauptschwung
-  poly([[-2.1, 1.0], [-1.3, 1.02], [-1.0, 0.9], [-2.1, 0.86]], gr);   // Heckklappe/Seite hinten
-  poly([[1.2, 0.98], [1.6, 0.98], [2.2, 0.7], [2.2, 0.62]], '#1d1f27');   // Splitterschnitt
-  c.strokeStyle = '#3df2ff'; c.lineWidth = 7; c.beginPath(); c.moveTo(Z(-2.1), Y(0.41)); c.bezierCurveTo(Z(-0.6), Y(0.42), Z(0.5), Y(0.68), Z(2.2), Y(0.76)); c.stroke();
+  if (gelb) poly([[-1.6, 0.52], [-0.9, 0.62], [0.2, 0.95], [2.2, 0.98], [2.2, 0.8], [0.5, 0.72], [-0.6, 0.45]], gr);   // Heck bleibt frei, damit es von hinten gelb ist
+  else poly([[-2.1, 0.55], [-0.9, 0.62], [0.2, 0.95], [2.2, 0.98], [2.2, 0.8], [0.5, 0.72], [-0.6, 0.45], [-2.1, 0.43]], gr);   // Hauptschwung
+  if (!gelb) poly([[-2.1, 1.0], [-1.3, 1.02], [-1.0, 0.9], [-2.1, 0.86]], gr);   // Heckklappe/Seite hinten
+  poly([[1.2, 0.98], [1.6, 0.98], [2.2, 0.7], [2.2, 0.62]], grund);   // Splitterschnitt
+  c.strokeStyle = linie; c.lineWidth = 7; c.beginPath(); c.moveTo(Z(-2.1), Y(0.41)); c.bezierCurveTo(Z(-0.6), Y(0.42), Z(0.5), Y(0.68), Z(2.2), Y(0.76)); c.stroke();
   c.lineWidth = 4; c.beginPath(); c.moveTo(Z(-2.1), Y(1.06)); c.lineTo(Z(-0.9), Y(1.0)); c.stroke();
   // Schweller und Stoßfänger unten mattschwarz
   c.fillStyle = '#121318'; c.fillRect(0, Y(0.36), W, H);
@@ -2809,10 +2811,10 @@ const carTex = canvasTex(2048, 1024, (c, W, H) => { const Z = z => (z + 2.06)/4.
   // Partnerfelder (erfunden)
   const tag = (z, y, txt, bg, fg, size = 40, w = 0) => { c.font = `italic 900 ${size}px system-ui`; const tw = w || c.measureText(txt).width + 24; c.fillStyle = bg; c.fillRect(Z(z), Y(y) - size, tw, size*1.25); c.fillStyle = fg; c.fillText(txt, Z(z) + 12, Y(y) - size*0.08); };
   tag(-1.25, 0.66, 'FACETTEN-LED', '#eef0f4', '#16171d', 38); tag(1.05, 0.62, '200 W COB', '#16171d', '#3df2ff', 34); tag(-0.45, 0.42, 'KUPFER · HEATSPREADER', '#16171d', '#ffb43d', 30);
-  tag(1.0, 0.92, 'ASA + CHROM', '#16171d', '#eef0f4', 28); c.fillStyle = '#eef0f4'; c.font = '900 44px system-ui'; c.fillText('NACHTRALLY', Z(-0.95), Y(1.13));
+  tag(1.0, 0.92, 'ASA + CHROM', '#16171d', '#eef0f4', 28); c.fillStyle = gelb ? '#16171d' : '#eef0f4'; c.font = '900 44px system-ui'; c.fillText('NACHTRALLY', Z(-0.95), Y(1.13));
   // Fensterrahmen (unter dem Glas dunkel)
   c.fillStyle = '#0d0e12'; c.fillRect(0, Y(1.39), W, Y(0.98) - Y(1.39));
-}, false);
+}, false), carTex = lackTex(false);
 const numTex = canvasTex(256, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.fillStyle = '#fff'; c.beginPath(); c.roundRect(4, 4, 120, 120, 18); c.fill(); c.fillStyle = '#111'; c.font = '900 92px system-ui'; c.textAlign = 'center'; c.fillText('14', 64, 98);
   c.font = 'italic 900 30px system-ui'; c.fillStyle = '#fff'; c.textAlign = 'left'; c.fillText('NACHT', 134, 56); c.fillText('RALLY', 134, 92); }, false);
 const honey = canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#050507'; c.fillRect(0, 0, w, h); c.strokeStyle = '#2a2b33'; c.lineWidth = 2; for (let y = 0; y < h + 8; y += 8) for (let x = 0; x < w + 10; x += 10) { const ox = (y/8) % 2 ? 5 : 0; c.beginPath(); for (let k = 0; k < 6; k++) { const a = k*Math.PI/3; c.lineTo(x + ox + Math.cos(a)*4, y + Math.sin(a)*4); } c.closePath(); c.stroke(); } }, false);
@@ -3166,10 +3168,11 @@ function makeCar() {
     return prepareGLTFCar(GLTF_CACHE.rally, { targetLen: 4.36, rotY: Math.PI, lampZ: 2.15, podY: 0.64, tailX: 0.535, tailY: 0.775, tailZ: -2.09, tailS: [0.38, 0.22], revX: 0.445, revY: 0.68, revZ: -2.095, revS: [0.24, 0.14], isTrabiCar: false });
   }
   return bauAuto(); }
-function bauAuto() {   // selbst gebautes Coupé: Ersatz, solange das Modell lädt, und der Gegner im Duell
-  if (isTrabi()) return makeTrabi();
+function bauAuto(gelb = false) {   // selbst gebautes Coupé: Ersatz, solange das Modell lädt, und der Gegner im Duell
+  if (!gelb && isTrabi()) return makeTrabi();
   const g = new THREE.Group();
-  const paint = carPaint(carTex);
+  const paint = carPaint(gelb ? lackTex(true) : carTex), fluegel = gelb ? new THREE.MeshStandardMaterial({ color: 0xe89600, roughness: 0.35, emissive: 0xe89600, emissiveIntensity: 0.05 }) : null;
+  if (gelb) { paint.emissive.set(0xffffff); paint.emissiveMap = paint.map; paint.emissiveIntensity = 0.05; }   // Hauch Eigenhelligkeit: außerhalb des Lichtkegels nicht schwarz
   const glassM = new THREE.MeshPhysicalMaterial({ color: 0x0a0d14, roughness: 0.03, metalness: 0.4, clearcoat: 1, clearcoatRoughness: 0.02 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x0d0d10, roughness: 0.6 }), satin = new THREE.MeshStandardMaterial({ color: 0x17181d, roughness: 0.32, metalness: 0.35 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xdddddd, roughness: 0.12, metalness: 1 }), pinkM = new THREE.MeshStandardMaterial({ color: 0xff2d8f, roughness: 0.4, metalness: 0.2 });
@@ -3180,8 +3183,8 @@ function bauAuto() {   // selbst gebautes Coupé: Ersatz, solange das Modell lä
   // Heckflügel
   { const sh2 = new THREE.Shape(); sh2.moveTo(0, 0); sh2.bezierCurveTo(0.08, 0.05, 0.3, 0.06, 0.46, 0.0); sh2.bezierCurveTo(0.3, 0.025, 0.1, 0.02, 0, 0);   // Flügelprofil
     const wg = new THREE.ExtrudeGeometry(sh2, { depth: 1.72, bevelEnabled: false }).translate(0, 0, -0.86).rotateY(Math.PI/2);
-    const wing = new THREE.Mesh(wg, satin); wing.position.set(0, 1.27, -1.6); wing.rotation.x = 0.08; g.add(wing);
-    for (const x of [-0.87, 0.87]) { const ep = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.26, 0.5), pinkM); ep.position.set(x, 1.26, -1.84); g.add(ep); }
+    const wing = new THREE.Mesh(wg, fluegel ?? satin); wing.position.set(0, 1.27, -1.6); wing.rotation.x = 0.08; g.add(wing);
+    for (const x of [-0.87, 0.87]) { const ep = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.26, 0.5), fluegel ?? pinkM); ep.position.set(x, 1.26, -1.84); g.add(ep); }
     for (const x of [-0.42, 0.42]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.2, 0.12), satin); st.position.set(x, 1.17, -1.76); st.rotation.x = 0.35; g.add(st); } }
   // Dachhutze, Antenne, Haubenschlitze
   const scoop = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.25, 4, 12).rotateX(Math.PI/2).scale(1.3, 0.45, 1), satin); scoop.position.set(0, 1.47, -0.35); g.add(scoop);
@@ -3401,7 +3404,7 @@ function startStage() {
 // Er fährt die Ideallinie des Selbstfahrers. Sein Tempo richtet sich nach dem Abstand, damit er immer in Sicht bleibt; auf den letzten 900 m fährt er sein eigenes Rennen
 const RV = { an: false, obj: null, s: 0, v: 0, q: 0, dr: 0, aus: 0, vorn: true, tz: null,
   start(tr) { this.an = OPT.veh === 'car' && !!tr.dat && !GS.testAlt && (OPT.gegner === 'alle' || OPT.gegner === 'pass' && tr.T.land === 'pass'); if (this.obj) this.obj.visible = this.an; this.licht.visible = this.an; GS.gpos = null; this.stumm(); if (!this.an) return;
-    if (!this.obj) { this.obj = bauAuto(); this.obj.traverse(o => { o.castShadow = false; }); if (this.obj.userData.cockpit) this.obj.userData.cockpit.visible = false; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    if (!this.obj) { this.obj = bauAuto(true); this.obj.traverse(o => { o.castShadow = false; }); if (this.obj.userData.cockpit) this.obj.userData.cockpit.visible = false; const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
       this.schein = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), color: 0xff0000, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }); for (const b of [-0.55, 0.55]) { const sp = new THREE.Sprite(this.schein); sp.position.set(b, 0.86, -2.2); sp.scale.setScalar(0.95); this.obj.add(sp); } scene.add(this.obj); }
     LERN.lade(tr); AF.linie = AF.ideallinie(tr); AF.profil(); const n = tr.N, D = this.D = new Float32Array(n); this.L = AF.linie; this.V = AF.v;
     // Driftwinkel aus der Krümmung der nächsten Meter: das Heck kommt schon vor dem Einlenken
