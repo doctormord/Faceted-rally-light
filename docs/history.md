@@ -425,3 +425,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Gelernt: Regelmäßige Rillen (Sinus) sahen im Matsch wie Cord aus und flimmerten in der Ferne. Einzelne wandernde Spuren mit gedrehtem Rauschen wirken echt; feine Stollen blenden über `fwidth` aus.
 - Mulden im Schotter hatten graue, stark gewölbte Flächen und sahen wie Steine aus: jetzt erdfarben, flacher und mit 8 bis 38 m Abstand.
 - Kosten im Software-Renderer auf WP 1: 1 bis 5 % längere Bildzeit. Kontrollfahrten auf WP 1 bis 4 und 8 ohne Einschlag, außer auf WP 2 nach Ausweichen vor Rehen; das kam mit der alten Fassung gleich oft vor (je 1 von 8).
+
+### Nachtrag: Gegner ruhig, Publikum, Mauern (2026-12-24)
+- Nutzer: „Das gegnerische Auto, das zittert total beim Lenken … Wahrscheinlich ein sehr instabiler Regelkreis.“ Gemessen: Der Kurs sprang im Mittel um 8,7° je Bild. Ursache war kein Regler, sondern ein Indexfehler: Der ganze Meter kam vom alten, der Bruchteil vom neuen Weg, also ein Sägezahn bei jedem Meter. Dazu lief der Gegner mit der Bildzeit statt mit der Zeit der eigenen Physik (Teilschritte von 1/240 s). Behoben, Linie und Kurs geglättet, Querlage und Driftwinkel als gedämpfte Federn: jetzt 0,003° im Median, 0,09° im 95. Perzentil. Lehre: Zittern zuerst messen, dann erst dämpfen.
+- „Unser Licht überbelichtet dieses Auto so massiv“: Der Lack des Gegners fängt die Helligkeit am Ende des Shaders ab (Farbton bleibt), die Straße ist nicht betroffen.
+- Publikum (`PUB`): auf den letzten 200 m Absperrgitter und immer dichter stehende Leute, etwa ein Viertel Kinder; in Ortschaften Gruppen hinter kurzen Gittern. Erkannt werden Orte an Häusern und Laternen, Plätze an Abhängen, in Bäumen oder Häusern bleiben frei. Je 24 m ein Netz, Hüpfen und Schwanken im Vertexshader, stärker in Autonähe.
+- Mauern, Beton und Tunnel (`BM.mauer`): Flecken, Wasserläufe, Kalk, Moos und Risse aus räumlichem Rauschen in Weltkoordinaten, eigener Ton je Betonteil. Die alle 4 m wiederholte Zeichnung im Netz ist abgeschwächt.
+- Kosten im Software-Renderer: WP 9 auf der Strecke 0 bis 3 %, am Ziel mit rund 500 Leuten 21 bis 24 %. S26 noch nicht gemessen.
