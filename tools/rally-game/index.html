@@ -1755,22 +1755,43 @@ function applyEngineToCar() { if (typeof CAR === 'undefined' || typeof SUS === '
 // =================== Lampen (echte Tabellen aus dem Raytracer / Herstellerangaben) ===================
 class Lamp {
   constructor(d) { this.d = d; const b = atob(d.data), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i);
-    const u16 = new Uint16Array(u8.buffer); this.t = new Float32Array(u16.length); for (let i = 0; i < u16.length; i++) this.t[i] = u16[i]/65535; }
-  sample(h, v) { const d = this.d, fi = (h - d.h0)/d.dh, fj = (v - d.v0)/d.dv; if (fi < 0 || fj < 0 || fi > d.nh - 1 || fj > d.nv - 1) return 0;
+    const u16 = new Uint16Array(u8.buffer); this.t = new Float32Array(u16.length); for (let i = 0; i < u16.length; i++) this.t[i] = u16[i]/65535; if (PKW[d.id]) pkwLampe(this); }
+  sample(h, v) { const w = this.roh(h, Math.max(v, this.d.v0)); // Die Tabellen enden 30° unter der Lampe, am Boden als harter Bogen. Ab 20° (näher als 1,8 m vor der Lampe) läuft das Licht darum weich aus, alles davor bleibt wie gerechnet
+    return v < -20 ? w*Math.exp(-(((v + 20)/11)**2)) : w; }
+  roh(h, v) { const d = this.d, fi = (h - d.h0)/d.dh, fj = (v - d.v0)/d.dv; if (fi < 0 || fj < 0 || fi > d.nh - 1 || fj > d.nv - 1) return 0;
     const i = Math.floor(fi), j = Math.floor(fj), i1 = Math.min(i + 1, d.nh - 1), j1 = Math.min(j + 1, d.nv - 1), a = fi - i, b = fj - j, T = this.t, n = d.nh;
     return (T[j*n + i]*(1 - a) + T[j*n + i1]*a)*(1 - b) + (T[j1*n + i]*(1 - a) + T[j1*n + i1]*a)*b; }
   imax(flux = 3000) { return this.d.cdPerKlm ? this.d.cdPerKlm*flux/1000 : this.d.Imax; }
 }
+// Serienscheinwerfer: glatte Lichtverteilung aus vielen überlappenden Feldern, so wie sie die Segmente eines Reflektors oder einer Linse werfen.
+// Die alte Näherung hatte Knicke in Höhe und Breite, auf der Straße als Ringe und als V zu sehen. Größte Lichtstärke und Lage der Hell-Dunkel-Grenze bleiben.
+// Näherung nach üblichen Werten, keine Messdaten. Feld: [Anteil, Mitte h, Mitte v, Breite h, Breite oben, Breite unten] in Grad
+const PKW = {
+  h7lb:  { hd: 0.20, streu: 0.004, wolke: 0.10, f: [[1, 1.6, -0.9, 5.2, 1.6, 1.9], [0.34, -1.0, -1.8, 11, 2.2, 3.0], [0.13, 1.0, -3.4, 21, 3.0, 4.4], [0.030, 0, -7.5, 27, 4.5, 6.0]] },
+  ledlb: { hd: 0.12, streu: 0.002, wolke: 0.04, f: [[1, 2.2, -0.8, 7.5, 1.6, 1.9], [0.40, 0.5, -1.8, 16, 2.2, 3.0], [0.13, 0, -3.6, 27, 3.0, 4.2], [0.026, 0, -7.5, 32, 4.5, 5.6]] },
+  h7hb:  { hd: 0, streu: 0, wolke: 0.08, f: [[1, 0, -0.4, 3.6, 2.0, 2.2], [0.24, 0, -0.8, 9, 3.4, 3.4], [0.040, 0, -2.6, 20, 4.0, 4.6], [0.007, 0, -7.5, 27, 5.0, 6.0]] } };
+function pkwLampe(L) { const d = L.d, q = PKW[d.id], glocke = x => Math.exp(-0.5*x*x), weich = (x, w) => w*Math.log1p(Math.exp(clamp(x/w, -40, 40)));
+  const h0 = -62, dh = 0.5, nh = 249, v0 = -42, dv = 0.25, nv = 249, t = new Float32Array(nh*nv); let max = 0;
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nh; i++) { const h = h0 + i*dh, v = v0 + j*dv; let I = 0;
+    for (const [a, mh, mv, bh, bo, bu] of q.f) { const x = (h - mh)/bh, y = v - mv; I += a*Math.pow(1 + x*x/3, -2.6)*glocke(y/(y > 0 ? bo : bu)); }
+    I *= 1 + q.wolke*(0.6*Math.sin(h*0.43 + 0.9*Math.sin(v*0.21) + 1.0)*glocke(h/30) + 0.4*Math.sin(h*0.19 - v*0.33 + 2.0));   // Segmente treffen nie ganz gleichmäßig
+    if (q.hd) { const g = -0.36 + 0.27*(weich(h, 0.35) - weich(h - 3.4, 0.5)), o = 1/(1 + Math.exp((v - g)/q.hd)); I = I*o + (1 - o)*q.streu*Math.pow(1 + h*h/500, -2)*glocke(Math.max(0, v)/3.5); }
+    t[j*nh + i] = I; if (I > max) max = I; }
+  for (let i = 0; i < t.length; i++) t[i] /= max; L.t = t; L.d = { ...d, h0, dh, nh, v0, dv, nv }; }
 const SPOT_ANGLE = 62*D2R, MAPN = 512, mapCache = {};
 function spotMap(L) {
   if (mapCache[L.d.id]) return mapCache[L.d.id];
   const t = Math.tan(SPOT_ANGLE), N = MAPN, data = new Uint16Array(N*N*4), one = THREE.DataUtils.toHalfFloat(1);
   for (let j = 0; j < N; j++) { const y = (2*(j + 0.5)/N - 1)*t;
     for (let i = 0; i < N; i++) { const x = (2*(i + 0.5)/N - 1)*t, k = (j*N + i)*4;
-      data[k] = data[k + 1] = data[k + 2] = THREE.DataUtils.toHalfFloat(L.sample(Math.atan(x)*R2D, Math.atan2(y, Math.sqrt(1 + x*x))*R2D)); data[k + 3] = one; } }
+      const rand = clamp((61.5 - Math.atan(Math.hypot(x, y))*R2D)/14, 0, 1); data[k] = data[k + 1] = data[k + 2] = THREE.DataUtils.toHalfFloat(L.sample(Math.atan(x)*R2D, Math.atan2(y, Math.sqrt(1 + x*x))*R2D)*rand*rand*(3 - 2*rand)); data[k + 3] = one; } }
   const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat, THREE.HalfFloatType); tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.needsUpdate = true;
   return mapCache[L.d.id] = tex;
 }
+// Dasselbe Lichtbild mit gröberen Stufen für den Dunst (selbst gerechnet: nicht jedes Handy kann das für dieses Zahlenformat)
+function dunstMap(L) { const a = spotMap(L); if (a.userData.dunst) return a.userData.dunst; const H = THREE.DataUtils, st = [a.image]; let n = MAPN, f = Float32Array.from({ length: n*n }, (_, i) => H.fromHalfFloat(a.image.data[i*4])), one = H.toHalfFloat(1);
+  while (n > 1) { const m = n/2, g = new Float32Array(m*m), d = new Uint16Array(m*m*4); for (let j = 0; j < m; j++) for (let i = 0; i < m; i++) { const o = 2*j*n + 2*i, v = (f[o] + f[o + 1] + f[o + n] + f[o + n + 1])/4, k = j*m + i; g[k] = v; d[k*4] = d[k*4 + 1] = d[k*4 + 2] = H.toHalfFloat(v); d[k*4 + 3] = one; } st.push({ data: d, width: m, height: m }); f = g; n = m; }
+  const t = new THREE.DataTexture(a.image.data, MAPN, MAPN, THREE.RGBAFormat, THREE.HalfFloatType); t.mipmaps = st; t.generateMipmaps = false; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return a.userData.dunst = t; }
 // Lampensätze: Abblend- und Fernlicht, Anbau je Fahrzeug
 const KITS = {
   own:   { name: 'Eigenbau v14 (alt)', carName: '2× Eigenbau v14 (alt)', sub: 'Vorgänger · Fernlicht per Facettenblock', lo: 'own', hi: 'own_hb', veh: ['car', 'bike'], cct: [1, 0.97, 0.93] },
@@ -1933,8 +1954,10 @@ const rtMain = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, sa
 const LU = { sMap: { value: null }, lp: { value: new THREE.Vector3() }, lfw: { value: new THREE.Vector3(0, 0, -1) }, lrt: { value: new THREE.Vector3(1, 0, 0) }, lup: { value: new THREE.Vector3(0, 1, 0) },
   I0: { value: 0 }, tanA: { value: Math.tan(62*Math.PI/180) }, cct: { value: new THREE.Color(1, 1, 1) }, amb: { value: 0 } };
 const LAMP_GLSL = `uniform sampler2D sMap; uniform vec3 lp, lfw, lrt, lup, cct; uniform float I0, tanA, amb;
-  float lampE(vec3 p) { vec3 w = p - lp; float yf = dot(w, lfw); if (yf <= 0.05) return 0.0; vec2 q = vec2(dot(w, lrt), dot(w, lup))/yf/tanA*0.5 + 0.5;
-    if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0; return I0*texture2D(sMap, q).r/max(dot(w, w), 1.5); }`;   // Nahfeld: Lampe ist eine Fläche, kein Punkt
+  vec2 lampQ(vec3 p) { vec3 w = p - lp; return clamp(vec2(dot(w, lrt), dot(w, lup))/max(dot(w, lfw), 0.05)/tanA*0.5 + 0.5, -0.2, 1.2); }
+  float lampE(vec3 p, float stufe) { vec3 w = p - lp; float yf = dot(w, lfw); if (yf <= 0.05) return 0.0; vec2 q = vec2(dot(w, lrt), dot(w, lup))/yf/tanA*0.5 + 0.5;
+    if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return 0.0; return I0*textureLod(sMap, q, stufe).r/max(dot(w, w), 1.5); }
+  float lampE(vec3 p) { return lampE(p, 0.0); }`;   // Nahfeld: Lampe ist eine Fläche, kein Punkt
 // a nie negativ: Genau gegenüber der Sonne rundet es sonst knapp unter 0, pow() liefert auf Handys „keine Zahl“, und die Umgebungsreflexion macht daraus ein ganz schwarzes Bild (WP 6 auf dem S26)
 const SKY_GLSL = `uniform vec3 zen, hor, glut, gegen, sunDir; uniform float gb;
   vec3 himmel(vec3 d){ float e = clamp(d.y, 0.0, 1.0); vec2 h = normalize(d.xz + 1e-5); float a = clamp(0.5 + 0.5*dot(h, sunDir.xz), 0.0001, 1.0); vec3 c = mix(hor, zen, pow(max(e, 1e-5), 0.42)); c += glut*pow(a, gb*0.5)*exp(-e*gb); float q = (e - 0.13)/0.09; return c + gegen*(1.0 - a)*(1.0 - a)*exp(-q*q); }\n`;
@@ -1970,10 +1993,14 @@ const hazePass = new ShaderPass({ defines: { HAZE_N: 48, SSR_N: 26, AO: 1 }, uni
       #endif
       if (mb > 0.0) { vec2 dir = (vUv - vec2(0.5, 0.55))*mb; vec3 c0 = col; col *= 0.25; for (int i = 1; i < 6; i++) col += (sp > 0.03 ? mix(texture2D(tScene, vUv - dir*float(i)/5.0).rgb, c0, 0.6) : texture2D(tScene, vUv - dir*float(i)/5.0).rgb)*0.15; }   // Geschwindigkeits-Unschärfe zum Fluchtpunkt
       vec4 vd = invProj*vec4(vUv*2.0 - 1.0, 1.0, 1.0); vec3 rd = normalize((camW*vec4(normalize(vd.xyz/vd.w), 0.0)).xyz);
-      float tmax = min(dist, 220.0); vec3 oc = lp - camPos; float tc = dot(oc, rd), D = max(length(oc - rd*tc), 0.08), aa = atan((0.15 - tc)/D), ab = atan((tmax - tc)/D);
+      float tmax = min(dist, 220.0), tmin = 0.15; vec3 oc = lp - camPos;
+      // Nur das Stück des Sehstrahls abtasten, das vor der Lampe und tiefer als 20° über ihrer Achse liegt: Darüber ist kein Licht, und die Stützstellen sitzen enger
+      { vec3 hu = lup - 0.364*lfw; float a = -dot(oc, hu), b = dot(rd, hu), q = -a/(abs(b) < 1e-5 ? 1e-5 : b); if (b < 0.0) tmin = max(tmin, q); else tmax = min(tmax, q); a = -dot(oc, lfw); b = dot(rd, lfw); q = -a/(abs(b) < 1e-5 ? 1e-5 : b); if (b > 0.0) tmin = max(tmin, q); else tmax = min(tmax, q); }
+      float tc = dot(oc, rd), D = max(length(oc - rd*tc), 0.08), aa = atan((tmin - tc)/D), ab = atan((tmax - tc)/D);
       float j = 0.5, acc = 0.0;   // kein Bildschirm-Rauschen: feste, gleichmäßige Stützstellen
-      for (int i = 0; i < HAZE_N; i++) { float u = (float(i) + j)/float(HAZE_N), t = tc + D*tan(mix(aa, ab, u)); float pdf = D/((ab - aa)*(D*D + (t - tc)*(t - tc)));
-        vec3 P = camPos + rd*t; float e = lampE(P); if (e > 0.0) acc += e*shVis(P)*exp(-sig*t)/pdf; }
+      if (tmax > tmin + 0.01) for (int i = 0; i < HAZE_N; i++) { float u = (float(i) + j)/float(HAZE_N), t = tc + D*tan(mix(aa, ab, u)); float pdf = D/((ab - aa)*(D*D + (t - tc)*(t - tc)));
+        vec3 P = camPos + rd*t; float dt = 0.5/(pdf*float(HAZE_N)); vec2 qa = lampQ(P - rd*dt), qb = lampQ(P + rd*dt); // Jede Stützstelle steht für ein Stück Sehstrahl: Lichtbild über dieses Stück gemittelt, sonst zeichnet jeder Schritt einen Ring auf die Straße
+        float st = clamp(log2(512.0*length(qb - qa) + 1e-4) - 0.5, 0.0, 6.0), e = lampE(P, st); if (e > 0.0) acc += e*shVis(P)*exp(-sig*t)/pdf; }
       acc *= sig*0.05/float(HAZE_N);
       acc = acc/(1.0 + acc*0.7);   // Dunst direkt vor der Lampe blendet, soll das Bild aber nicht ausbrennen
       col += cct*acc*gain; if (knie > 0.0) { float h = dot(col, vec3(0.2126, 0.7152, 0.0722)); if (h > 0.4) col *= mix(1.0, pow(h/0.4, -0.5), knie); }   // heller Schnee im Lichtkegel: Zeichnung behalten
@@ -2007,7 +2034,7 @@ const filmPass = new OutputPass(), FILM = filmPass.uniforms; Object.assign(FILM,
 function resize() { const w = innerWidth, h = innerHeight, pr = renderer.getPixelRatio(); renderer.setSize(w, h, false); composer.setSize(w, h); rtMain.setSize(Math.round(w*pr), Math.round(h*pr)); camera.aspect = w/h; camera.updateProjectionMatrix(); bloom.resolution.set(w/2, h/2); }
 // Grafikstufen: 0 Mobil, 1 Mittel (Handy-Vorgabe), 2 Hoch (PC)
 const GFX = [{ name: 'Mobil', sub: 'ohne Schatten und Spiegelungen' }, { name: 'Mittel', sub: 'Schatten, einfache Spiegelungen' }, { name: 'Hoch', sub: 'alles an' }];
-function stelleGrafik() { OPT.hq = OPT.gfx === 2; const d = hazePass.material.defines; Object.assign(d, { HAZE_N: [14, 18, 48][OPT.gfx], SSR_N: [0, 11, 26][OPT.gfx], AO: OPT.gfx === 2 && !TOUCH ? 1 : 0 }); hazePass.material.needsUpdate = true; renderer.shadowMap.enabled = OPT.gfx > 0; if (TOUCH && OPT.gfx === 2) Object.assign(d, { HAZE_N: 24, SSR_N: 16 }); const sa = OPT.gfx === 2 && !TOUCH ? 4 : 2; if (rtMain.samples !== sa) { rtMain.samples = sa; rtMain.dispose(); } }
+function stelleGrafik() { OPT.hq = OPT.gfx === 2; const d = hazePass.material.defines; Object.assign(d, { HAZE_N: [14, 18, 48][OPT.gfx], SSR_N: [0, 11, 26][OPT.gfx], AO: OPT.gfx === 2 && !TOUCH ? 1 : 0 }); hazePass.material.needsUpdate = true; renderer.shadowMap.enabled = OPT.gfx > 0; if (TOUCH && OPT.gfx === 2) Object.assign(d, { HAZE_N: 14, SSR_N: 16 }); const sa = OPT.gfx === 2 && !TOUCH ? 4 : 2; if (rtMain.samples !== sa) { rtMain.samples = sa; rtMain.dispose(); } }
 // Sichtkarte: Für alle 50 m Strecke ist vorberechnet, welche 64-m-Felder hinter Kuppen und Hängen verschwinden (der Trick der alten Arcade-Rennspiele, nur aus dem Gelände gerechnet statt von Hand gelegt)
 const SK = { B: null, z: 64, an: true,
   baue(tr) { this.B = null; if (!tr.dat || !tr.G) return; const z = this.z, n = this.n = Math.ceil(tr.ge*2/z), P = Math.ceil(tr.N/50) + 1, B = new Uint8Array(P*n*n), H = new Float32Array(n*n), G = tr.G, gn = tr.gn, hy = (x, y) => G[clamp(Math.round((y + tr.ge)/tr.gz), 0, gn - 1)*gn + clamp(Math.round((x + tr.ge)/tr.gz), 0, gn - 1)];
@@ -2560,16 +2587,23 @@ float fleck(vec2 p){ vec2 q = mat2(0.8, 0.6, -0.6, 0.8)*p; q += 1.3*vec2(vn(p*0.
 float flickTon(vec2 p){ float se = p.x < 0.0 ? -1.0 : 1.0, h = hs(floor(p.y/9.0)*2.0 + se + 613.0); return h < 0.7 ? 0.62 + 0.26*h : 1.16 + 0.4*(h - 0.7); }\n`;
 // Schotter und Staub nach demselben Muster: Abschnitte mit eigener Farbe und Körnung, festgefahrene Spuren, loser Mittelstreifen, Waschbrett und Matschstellen mit Reifenfurchen
 const SCHOTTER_GLSL = `vec2 gSl; float gMt, gLu;
-float furche(vec2 p){ float w1 = 0.80 + 0.20*sin(p.y*0.31) + 0.06*sin(p.y*1.3), w2 = -0.86 + 0.16*sin(p.y*0.27 + 2.0) + 0.05*sin(p.y*1.7), w3 = 0.10 + 0.55*sin(p.y*0.17 + 4.0); // einzelne Reifenspuren im Matsch, die sich kreuzen
+// Das Steinbild ist nur gut 7 m lang und kehrte darum wieder wie ein Stempel. Jetzt springt der Ausschnitt längs (quer liegen Spuren und Rand fest) nach einer Zufallskarte, am Übergang entscheidet ein feines Rauschen je Steingruppe, welcher Ausschnitt gilt. So bleibt es bei einer Abfrage je Bild (gWn)
+vec2 gW1, gW2, gWn, gDx, gDy; float gWf;
+void wuerfel(vec2 p, vec2 uv, vec2 dx, vec2 dy){ float k = 9.0*vn(p*0.33 + 3.0), i = floor(k); gWf = smoothstep(0.32, 0.68, k - i); gW1 = uv + (fract(sin(vec2(3.1, 7.7)*i + 1.0)*43.7))*vec2(0.0, 1.0); gW2 = uv + (fract(sin(vec2(3.1, 7.7)*(i + 1.0) + 1.0)*43.7))*vec2(0.0, 1.0); gDx = dx; gDy = dy; gWn = vn(p*7.0 + 60.0) < gWf*1.02 - 0.01 ? gW2 : gW1; }
+vec4 stein(sampler2D t){ vec4 c = texture2D(t, gWn); return gWf > 0.0 && gWf < 1.0 ? textureGrad(t, gWn, gDx, gDy) : c; }   // die teurere Abfrage nur dort, wo der Ausschnitt springt
+vec4 steinGrob(sampler2D t){ return mix(textureLod(t, gW1, 6.0), textureLod(t, gW2, 6.0), gWf); }
+// verzogenes Rauschen: das einfache sitzt auf einem Gitter, am Rand der Matschstellen sah man es als gleichmäßige Bögen
+vec2 gVz; // Verzug, einmal je Bildpunkt gerechnet
+float furche(vec2 p){ float w1 = 0.60 + 0.42*vn(vec2(p.y*0.13, 3.0)) + 0.12*vn(vec2(p.y*0.61, 9.0)), w2 = -1.05 + 0.36*vn(vec2(p.y*0.11, 21.0)) + 0.10*vn(vec2(p.y*0.73, 27.0)), w3 = -0.55 + 1.30*vn(vec2(p.y*0.09, 41.0)); // einzelne Reifenspuren im Matsch, die sich kreuzen
  return max(max(exp(-pow((p.x - w1)/0.12, 4.0)), exp(-pow((p.x - w2)/0.12, 4.0))), 0.7*exp(-pow((p.x - w3)/0.11, 4.0))); }
 float schH(vec2 p, vec4 q){ float a = abs(p.x), sp = exp(-pow((a - q.x)/0.27, 2.0)); // q: Spurlage, Spurtiefe, Waschbrett, Matsch
- return -sp*q.y*(1.0 + 2.2*q.w) + 0.35*q.y*exp(-pow(a/0.32, 2.0)) + 0.55*q.y*exp(-pow((a - q.x - 0.62)/0.22, 2.0)) + 0.004*q.z*(0.25 + 0.75*sp)*vn(p*vec2(1.7, 0.45) + 5.0)*sin(p.y*8.4 + 2.5*vn(p*vec2(1.3, 0.6)))*1.6 + (q.w > 0.01 ? q.w*(0.016*vn(mat2(0.8, 0.6, -0.6, 0.8)*p*vec2(3.7, 2.9)) + 0.006*vn(mat2(0.5, 0.87, -0.87, 0.5)*p*9.0) - 0.030*furche(p)*(1.0 + 0.12*gLu*sin(p.y*42.0 + a*14.0))) : 0.0); }
-vec3 schotter(vec2 p, vec3 g, vec3 mi, float staub, float gras){ float n1 = vn(p*vec2(0.5, 0.11)), n2 = vn(mat2(0.8, 0.6, -0.6, 0.8)*p*2.0), y = p.y + 9.0*(n1 - 0.5), k = floor(y/75.0), t = smoothstep(0.80, 1.0, fract(y/75.0)); vec4 A = vec4(hs(k), hs(k + 19.0), hs(k + 53.0), hs(k + 83.0)), B = vec4(hs(k + 1.0), hs(k + 20.0), hs(k + 54.0), hs(k + 84.0)), S = mix(A, B, t);
- float mk = floor(p.y/48.0), mh = hs(mk + 307.0), mc = (mk + 0.3 + 0.4*fract(mh*19.0))*48.0, ml = 4.0 + 7.0*fract(mh*37.0), mx = (fract(mh*61.0) - 0.5)*2.4, ab = length(vec2((p.x - mx)/(1.5 + 1.2*fract(mh*11.0)), (p.y - mc)/ml)) + 0.8*(n1 - 0.5) + 0.35*(n2 - 0.5); float m = step(mh, 0.36)*(1.0 - smoothstep(0.78, 1.02, ab))*(1.0 - staub*0.85); gMt = m*uAsph;
+ return -sp*q.y*(1.0 + 2.2*q.w) + 0.35*q.y*exp(-pow(a/0.32, 2.0)) + 0.55*q.y*exp(-pow((a - q.x - 0.62)/0.22, 2.0)) + 0.004*q.z*(0.25 + 0.75*sp)*vn(p*vec2(1.7, 0.45) + 5.0)*sin(p.y*8.4 + 2.5*vn(p*vec2(1.3, 0.6)))*1.6 + (q.w > 0.01 ? q.w*(0.018*vn(mat2(0.8, 0.6, -0.6, 0.8)*(p + 0.55*gVz)*vec2(2.9, 2.6)) + 0.006*vn(mat2(0.5, 0.87, -0.87, 0.5)*p*9.0) - 0.030*furche(p)*(1.0 + 0.12*gLu*sin(p.y*42.0 + a*14.0))) : 0.0); }
+vec3 schotter(vec2 p, vec3 g, vec3 mi, float staub, float gras){ gVz = vec2(vn(p*1.1 + 7.0), vn(p.yx*1.3 + 19.0)); float n1 = vn(p*vec2(0.5, 0.11)), n2, y = p.y + 9.0*(n1 - 0.5), k = floor(y/75.0), t = smoothstep(0.80, 1.0, fract(y/75.0)); n2 = vn(mat2(0.8, 0.6, -0.6, 0.8)*(p + 0.7*gVz)*1.7); vec4 A = vec4(hs(k), hs(k + 19.0), hs(k + 53.0), hs(k + 83.0)), B = vec4(hs(k + 1.0), hs(k + 20.0), hs(k + 54.0), hs(k + 84.0)), S = mix(A, B, t);
+ float mk = floor(p.y/48.0), mh = hs(mk + 307.0), mc = (mk + 0.3 + 0.4*fract(mh*19.0))*48.0, ml = 4.0 + 7.0*fract(mh*37.0), mx = (fract(mh*61.0) - 0.5)*2.4, ab = mh > 0.36 ? 9.0 : length(vec2((p.x - mx)/(1.5 + 1.2*fract(mh*11.0)), (p.y - mc)/ml)) + 0.8*(n1 - 0.5) + 0.45*(n2 - 0.5) + 0.20*(vn((p + 0.4*gVz)*4.3) - 0.5); float m = step(mh, 0.36)*(1.0 - smoothstep(0.78, 1.02, ab))*(1.0 - staub*0.85); gMt = m*uAsph;
  vec4 q = vec4(0.80 + 0.14*(vn(vec2(p.y*0.035, 3.0)) - 0.5), 0.012 + 0.030*S.z, smoothstep(0.55, 0.85, S.w)*(1.0 - smoothstep(0.12, 0.3, fwidth(p.y))), m); float a = abs(p.x), sp = exp(-pow((a - q.x)/0.30, 2.0)), los = max(exp(-pow(a/0.34, 2.0)), smoothstep(q.x + 0.35, q.x + 0.8, a));
  gLu = 1.0 - smoothstep(0.02, 0.05, fwidth(p.y)); float h0 = schH(p, q), nah = 1.0 - smoothstep(0.06, 0.25, fwidth(p.x)); gSl = vec2(schH(p + vec2(0.03, 0.0), q) - h0, schH(p + vec2(0.0, 0.03), q) - h0)/0.03*nah*uAsph;
  vec3 c = mi + (g - mi)*(0.55 + 0.75*S.y)*(1.0 - 0.45*sp + 0.40*los); vec3 fb = mix(vec3(0.86, 0.93, 1.02), vec3(1.14, 0.97, 0.76), S.x); c *= mix(fb, vec3(1.0), staub*0.6)*(0.80 + 0.40*S.w)*(0.88 + 0.24*n1); c *= 1.0 + 0.14*sp - 0.12*los*n2;
- float gb = gras*step(0.55, S.z)*exp(-pow(a/0.24, 2.0))*smoothstep(0.42, 0.62, vn(p*vec2(7.0, 3.1)) + 0.25*n1); c = mix(c, vec3(0.050, 0.075, 0.022)*(0.6 + 0.9*n2), gb*0.8);
+ float gb = gras*step(0.55, S.z)*exp(-pow(a/0.24, 2.0))*smoothstep(0.46, 0.66, 0.55*vn((p + 0.5*gVz)*vec2(5.0, 1.9)) + 0.55*vn(vec2(p.y*0.43, 13.0)) + 0.25*(n1 - 0.4)); c = mix(c, vec3(0.050, 0.075, 0.022)*(0.6 + 0.9*n2), gb*0.8);
  c = mix(c, vec3(0.120, 0.082, 0.052)*(0.62 + 0.45*n2)*(1.0 - 0.40*(m > 0.01 ? furche(p) : 0.0)), m*(0.70 + 0.22*n2)); return mix(g, max(c, vec3(0.0)), uAsph); }\n`;
 const ASPH = { value: 1 };   // im Leuchtentest 0: dort bleibt der Belag gleichmäßig, damit Lampen vergleichbar sind
 // ---- Fahrbahn: Schotter, Staub und Asphalt in einem Material, Beläge und Dreck als Eckenwerte; Pfützen und Nässe wechseln stufenlos ----
@@ -2579,20 +2613,20 @@ function strassenMat(tr, S) { const half = tr.W/2, b = tr.W + 0.8, orange = tr.d
   SURF.asphalt ??= canvasTex(512, 512, (g, w, h) => { const R1 = rng(63); g.fillStyle = '#80807f'; g.fillRect(0, 0, w, h); for (let k = 0; k < 42000; k++) { const v = 70 + R1()*130 | 0; g.fillStyle = `rgba(${v},${v},${v - 4},.55)`; const s = 0.7 + R1()*1.7; g.fillRect(R1()*w, R1()*h, s, s); }
     });
   m.onBeforeCompile = sh => { weltVar(sh); sh.uniforms.asT = { value: SURF.asphalt }; sh.uniforms.uAsph = ASPH; sh.vertexShader = 'attribute vec4 aBel; varying vec4 vBel;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vBel = aBel;');
-    sh.fragmentShader = (OPT.gfx ? '#define RISSE\n' : '') + RISS_GLSL + 'uniform sampler2D asT; varying vec4 vBel; float gPf, gNs, gVg = 0.0;\n' + sh.fragmentShader.replace('void main() {', ASPHALT_GLSL + SCHOTTER_GLSL + 'void main() {').replace('#include <map_fragment>', `vec4 gr = texture2D(map, vMapUv); vec2 rp = vec2((vMapUv.x - 0.5)*${b.toFixed(2)}, vMapUv.y*${b.toFixed(2)}); float ax = abs(rp.x), as = vBel.x; vec2 ra = rp + vec2(0.0, ${(tr.N*7 % 2000).toFixed(1)});   // je Strecke ein anderer Ausschnitt
+    sh.fragmentShader = (OPT.gfx ? '#define RISSE\n' : '') + RISS_GLSL + 'uniform sampler2D asT; varying vec4 vBel; float gPf, gNs, gVg = 0.0;\n' + sh.fragmentShader.replace('void main() {', ASPHALT_GLSL + SCHOTTER_GLSL + 'void main() {').replace('#include <map_fragment>', `vec2 rp = vec2((vMapUv.x - 0.5)*${b.toFixed(2)}, vMapUv.y*${b.toFixed(2)}); float ax = abs(rp.x), as = vBel.x; vec2 ra = rp + vec2(0.0, ${(tr.N*7 % 2000).toFixed(1)}); gW1 = gW2 = gWn = vMapUv; gWf = 0.0; vec4 gr = vec4(0.16, 0.15, 0.13, 1.0); bool lose = as < 0.99 || vBel.y > 0.02 || uSchnee > 0.0 || ax > ${(half - 0.65).toFixed(2)}; if (lose) wuerfel(ra, vMapUv, dFdx(vMapUv), dFdy(vMapUv)); { vec4 st = stein(map); if (lose) gr = st; }   // je Strecke ein anderer Ausschnitt
       vec3 a1 = texture2D(asT, rp*0.27).rgb*0.74, a2 = vec3(fleck(ra)); vec4 av = as > 0.5 ? asphalt(ra) : vec4(1.0, 0.0, 1.0, 1.0); a1 = mix(vec3(0.502), a1, av.z); float lA = a1.r*4.2*(0.55 + a2.r*2.0)*av.x; float spurr = exp(-pow((ax - 0.82)/0.34, 2.0)); vec3 aspC = vec3(0.060, 0.060, 0.062)*lA*(1.0 - 0.22*spurr*av.w)*(1.0 - 0.72*av.y); gVg = av.y;
       float fw = max(fwidth(rp.x), 0.004), s1 = smoothstep(${(half - ra).toFixed(2)} - fw, ${(half - ra).toFixed(2)} + fw, ax)*(1.0 - smoothstep(${(half - ra + 0.12).toFixed(2)} - fw, ${(half - ra + 0.12).toFixed(2)} + fw, ax)), dm = mod(rp.y, 9.0), s2 = (1.0 - smoothstep(0.065 - fw, 0.065 + fw, ax))*${orange ? '1.0' : 'step(dm, 3.0)'};
       float ab = 0.45 + 0.55*smoothstep(0.22, 0.5, vn(rp*vec2(9.0, 2.3)) + 0.25*a1.r); ${brems}aspC = mix(aspC, ${orange ? 'mix(vec3(0.52, 0.51, 0.47), vec3(0.62, 0.27, 0.030), s2)' : 'vec3(0.52, 0.51, 0.47)'}, clamp(s1 + s2, 0.0, 1.0)*ab*0.9); aspC = mix(aspC, gr.rgb*0.9, smoothstep(${(half - (orange ? 0.02 : 0.28)).toFixed(2)}, ${(half + (orange ? 0.25 : 0.1)).toFixed(2)}, ax + 0.35*(vn(rp*1.3) - 0.5)));
       #ifdef RISSE
       if (as > 0.5) { float dk = length(vWp - cameraPosition)*100.0; if (dk < 6500.0) { vec3 ri = riss(vec2(ra.y, ra.x)/3.0, 1.0, 0.5, dk)*(1.0 - smoothstep(4500.0, 6500.0, dk)); aspC = mix(aspC, aspC*mix(0.62, flickTon(ra), uAsph) + 0.002, ri.y); aspC *= (1.0 - 0.78*ri.x)*(1.0 - 0.6*ri.z); } }
       #endif
-      float dr = vBel.y*smoothstep(0.25, 0.75, vn(rp*vec2(1.1, 0.35)) + 0.55*spurr + vBel.y*0.55 - 0.25); gSl = vec2(0.0); gMt = 0.0; vec3 gR = gr.rgb; if (as < 0.99 || vBel.y > 0.02) gR = schotter(ra, gr.rgb, texture2D(map, vMapUv, 6.0).rgb, vBel.z, ${tr.T.open || tr.T.land ? '0.0' : '1.0'}); vec3 loC = gR*diffuseColor.rgb; loC = mix(loC, vec3(0.36, 0.275, 0.175)*(0.55 + 2.4*dot(gR, vec3(0.333))), vBel.z*0.85); gMt *= 1.0 - as; gSl *= 1.0 - as;
+      float dr = vBel.y*smoothstep(0.25, 0.75, vn(rp*vec2(1.1, 0.35)) + 0.55*spurr + vBel.y*0.55 - 0.25); gSl = vec2(0.0); gMt = 0.0; vec3 gR = gr.rgb; if (as < 0.99 || vBel.y > 0.02) gR = schotter(ra, gr.rgb, steinGrob(map).rgb, vBel.z, ${tr.T.open || tr.T.land ? '0.0' : '1.0'}); vec3 loC = gR*diffuseColor.rgb; loC = mix(loC, vec3(0.36, 0.275, 0.175)*(0.55 + 2.4*dot(gR, vec3(0.333))), vBel.z*0.85); gMt *= 1.0 - as; gSl *= 1.0 - as;
       diffuseColor.rgb = mix(loC, mix(aspC, loC*0.85, dr), as); float asp = as*(1.0 - dr);
       // Nässe: überall dunkler, in Spuren und Mulden stehen Pfützen
       float pf = vn(vWp.xz*0.42 + 7.0)*0.62 + vn(vWp.xz*1.5)*0.3 + 0.16*spurr; gPf = smoothstep(0.62 - 0.16*uNass, 0.74 - 0.12*uNass, pf)*smoothstep(0.25, 0.8, uNass)*(1.0 - smoothstep(${(half - 0.2).toFixed(2)}, ${(half + 0.3).toFixed(2)}, ax)); gNs = max(uNass, vBel.w);
       gPf = max(gPf, gMt*smoothstep(0.62, 0.90, (gMt > 0.01 ? furche(ra) : 0.0)*0.75 + 0.5*vn(rp*vec2(2.1, 0.8)))*(0.55 + 0.45*uNass)); gNs = max(gNs, gMt*0.75); diffuseColor.rgb *= 1.0 - 0.42*gNs - 0.25*gPf; float sn = uSchnee*(0.96 - 0.35*spurr*smoothstep(0.3, 0.7, vn(rp*vec2(2.0, 0.4)))); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.74, 0.80)*(0.86 + 0.28*gr.g), sn); gPf *= 1.0 - uSchnee; float rauh = mix(mix(0.80, 0.30, gNs), 0.72 - 0.08*gVg, asp*(1.0 - gNs));`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(rauh, 0.05, gPf); roughnessFactor = mix(roughnessFactor, 0.7, uSchnee*0.9);')
-    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n { vec3 gn = normalize(vNormal)*faceDirection; float kr = uRegen*gPf; vec2 rg = kr > 0.0 ? vec2(vn(vWp.xz*22.0 + uZeit*7.0) - 0.5, vn(vWp.zx*22.0 - uZeit*8.0) - 0.5)*0.12*kr : vec2(0.0); normal = normalize(mix(normal, gn, max(max(gPf, asp*0.93), gMt*0.7)) + vec3(rg, 0.0)); normal = normalize(normal - (tbn[0]*gSl.x + tbn[1]*gSl.y)*(1.0 - gPf)*(1.0 - 0.7*uSchnee)); }`)
+    .replace('#include <normal_fragment_maps>', `${THREE.ShaderChunk.normal_fragment_maps.replaceAll('texture2D( normalMap, vNormalMapUv )', 'stein(normalMap)')}\n { vec3 gn = normalize(vNormal)*faceDirection; float kr = uRegen*gPf; vec2 rg = kr > 0.0 ? vec2(vn(vWp.xz*22.0 + uZeit*7.0) - 0.5, vn(vWp.zx*22.0 - uZeit*8.0) - 0.5)*0.12*kr : vec2(0.0); normal = normalize(mix(normal, gn, max(max(gPf, asp*0.93), gMt*0.7)) + vec3(rg, 0.0)); normal = normalize(normal - (tbn[0]*gSl.x + tbn[1]*gSl.y)*(1.0 - gPf)*(1.0 - 0.7*uSchnee)); }`)
     .replace('#include <opaque_fragment>', `#include <opaque_fragment>\n gl_FragColor.a = 1.0 - clamp(gPf*0.92 + (1.0 - gPf)*gNs*(0.22 + 0.34*asp), 0.0, 0.95)*(1.0 - uSchnee);`); }; return m; }
 
 // =================== Welt aufbauen ===================
@@ -2893,7 +2927,7 @@ THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begi
 function schattenTakt(c) { const mit = OPT.gfx === 1 || TOUCH; sTakt++; for (const l of [spots[0], moon]) l.shadow.autoUpdate = !mit; if (mit) { if (sTakt % 2 || !spots[0].shadow.map) spots[0].shadow.needsUpdate = true; if (!moon.shadow.map || c.distanceToSquared(sOrt) > 49) { moon.shadow.needsUpdate = true; sOrt.copy(c); } } else sOrt.x = 1e9;
   const an = (OPT.gfx < 2 || TOUCH) && OPT.veh === 'car' && KZ !== 'nacht' && car.obj && !V.air; bodenS.visible = an; if (an) { bodenS.position.copy(car.obj.position); bodenS.position.y += 0.05; bodenS.quaternion.copy(car.obj.quaternion); } }
 function updateLampUniforms() { const L = curLamp(), k = KITS[OPT.kit], vv = VEH[OPT.veh], units = vv.units[OPT.kit] || vv.units.def;
-  lampFrame(); LU.sMap.value = spotMap(L); LU.I0.value = GS.lampOff ? 0 : L.imax(OPT.flux)*units.length*(KLIMA?.lampe ?? 1)*(OPT.veh === 'car' ? (SD.wack[0] + SD.wack[1])/2 : 1); LU.cct.value.setRGB(...k.cct);
+  lampFrame(); LU.sMap.value = dunstMap(L); LU.I0.value = GS.lampOff ? 0 : L.imax(OPT.flux)*units.length*(KLIMA?.lampe ?? 1)*(OPT.veh === 'car' ? (SD.wack[0] + SD.wack[1])/2 : 1); LU.cct.value.setRGB(...k.cct);
   LU.lp.value.set(0, 0, 0); for (let i = 0; i < units.length; i++) LU.lp.value.add(spots[i].position); LU.lp.value.multiplyScalar(1/units.length);
   LU.lfw.value.copy(fw); LU.lrt.value.copy(rt); LU.lup.value.copy(up); }
 
@@ -4725,7 +4759,7 @@ loadScript('klang_bundle.js', 'NACHTRALLY_KLANG').then(() => { if (car.obj && OP
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
 loadCarModels();
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
-window.__game = { RV, PUB, BM, FW, BAN, FILM, VD, DACHP, dachY, LERN, store, get deer() { return deer; }, AFD, ORT, AF, SK, KL, AU, beule, besatzungSchritt, MASS, FREI, sicht, leuchtentest, testEnde, onKey, foto, gerade, schalte, PL, DYN, SZ, SD, WETTER, KLIMA: () => KLIMA, LEB: () => LEB, lebenSchritt, stelleGrafik, groundAt, roadY, hazePass, updateWeather, stelleKlima, klima, streu, moon, hemi, DYN, loftBody, RALLY_BODY, TRABI_BODY, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
+window.__game = { get LAMPS() { return LAMPS; }, RV, PUB, BM, FW, BAN, FILM, VD, DACHP, dachY, LERN, store, get deer() { return deer; }, AFD, ORT, AF, SK, KL, AU, beule, besatzungSchritt, MASS, FREI, sicht, leuchtentest, testEnde, onKey, foto, gerade, schalte, PL, DYN, SZ, SD, WETTER, KLIMA: () => KLIMA, LEB: () => LEB, lebenSchritt, stelleGrafik, groundAt, roadY, hazePass, updateWeather, stelleKlima, klima, streu, moon, hemi, DYN, loftBody, RALLY_BODY, TRABI_BODY, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
 </script>
 </body>
