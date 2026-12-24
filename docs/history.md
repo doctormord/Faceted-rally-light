@@ -418,3 +418,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - `lochListe` setzt auf Asphalt jetzt einzelne Löcher, im Mittel eines alle 100 bis 170 m: rund 70 % klein, gut 20 % mittel, wenige groß und dann allein am Rand. Schotter bleibt, wie er war.
 - Idee des Nutzers: Die Straße soll ohne vorbereitete Bilder variieren, mit viereckigen Flicken in leicht anderer Helligkeit. `ASPHALT_GLSL` rechnet das je Bildpunkt aus dem Ort auf der Strecke: Bauabschnitte verschiedenen Alters mit Quernaht, manchmal nur eine Spur erneuert, lange Leitungsgräben, vergossene Risse, Körnung und Fahrspuren je Abschnitt, Flicken mit eigenem Ton. Jede Strecke bekommt einen anderen Ausschnitt.
 - Kosten im Software-Renderer: 0 bis 3 % längere Bildzeit. Im Leuchtentest ist die Variation aus (`uAsph` 0), damit Lampen vergleichbar bleiben.
+
+### Nachtrag: Schotter und Matsch (2026-12-24)
+- Nutzer zum neuen Asphalt: „Schön, wirklich. Können wir sowas auch für den Schotter haben? … Genauso für diese matschigen Stellen und so.“
+- `SCHOTTER_GLSL` rechnet je Bildpunkt aus dem Ort auf der Strecke: Abschnitte von 75 m mit eigener Farbe (grau bis lehmig) und Körnung, festgefahrene Spuren, loser Mittelstreifen (im Wald mit Gras), Waschbrett und Matschstellen mit sich kreuzenden Reifenspuren, in denen Wasser steht. Die Furchen sind nur Oberflächenneigung im Licht, keine echte Höhe, und ändern Grip und Federung nicht.
+- Gelernt: Regelmäßige Rillen (Sinus) sahen im Matsch wie Cord aus und flimmerten in der Ferne. Einzelne wandernde Spuren mit gedrehtem Rauschen wirken echt; feine Stollen blenden über `fwidth` aus.
+- Mulden im Schotter hatten graue, stark gewölbte Flächen und sahen wie Steine aus: jetzt erdfarben, flacher und mit 8 bis 38 m Abstand.
+- Kosten im Software-Renderer auf WP 1: 1 bis 5 % längere Bildzeit. Kontrollfahrten auf WP 1 bis 4 und 8 ohne Einschlag, außer auf WP 2 nach Ausweichen vor Rehen; das kam mit der alten Fassung gleich oft vor (je 1 von 8).
