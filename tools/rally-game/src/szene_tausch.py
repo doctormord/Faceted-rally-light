@@ -19,6 +19,7 @@ def neu(v, B, E):
 def enden(J, B): S = set(); anfaenge(J['strecken'], S); anfaenge(J['netze'], S); L = sorted(S) + [len(B)]; return dict(zip(L, L[1:]))
 A, BA = lade(sys.argv[1]); T, BT = lade(sys.argv[2]); EA, ET = enden(A, BA), enden(T, BT)
 S = {k: zieh(T['strecken'][k], BT, ET) if k in T['strecken'] else zieh(v, BA, EA) for k, v in A['strecken'].items()}
+S.update({k: zieh(v, BT, ET) for k, v in T['strecken'].items() if k not in S})   # neue Strecken hinten anfügen
 weg = tuple(k + '/' for k in T['strecken']); N = {k: zieh(v, BA, EA) for k, v in A['netze'].items() if not k.startswith(weg)}; dazu = [k for k in T['netze'] if k not in N]; N.update({k: zieh(T['netze'][k], BT, ET) for k in dazu})
 kopf = json.dumps(dict(strecken=S, netze=N, bilder=A['bilder'], zeiten=A['zeiten']), separators=(',', ':'), ensure_ascii=False).encode()
 roh = struct.pack('<I', len(kopf)) + kopf; roh += b' '*(-len(roh) % 4) + bytes(BLOB)

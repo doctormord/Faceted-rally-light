@@ -1895,8 +1895,8 @@ async function ladeSzene() {
   SZ.buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const n = new DataView(SZ.buf).getUint32(0, true); SZ.J = JSON.parse(new TextDecoder().decode(new Uint8Array(SZ.buf, 4, n))); SZ.o = (7 + n) >> 2 << 2;
   const SUB = { wald: ['WP 1 · Schwarzwald', 'Schotter und Asphalt, Furt, Spitzkehren'], kamm: ['WP 2 · Kammweg', 'schnell, Sprünge, Furt'], kehre: ['WP 3 · Kehrenhatz', 'eng und verwinkelt'], steppe: ['WP 4 · Steppe', 'offen, Staub, Schlucht, Sprünge'],
-    berg: ['WP 5 · Bergrennen', 'Alpenpass, Leitplanken, Almen'], see: ['WP 6 · Seeserpentinen', 'Bergsee, Galerie, Dörfer am Hang'], kueste: ['WP 7 · Küstenstraße', 'Meer, Doppelkehren, Weinberg, Finca'] };
-  TRACKS.car = Object.values(SZ.J.strecken).map((e, k) => ({ id: e.id, name: SUB[e.id][0], sub: `${(e.cps[2]/1000).toFixed(1).replace('.', ',')} km · ${SUB[e.id][1]}`, seed: [11, 29, 47, 61, 73, 89, 97][k], len: e.N - 1, open: e.offen, land: e.land, daten: true, zeit: e.zeit, az: e.az })); }
+    berg: ['WP 5 · Bergrennen', 'Alpenpass, Leitplanken, Almen'], see: ['WP 6 · Seeserpentinen', 'Bergsee, Galerie, Dörfer am Hang'], kueste: ['WP 7 · Küstenstraße', 'Meer, Doppelkehren, Weinberg, Finca'], gipfel: ['WP 8 · Gipfelsturm', 'langes Bergrennen vom Stausee zum Gipfel'] };
+  TRACKS.car = Object.values(SZ.J.strecken).map((e, k) => ({ id: e.id, name: SUB[e.id][0], sub: `${(e.cps.at(-1)/1000).toFixed(1).replace('.', ',')} km · ${SUB[e.id][1]}`, seed: [11, 29, 47, 61, 73, 89, 97, 101, 113][k], len: e.N - 1, open: e.offen, land: e.land, grenze: e.grenze, daten: true, zeit: e.zeit, az: e.az })); }
 const BELAG = { schotter: 0, asphalt: 1, staub: 2 };
 // Prüfung aus den Daten in die Form von genTrack bringen; Kurs H = Unreal-Gierwinkel + 90°
 function datTrack(T) { const e = SZ.J.strecken[T.id], m = feldAus(Float32Array, e.m), N = e.N, X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), H = new Float32Array(N), K = new Float32Array(N);
@@ -1910,7 +1910,7 @@ function datTrack(T) { const e = SZ.J.strecken[T.id], m = feldAus(Float32Array, 
   for (let i = 0; i < N; i++) { const b = e.belag.find(b => b[0] <= i && i < b[1]); bel[i] = b ? BELAG[b[2]] : 0;
     for (const [a0, a1, k] of e.belag) if (k === 'asphalt' && a0 <= i && i <= a1) { if (a0 > 0) dreck[i] = Math.max(dreck[i], 0.95*Math.exp(-Math.max(0, i - a0 - 5)/26)); if (a1 < N - 1) dreck[i] = Math.max(dreck[i], 0.7*Math.exp(-Math.max(0, a1 - 5 - i)/11)); }
     for (const [a, b2] of e.furt) if (a < i && i < b2) nass[i] = Math.min(1, (i - a)/1.5, (b2 - i)/1.5); for (const [a, b2, st] of e.nebel) { const w = w01(Math.min((i - a + 80)/120, (b2 + 80 - i)/120)); if (w > 0) nebSt[i] = st; nebel[i] = Math.max(nebel[i], w); } }
-  return { veh: 'car', T, W: e.W, N, DS: 1, X, Y, Z, H, K, corners, crests: e.kuppen.map(k => ({ s: k.s, amp: k.hoehe_m, wd: 11 })), notes, len: e.cps[2], cps: e.cps, dat: e, G, gn: n, gz: e.gz, ge: e.ge, bel, dreck, nass, nebel, nebSt, dach: dachNeigung(bel, e.furt), leit: e.leit }; }
+  return { veh: 'car', T, W: e.W, N, DS: 1, X, Y, Z, H, K, corners, crests: e.kuppen.map(k => ({ s: k.s, amp: k.hoehe_m, wd: 11 })), notes, len: e.cps.at(-1), cps: e.cps, dat: e, G, gn: n, gz: e.gz, ge: e.ge, bel, dreck, nass, nebel, nebSt, dach: dachNeigung(bel, e.furt), leit: e.leit }; }
 const imFrei = (tr, s, q, r = 0.4) => !!tr.dat && (tr.dat.frei.some(f => s > f[0] - r && s < f[1] + r && q > f[2] - r && q < f[3] + r) || tr.leit.some(l => s >= l[0] - 1 && s <= l[1] + 1 && l[2]*q > 0 && Math.abs(q) > Math.abs(l[2]) - 0.35 && Math.abs(q) < Math.abs(l[2]) + 0.5));
 function rasterY(tr, x, z) { const n = tr.gn, a = clamp((x + tr.ge)/tr.gz, 0, n - 1.001), b = clamp((z + tr.ge)/tr.gz, 0, n - 1.001), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, G = tr.G, k = j*n + i;
   return (G[k]*(1 - u) + G[k + 1]*u)*(1 - v) + (G[k + n]*(1 - u) + G[k + n + 1]*u)*v; }
@@ -2032,6 +2032,11 @@ function baumBloecke(CHK, LKK, group) { const K = new Map(), rein = (c, m, geo, 
     for (const m of b.teile) { im.instanceMatrix.array.set(m.instanceMatrix.array, o*16); if (im.instanceColor) im.instanceColor.array.set(m.instanceColor.array, o*3); o += m.count; }
     im.computeBoundingSphere(); im.castShadow = v.castShadow; im.receiveShadow = true; im.visible = false; group.add(im); const s = im.boundingSphere; out.push({ im, x: s.center.x, z: s.center.z, r: s.radius, ab: b.ab, teile: b.teile }); }
   return out; }
+// Rechenzeit sparen: (1) Was fest in der Welt steht, braucht seine Lage nur einmal. (2) Teilen sich Netze verschiedener Bauart (einzeln, vielfach, mit eigener Farbe) ein Material, sucht three.js bei jedem Wechsel
+// das Programm neu. Jede Bauart bekommt darum einen Ableger des Materials, der alle Werte vom Original erbt (auch spätere Änderungen)
+const ABLEGER = new WeakMap();
+function ruhig(group, L) { group.updateMatrixWorld(true); const nichts = () => {}; for (const m of L) m.updateMatrixWorld = nichts;
+  group.traverse(o => { const m = o.material; if (!o.isMesh || !m || Array.isArray(m)) return; const art = (o.isInstancedMesh ? o.instanceColor ? 3 : 2 : 1) + (o.receiveShadow ? 0 : 4); let A = ABLEGER.get(m); if (!A) { ABLEGER.set(m, A = { [art]: m }); return; } if (!A[art]) A[art] = Object.create(m); o.material = A[art]; }); }
 function updateChunks() { if (!WORLD?.chunks) return; const cp = camera.position, hh = OPT.hq && TOUCH;
   SK.takt(); VD.takt(cp); const weit = Math.min(WORLD.far, SK.weit);
   for (const c of WORLD.chunks) { const d = Math.hypot(c.x - cp.x, c.z - cp.z) - 50, vis = d < weit && (d < 60 || !!SK.kreis(c.x, c.z, 50)) && (d < 20 || VD.zeigt(c)); for (const m of c.base) m.visible = vis; }
@@ -2321,10 +2326,11 @@ function bodenfarbe(T, x, y, h, st, wa, fern) { const n1 = Math.sin(x*0.021 + Ma
   if (land === 'alp') { c = fern ? mix3([0.060, 0.098, 0.026], [0.105, 0.125, 0.038], n1) : mix3([0.070, 0.128, 0.028], [0.122, 0.160, 0.042], n1); if (fern) { c = mix3(c, [0.020, 0.036, 0.017], (n1*0.8 + 0.35)*(st < 1.3 ? 1 : 0.4)); c = mix3(c, [0.075, 0.10, 0.035], (h - 620)/160); }
     c = mix3(c, [0.15, 0.148, 0.145], (st - 1.0)/0.35); if (fern) { c = mix3(c, [0.15, 0.145, 0.145], (h - 900)/260); c = mix3(c, [0.72, 0.75, 0.80], (h - 1050 - n1*180)/170*(1.6 - st*0.75)); } }
   else if (land === 'kueste') { c = mix3([0.16, 0.125, 0.058], [0.085, 0.095, 0.034], n1); if (fern) c = mix3(c, [0.045, 0.062, 0.026], n1*1.2); c = mix3(c, [0.33, 0.265, 0.185], (st - 0.75)/0.35); }
+  else if (land === 'gipfel') { const o = (h - T.grenze + (n1 - 0.5)*50)/60; c = mix3([0.042, 0.052, 0.020], [0.075, 0.072, 0.032], n1); if (fern) c = mix3(c, [0.022, 0.036, 0.018], 0.7); c = mix3(c, mix3([0.25, 0.165, 0.115], [0.20, 0.155, 0.10], n1), o); c = mix3(c, [0.27, 0.185, 0.14], (st - 0.8)/0.4); }   // unten Waldboden, über der Baumgrenze rötlicher Granitschutt
   else if (land === 'steppe') c = mix3([0.30, 0.225, 0.14], [0.19, 0.13, 0.07], n1); else c = mix3(mix3([0.040, 0.044, 0.020], [0.060, 0.050, 0.028], n1), [0.12, 0.115, 0.105], (st - 0.9)/0.4);
   return wa != null ? mix3([0.20, 0.17, 0.12], c, (h - wa - 0.3)/1.4) : c; }
 // Boden: Farbe aus den Ecken, Helligkeit aus zwei Abtastungen der Bodentextur, dazu Nässe und Schnee
-function bodenMat(T) { const m = new THREE.MeshStandardMaterial({ map: T.open || T.land === 'kueste' ? steppeTex : groundTex, normalMap: groundN, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.95, vertexColors: true, envMapIntensity: 0.4 }); const mitte = T.open || T.land === 'kueste' ? 0.150 : 0.034;
+function bodenMat(T) { const m = new THREE.MeshStandardMaterial({ map: T.open || T.land === 'kueste' || T.land === 'gipfel' ? steppeTex : groundTex, normalMap: groundN, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.95, vertexColors: true, envMapIntensity: 0.4 }); const mitte = T.open || T.land === 'kueste' || T.land === 'gipfel' ? 0.150 : 0.034;
   m.onBeforeCompile = sh => { weltVar(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `vec3 tx = texture2D(map, vMapUv).rgb; vec2 uv2 = vMapUv*0.137 + vec2(0.31, 0.17); vec3 ma = texture2D(map, vec2(uv2.x*0.8 - uv2.y*0.6, uv2.x*0.6 + uv2.y*0.8)).rgb;
       float nah = exp(-length(vWp - cameraPosition)*0.012); float lt = dot(tx, vec3(0.3, 0.6, 0.1))/${mitte.toFixed(3)}, lm = dot(ma, vec3(0.3, 0.6, 0.1))/${mitte.toFixed(3)};
       diffuseColor.rgb *= mix(1.0, clamp(lt, 0.3, 2.2), 0.25 + 0.55*nah)*mix(1.0, clamp(lm, 0.4, 1.9), 0.45)*(0.8 + 0.4*vn(vWp.xz*0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb*mix(vec3(1.0), tx/max(dot(tx, vec3(0.333)), 0.001), 0.6), nah*${T.land || T.open ? '0.12' : '0.5'});`)
@@ -2524,7 +2530,7 @@ function buildWorld(tr) {
     const banT = canvasTex(512, 64, (g, W2, H2) => { g.fillStyle = col; g.fillRect(0, 0, W2, H2); g.fillStyle = '#fff'; g.font = '900 44px system-ui'; g.textAlign = 'center'; g.fillText(label, W2/2, 48); }, false);
     const ban = new THREE.Mesh(new THREE.PlaneGeometry(w*2, 0.7), new THREE.MeshBasicMaterial({ map: banT, side: THREE.DoubleSide, color: 0x000000 }));
     ban.position.set(tr.X[i], tr.Y[i] + 3.4, tr.Z[i]); ban.rotation.y = -tr.H[i]; g2.add(ban); group.add(g2); reflectors.push({ m: ban, pos: ban.position.clone(), k: 25, base: [1, 1, 1] }); gates.push(g2); };
-  mkGate(17, '#1a1a1a', 'START'); mkGate(tr.cps[0], '#2b2b9a', 'ZWISCHENZEIT 1'); mkGate(tr.cps[1], '#2b2b9a', 'ZWISCHENZEIT 2'); mkGate(tr.cps[2], '#b0005a', 'ZIEL');
+  mkGate(17, '#1a1a1a', 'START'); tr.cps.forEach((c, k) => k < tr.cps.length - 1 ? mkGate(c, '#2b2b9a', `ZWISCHENZEIT ${k + 1}`) : mkGate(c, '#b0005a', 'ZIEL'));
   // ---- Streckenrand: Absperrband, Banner, Strohballen, Zuschauer mit Stirnlampen ----
   { const RS = rng(tr.T.seed*17 + 3), stakes = [], tapeP = [], tapeU = [], tapeI = [];
     const at = (s, o) => { const i = clamp(Math.round(s), 0, tr.N - 1), nxx = Math.cos(tr.H[i]), nzz = Math.sin(tr.H[i]), x = tr.X[i] + nxx*o, z = tr.Z[i] + nzz*o; return { x, z, y: groundAt(x, z), i, h: tr.H[i] }; };
@@ -2549,12 +2555,12 @@ function buildWorld(tr) {
     const banners = [['FACETTEN-LED', '#16171d', '#ff2d8f'], ['KUPFER · HEATSPREADER', '#eef0f4', '#16171d'], ['NACHTRALLY', '#ff2d8f', '#ffffff'], ['ASA + CHROM', '#16171d', '#3df2ff'], ['200 W COB', '#ffb43d', '#16171d']];
     const banM = banners.map(([t, bg, fg]) => new THREE.MeshStandardMaterial({ roughness: 0.6, map: canvasTex(512, 128, (g, w, h) => { g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.font = 'italic 900 64px system-ui'; g.textAlign = 'center'; g.fillText(t, w/2, 88); }, false) }));
     const postsB = [], banG = new THREE.PlaneGeometry(3.2, 0.8), postG2 = new THREE.CylinderGeometry(0.04, 0.04, 1.6, 6).translate(0, 0.8, 0), postM2 = new THREE.MeshStandardMaterial({ color: 0x333338 });
-    for (const [s0, s1] of [[10, 70], [tr.cps[2] - 50, tr.cps[2] - 6]]) for (let s = s0, k = 0; s < s1; s += 9, k++) for (const sd of [-1, 1]) { if (imFrei(tr, s, sd*(half + 2.2), 1.6)) continue; const p = at(s, sd*(half + 2.2)), m = new THREE.Mesh(banG, banM[(k + (sd > 0 ? 2 : 0)) % banM.length]);
+    for (const [s0, s1] of [[10, 70], [tr.cps.at(-1) - 50, tr.cps.at(-1) - 6]]) for (let s = s0, k = 0; s < s1; s += 9, k++) for (const sd of [-1, 1]) { if (imFrei(tr, s, sd*(half + 2.2), 1.6)) continue; const p = at(s, sd*(half + 2.2)), m = new THREE.Mesh(banG, banM[(k + (sd > 0 ? 2 : 0)) % banM.length]);
       m.position.set(p.x, p.y + 1.15, p.z); m.rotation.y = -p.h + (sd > 0 ? -Math.PI/2 : Math.PI/2); group.add(m);
       for (const e of [-1.5, 1.5]) postsB.push(at(s + e, sd*(half + 2.25))); }
     const iPo = new THREE.InstancedMesh(postG2, postM2, Math.max(1, postsB.length)); postsB.forEach((t2, k) => iPo.setMatrixAt(k, m4.makeTranslation(t2.x, t2.y, t2.z))); iPo.computeBoundingSphere(); group.add(iPo);
     // Zuschauer: Körper, Kopf, Warnweste (reflektiert im Licht), Stirnlampe
-    const ppl = []; const spots2 = [[20, 1], [55, -1], [tr.cps[0], 1], [tr.cps[1], -1], [tr.cps[2] - 20, 1]]; tight.slice(0, 6).forEach(cn => spots2.push([(cn.s + cn.s1)/2, -cn.dir])); if (tr.dat) spots2.length = 0;   // dort stehen die Zuschauer-Arenen aus den Daten
+    const ppl = []; const spots2 = [[20, 1], [55, -1], [tr.cps[0], 1], [tr.cps[1], -1], [tr.cps.at(-1) - 20, 1]]; tight.slice(0, 6).forEach(cn => spots2.push([(cn.s + cn.s1)/2, -cn.dir])); if (tr.dat) spots2.length = 0;   // dort stehen die Zuschauer-Arenen aus den Daten
     for (const [s, sd] of spots2) { const n = 4 + Math.floor(RS()*5); for (let k = 0; k < n; k++) { const s9 = s + (RS() - 0.5)*10, q9 = sd*(half + 3.2 + RS()*2.5); if (tr.dat && (imFrei(tr, s9, q9, 0.5) || tr.leit.some(l => s9 >= l[0] - 4 && s9 <= l[1] + 4 && l[2]*sd > 0) || Math.abs(groundAt(at(s9, q9).x, at(s9, q9).z) - roadY(s9)) > 1.6)) continue; const p = at(s9, q9); ppl.push({ ...p, sd, vest: RS() < 0.4, torch: RS() < 0.55, col: [0x2a3550, 0x3a2a2a, 0x1e2a22, 0x4a4a52, 0x7a2030][Math.floor(RS()*5)], sc: 0.92 + RS()*0.16, look: (RS() - 0.5)*0.8 }); } }
     const bodyG = mergeGeometries([new THREE.CapsuleGeometry(0.19, 0.42, 4, 8).translate(0, 1.2, 0), new THREE.CapsuleGeometry(0.055, 0.5, 3, 6).rotateZ(0.12).translate(-0.25, 1.17, 0.02), new THREE.CapsuleGeometry(0.055, 0.5, 3, 6).rotateZ(-0.12).translate(0.25, 1.17, 0.02)]);
     const legG = mergeGeometries([new THREE.BoxGeometry(0.15, 0.86, 0.17).translate(-0.1, 0.43, 0), new THREE.BoxGeometry(0.15, 0.86, 0.17).translate(0.1, 0.43, 0), new THREE.BoxGeometry(0.16, 0.08, 0.26).translate(-0.1, 0.04, 0.04), new THREE.BoxGeometry(0.16, 0.08, 0.26).translate(0.1, 0.04, 0.04)]);
@@ -2601,7 +2607,8 @@ function buildWorld(tr) {
     const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3)); mg.setIndex(mi);
     mtnM = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false, side: THREE.DoubleSide }); const mtn = new THREE.Mesh(mg, mtnM); mtn.frustumCulled = false; mtn.renderOrder = -0.5; group.add(mtn); }
   camera.near = tr.dat ? 0.15 : 0.06; camera.far = tr.T.land ? 9500 : tr.dat ? 4300 : tr.T.open ? 4200 : 1400; camera.updateProjectionMatrix();
-  const mch = tr.dat ? baueBauten(tr, group) : null, bew = tr.dat ? new Bewuchs(tr, group, arten, rockG) : null; if (tr.dat) BM.felsen.color.setRGB(...(tr.T.open ? [0.30, 0.205, 0.125] : tr.T.land === 'kueste' ? [0.30, 0.255, 0.19] : tr.T.land ? [0.17, 0.168, 0.16] : [0.105, 0.105, 0.098])); if (tr.dat) { baueLoecher(tr, group); belebe(tr, group, trees, arten); }
+  const mch = tr.dat ? baueBauten(tr, group) : null, bew = tr.dat ? new Bewuchs(tr, group, arten, rockG) : null; if (tr.dat) BM.felsen.color.setRGB(...(tr.T.open ? [0.30, 0.205, 0.125] : tr.T.land === 'kueste' ? [0.30, 0.255, 0.19] : tr.T.land === 'gipfel' ? [0.27, 0.185, 0.14] : tr.T.land ? [0.17, 0.168, 0.16] : [0.105, 0.105, 0.098])); if (tr.dat) { baueLoecher(tr, group); belebe(tr, group, trees, arten); }
+  ruhig(group, [...CHK.flatMap(c => c.base), ...LKK.flatMap(c => [...c.ims, ...c.kern]), ...BLK.map(b => b.im), ...GCH.map(c => c.im), ...(mch || []).map(c => c.im)]);
   WORLD = { chunks: CHK, laubk: LKK, blk: BLK, gchunks: GCH, mch, bew, wasser, far: tr.T.land ? [600, 900, 1700][OPT.gfx] : tr.dat ? [300, 420, 700][OPT.gfx] : tr.T.open ? 4000 : OPT.hq ? 320 : 230, roadK: kind === 'gravel' ? 0.1446/0.1255 : 1, group, reflectors, mtnM, bounds: [x0, x1, z0, z1], trees: trees.length + Object.values(arten).reduce((a, l) => a + l.length, 0), mats: { groundM, roadM, spruceM, leafM, fernM } }; applyConditions();
 }
 
@@ -2679,7 +2686,7 @@ const snowP = (() => { const n = 30000, p = new Float32Array(n*3), R2 = rng(9); 
 let wxT = 0;
 function updateWeather(dt) { wxT += dt; WU.zeit.value = wxT % 3600; skyU.wz.value = wxT; wetterSchritt(dt); sky.position.copy(camera.position); const st = scene.getObjectByName('stars'); if (st) st.position.copy(camera.position);
   const c = car.obj ? car.obj.position : camera.position; moon.target.position.copy(c); moon.position.copy(c).addScaledVector(MOON_DIR, 200); moon.target.updateMatrixWorld(); schattenTakt(c);
-  moonDisc.position.copy(camera.position).addScaledVector(MOON_DIR, 1200); moonDisc.lookAt(camera.position); precipU.time.value = wxT; precipU.cam.value.copy(camera.position); precipU.pxs.value = innerHeight*renderer.getPixelRatio(); }
+  moonDisc.position.copy(camera.position).addScaledVector(MOON_DIR, 1200); moonDisc.lookAt(camera.position); precipU.time.value = wxT; precipU.cam.value.copy(camera.position); precipU.pxs.value = rtMain.height; }
 // Stufe „Mittel“: Lampenschatten jedes zweite Bild, Sonnenschatten nur alle 7 m (das Auto selbst bekommt dafür einen weichen Bodenschatten)
 let sTakt = 0; const sOrt = new THREE.Vector3(1e9, 0, 0), bodenS = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 5).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); bodenS.renderOrder = 1; bodenS.visible = false; scene.add(bodenS);
 bodenS.material.map = canvasTex(64, 128, (g, w, h) => { const d = g.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = Math.max(0, Math.abs(i/w*2 - 1)*1.25 - 0.62)/0.62, y = Math.max(0, Math.abs(j/h*2 - 1)*2.5 - 1.75)/0.75, a = Math.max(0, 1 - Math.hypot(x, y)); d.data[(j*w + i)*4 + 3] = 175*a*a*(3 - 2*a); } g.putImageData(d, 0, 0); }, false);
@@ -3620,14 +3627,14 @@ function hud(dt) {
   $('combo').textContent = GS.combo > 1 ? `DRIFT ×${GS.combo}` + (GS.driftT > 0 ? ` · ${Math.round(GS.driftPts || 0)}` : '') : (GS.driftT > 0 ? `DRIFT ${Math.round(GS.driftPts || 0)}` : '');
   const spdKmh = Math.round(Math.hypot(V.u, V.v)*3.6);
   const gearTxt = OPT.veh === 'car' ? (V.reverse ? 'R' : String(V.gear || 1)) : 'D';
-  if (TOUCH) { const M = ENG.lay?.().max || 8500, r = clamp((V.rpm || 900)/M, 0, 1), set = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.textContent = t; } }; set('miV', String(spdKmh)); set('miG', gearTxt); $('miR').style.transform = `scaleX(${r.toFixed(2)})`; $('miR').className = r > 0.93 ? 'rot' : ''; const tk = TK.tr; set('miP', `${tk ? clamp(Math.round(V.s/Math.max(1, tk.cps[2])*100), 0, 100) : 0} % · ${GS.hb ? 'Fernlicht' : 'Abblendlicht'}`); }
+  if (TOUCH) { const M = ENG.lay?.().max || 8500, r = clamp((V.rpm || 900)/M, 0, 1), set = (id, t) => { const e = $(id); if (e._t !== t) { e._t = t; e.textContent = t; } }; set('miV', String(spdKmh)); set('miG', gearTxt); $('miR').style.transform = `scaleX(${r.toFixed(2)})`; $('miR').className = r > 0.93 ? 'rot' : ''; const tk = TK.tr; set('miP', `${tk ? clamp(Math.round(V.s/Math.max(1, tk.cps.at(-1))*100), 0, 100) : 0} % · ${GS.hb ? 'Fernlicht' : 'Abblendlicht'}`); }
   $('speed').firstChild.nodeValue = spdKmh;
   if (!TOUCH) drawTacho(spdKmh, V.rpm || 900, ENG.lay?.().max || 8500, gearTxt, !!(keys.Space || (V.hbT || 0) > 1.4));
   // Broadcast-Leaderboard & Stage-Fortschritt aktualisieren
   const tr = TK.tr;
   if (tr) {
-    const pct = clamp(Math.round((V.s / Math.max(1, tr.cps[2])) * 100), 0, 100);
-    if ($('lapInfo')) $('lapInfo').textContent = `STAGE ${pct}% · CP ${Math.min(3, GS.cpi + 1)}/3`;
+    const pct = clamp(Math.round((V.s / Math.max(1, tr.cps.at(-1))) * 100), 0, 100);
+    if ($('lapInfo')) $('lapInfo').textContent = `STAGE ${pct}% · CP ${Math.min(tr.cps.length, GS.cpi + 1)}/${tr.cps.length}`;
   }
   if ($('lb1n') && !TOUCH) {
     const trabi = isTrabi();
@@ -3636,7 +3643,7 @@ function hud(dt) {
     $('lb1t').textContent = fmt(tt);
     const refBest = GS.best?.t;
     if (refBest) {
-      const prog = tr ? clamp(V.s / Math.max(1, tr.cps[2]), 0.01, 1) : 0.01;
+      const prog = tr ? clamp(V.s / Math.max(1, tr.cps.at(-1)), 0.01, 1) : 0.01;
       const dlt = tt - refBest * prog;
       $('lb2t').textContent = (dlt <= 0 ? '−' : '+') + Math.abs(dlt).toFixed(2) + 's';
       $('lb2t').className = 'lb-t ' + (dlt <= 0 ? 'neg' : 'pos');
@@ -3665,7 +3672,7 @@ function drawMapBase() { const tr = TK.tr, c = document.createElement('canvas');
   mapBase = { c, sc, ox: 190 - (x0 + x1)/2*sc, oz: 190 - (z0 + z1)/2*sc };
   g.lineCap = g.lineJoin = 'round'; g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = 9; g.beginPath(); for (let i = 0; i < tr.N; i += 4) { const x = mapBase.ox + tr.X[i]*sc, y = mapBase.oz + tr.Z[i]*sc; i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke();
   g.strokeStyle = '#c9cfe6'; g.lineWidth = 3; g.stroke();
-  for (const [k, cp] of tr.cps.entries()) { g.fillStyle = k === 2 ? '#ff3d9a' : '#3d8bff'; g.beginPath(); g.arc(mapBase.ox + tr.X[cp]*sc, mapBase.oz + tr.Z[cp]*sc, 7, 0, 6.3); g.fill(); }
+  for (const [k, cp] of tr.cps.entries()) { g.fillStyle = k === tr.cps.length - 1 ? '#ff3d9a' : '#3d8bff'; g.beginPath(); g.arc(mapBase.ox + tr.X[cp]*sc, mapBase.oz + tr.Z[cp]*sc, 7, 0, 6.3); g.fill(); }
   g.fillStyle = '#5bd16b'; g.beginPath(); g.arc(mapBase.ox + tr.X[3]*sc, mapBase.oz + tr.Z[3]*sc, 7, 0, 6.3); g.fill(); }
 function drawMap() {
   if (TOUCH) return;   // auf dem Handy ausgeblendet
@@ -3689,7 +3696,7 @@ function drawMap() {
   // Checkpoints / Ziel
   for (const [k, cp] of tr.cps.entries()) {
     if (cp < i0 || cp > i1) continue;
-    g.fillStyle = k === 2 ? '#ff3d9a' : '#3d8bff';
+    g.fillStyle = k === tr.cps.length - 1 ? '#ff3d9a' : '#3d8bff';
     g.beginPath(); g.arc((tr.X[cp] - V.x)*sc, (tr.Z[cp] - V.z)*sc, 9, 0, Math.PI * 2); g.fill();
   }
   // Ghost / Rivale als roter Punkt
@@ -3727,7 +3734,7 @@ function emitGravel(o, n, spread) { for (let k = 0; k < n; k++) { const sd = Mat
   const back = new THREE.Vector3(0, 0, -1).applyQuaternion(o.quaternion); pPos.set([p.x, p.y, p.z], pI*3);
   pVel.set([back.x*(3 + Math.random()*5) + (Math.random() - 0.5)*spread, 1.5 + Math.random()*3.5, back.z*(3 + Math.random()*5) + (Math.random() - 0.5)*spread], pI*3); pLife[pI] = 0.6 + Math.random()*0.6; pI = (pI + 1) % PN; } }
 function updateParts(dt) { for (let i = 0; i < PN; i++) { if (pLife[i] <= 0) continue; pLife[i] -= dt; pVel[i*3 + 1] -= G*dt; for (let k = 0; k < 3; k++) pPos[i*3 + k] += pVel[i*3 + k]*dt; }
-  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.life.needsUpdate = true; pMat.uniforms.pxs.value = innerHeight*renderer.getPixelRatio(); }
+  pGeo.attributes.position.needsUpdate = true; pGeo.attributes.life.needsUpdate = true; pMat.uniforms.pxs.value = rtMain.height; }
 
 // =================== Staubfahne: weiche, wachsende Wolken; bei Nacht nur vom Rücklicht rot angestrahlt ===================
 const DN = 420, dPos = new Float32Array(DN*3), dVel = new Float32Array(DN*3), dAge = new Float32Array(DN).fill(99), dLife = new Float32Array(DN).fill(1); let dI = 0, dAcc = 0;
@@ -3746,7 +3753,7 @@ function updateDust(o, dt, spd, onGround) { const snow = WU.schnee.value > 0.5, 
       dPos.set([p.x, p.y, p.z], dI*3); dVel.set([back.x*spd*0.25 + (Math.random() - 0.5)*1.5, 0.4 + Math.random()*0.8, back.z*spd*0.25 + (Math.random() - 0.5)*1.5], dI*3); dAge[dI] = 0; dLife[dI] = (snow ? 1.2 : 2.2) + Math.random()*1.5; dI = (dI + 1) % DN; } }
   for (let i = 0; i < DN; i++) { if (dAge[i] > dLife[i]) continue; dAge[i] += dt; const k = Math.exp(-dt*1.6); for (let j = 0; j < 3; j++) { dVel[i*3 + j] *= k; dPos[i*3 + j] += dVel[i*3 + j]*dt; } dVel[i*3 + 1] += 0.15*dt; }
   dGeo.attributes.position.needsUpdate = dGeo.attributes.age.needsUpdate = dGeo.attributes.life.needsUpdate = true;
-  dU.pxs.value = innerHeight*renderer.getPixelRatio()*0.5; dU.tint.value.setRGB(...(snow ? [0.9, 0.92, 0.95] : V.bel === 2 ? [0.62, 0.5, 0.34] : [0.55, 0.5, 0.42])); dU.dusk.value = 0;
+  dU.pxs.value = rtMain.height*0.5; dU.tint.value.setRGB(...(snow ? [0.9, 0.92, 0.95] : V.bel === 2 ? [0.62, 0.5, 0.34] : [0.55, 0.5, 0.42])); dU.dusk.value = 0;
   dU.tail.value.set(0, 0.8, -2.3).applyMatrix4(o.matrixWorld); dU.tailI.value = OPT.veh === 'car' ? (V.inBrk > 0 ? 1 : 0.3) : 0; }
 
 // =================== Bremsspuren ===================
@@ -3817,9 +3824,9 @@ function belebe(tr, group, trees, arten) { const K = new Map(), rein = (x, z, r,
   const D = tr.dat, tier = n => { const g = [netzTeil(n), netzTeil(n)]; return g; }, mach = n => { const g = netzTeil(n); g.visible = false; group.add(g); return g; }, eng = [...D.ausw, ...D.furt].map(a => [a[0] - 15, a[1] + 15]).concat(tr.leit.map(l => [l[0] - 3, l[1] + 3]));
   LEB = { K, licht: [...D.licht.map(l => ({ p: new THREE.Vector3(l[0], l[1], l[2]), cd: l[3], f: l.slice(4, 7), r: l[7]*1.5, fl: 0 })), ...D.feuer.map(f => ({ p: new THREE.Vector3(f[0], f[1] + 0.7, f[2]), cd: 420, f: [1, 0.42, 0.13], r: 34, fl: 1 }))],
     quell: [...D.rauch.map(r => ({ art: r[0], p: r.slice(1), t: Math.random() })), ...D.feuer.map(f => ({ art: 'flamme', p: [f[0], f[1] + 0.25, f[2]], t: 0 })), ...D.fackeln.map(f => ({ art: 'fackel', p: [f[0], f[1] + 0.3, f[2]], t: Math.random() }))],
-    tiere: (OPT.tiere ? D.tiere : []).map((n, i) => { let w = 0; for (let k = 0; k < 40; k++) { w = 90 + (tr.cps[2] - 150)*(i + Math.random())/D.tiere.length; if (!eng.some(e => w > e[0] && w < e[1])) break; } const o = aus([-1, 1]), igel = n === 'Igel'; return { n, w, o, q: o*(tr.W/2 + 1.6 + Math.random()*2), lage: 'sitzt', quer: Math.random() < 0.5 && !igel, takt: 0, ri: 0, g: (igel ? ['SM_Igel'] : [`SM_${n}_a`, `SM_${n}_b`]).map(mach) }; }),
+    tiere: (OPT.tiere ? D.tiere : []).map((n, i) => { let w = 0; for (let k = 0; k < 40; k++) { w = 90 + (tr.cps.at(-1) - 150)*(i + Math.random())/D.tiere.length; if (!eng.some(e => w > e[0] && w < e[1])) break; } const o = aus([-1, 1]), igel = n === 'Igel'; return { n, w, o, q: o*(tr.W/2 + 1.6 + Math.random()*2), lage: 'sitzt', quer: Math.random() < 0.5 && !igel, takt: 0, ri: 0, g: (igel ? ['SM_Igel'] : [`SM_${n}_a`, `SM_${n}_b`]).map(mach) }; }),
     flug: { g: mach('SM_Flugzeug'), uhr: zufall(12, 25), t: null, ban: (() => { const b = BAN.wo.includes(tr.T.id) ? BAN.baue() : null; if (b) group.add(b); return b; })() }, zep: (() => { const m = Math.floor(tr.N/2), r = Math.min(D.ge*0.62, 420); let h = tr.Y[m]; for (let a = 0; a < 38; a++) h = Math.max(h, rasterY(tr, tr.X[m] + Math.cos(a/6)*r, tr.Z[m] + Math.sin(a/6)*r)); return { g: mach('SM_Zeppelin'), x: tr.X[m], z: tr.Z[m], r, w: Math.random()*6.28, h: h + 95, t: 0 }; })(),
-    schwarm: [0, 1, 2].map(i => ({ g: mach('SM_Schwarm'), w: 150 + (tr.cps[2] - 230)*(i + Math.random()*0.8)/3, o: aus([-1, 1]), t: null, a: zufall(-0.6, 0.6) })), laeufer: Array.from({ length: D.laeufer }, () => ({ g: mach('SM_Laeufer'), t: 99, x: 0, z: 0, r: 0, weg: false })), ab: 0, gi: 0, da: 0, furt: 0, uhr: 0 }; }
+    schwarm: [0, 1, 2].map(i => ({ g: mach('SM_Schwarm'), w: 150 + (tr.cps.at(-1) - 230)*(i + Math.random()*0.8)/3, o: aus([-1, 1]), t: null, a: zufall(-0.6, 0.6) })), laeufer: Array.from({ length: D.laeufer }, () => ({ g: mach('SM_Laeufer'), t: 99, x: 0, z: 0, r: 0, weg: false })), ab: 0, gi: 0, da: 0, furt: 0, uhr: 0 }; }
 const setzKurs = (g, x, y, z, kurs, dreh = 0) => { g.visible = true; g.position.set(x, y, z); g.rotation.set(0, 0, 0); g.rotateY(-kurs); if (dreh) g.rotateX(dreh); };   // Netze: Nase nach −Z bei Kurs 90° (Kurs wie in Unreal)
 // ---- Werbebanner am Flugzeug: 24 x 3 m an 18 m Seil, folgt genau der geflogenen Bahn und flattert. Nur bei Licht auf WP 4, 5 und 7 ----
 const BAN = { n: 24, wo: ['steppe', 'berg', 'kueste'], wann: ['sonne', 'abendrot', 'abend'], m: null,
@@ -3831,7 +3838,7 @@ const BAN = { n: 24, wo: ['steppe', 'berg', 'kueste'], wann: ['sonne', 'abendrot
   setze(m, bahn, d, y, T, hell) { const P = m.tuch.geometry.attributes.position.array, n = this.n; let o = 0; for (let i = 0; i <= n; i++) { const [x, z, c, k] = bahn(d - 22 - i), w = 0.22*Math.sin(T*7 - i*0.55)*(0.3 + i/n), h = y - 1.2 - 0.5*i/n + 0.12*Math.sin(T*5.1 - i*0.4); for (const v of [3, 0]) { P[o++] = x - k*w; P[o++] = h + v - 1.5; P[o++] = z + c*w; } }
     m.tuch.geometry.attributes.position.needsUpdate = true; const S = m.seil.geometry.attributes.position.array, [a, b] = bahn(d - 4); S.set([P[0], P[1], P[2], a, y, b, P[3], P[4], P[5]]); m.seil.geometry.attributes.position.needsUpdate = true; m.tuch.material.color.setRGB(...hell); m.visible = true; } };
 // ---- Feuerwerk über dem Festival, nur nachts: alle Funken in einem einzigen Zeichenaufruf, die Bahn rechnet die Grafikkarte. Es beleuchtet die Straße bewusst nicht, damit das Lichtbild der Scheinwerfer vergleichbar bleibt ----
-const FW = { B: 10, n: 150, art: ['kamm', 'steppe'], o: null, i: 0, t: 0, an: false, war: false, knall: [],
+const FW = { B: 10, n: 150, art: ['kamm', 'steppe', 'gipfel'], o: null, i: 0, t: 0, an: false, war: false, knall: [],
   baue() { const N = this.B*this.n, a = new Float32Array(N*4), b = new Float32Array(N*2), R = rng(77); for (let k = 0; k < N; k++) { const z = R()*2 - 1, w = R()*6.283, r = Math.sqrt(1 - z*z), f = 0.86 + 0.14*R(); a.set([r*Math.cos(w)*f, z*f, r*Math.sin(w)*f, R()], k*4); b.set([Math.floor(k/this.n), (k % this.n)/this.n], k*2); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N*3), 3)); g.setAttribute('aR', new THREE.BufferAttribute(a, 4)); g.setAttribute('aB', new THREE.BufferAttribute(b, 2));
     this.U = { ort: { value: Array.from({ length: this.B }, () => new THREE.Vector4(0, 0, 0, 20)) }, far: { value: Array.from({ length: this.B }, () => new THREE.Vector4(1, 1, 1, -99)) }, tief: { value: 90 }, pxs: { value: 800 } };
@@ -3841,16 +3848,20 @@ const FW = { B: 10, n: 150, art: ['kamm', 'steppe'], o: null, i: 0, t: 0, an: fa
         else if (t >= 0.0 && t < 2.3) { float s = t - aR.w*0.05; p += aR.xyz*o.w*(1.0 - exp(-2.6*max(s, 0.0))); p.y -= 2.6*t*t; h = pow(max(1.0 - t/(1.7 + 0.6*aR.w), 0.0), 1.4)*(t > 1.0 ? 0.55 + 0.45*sin(t*38.0 + aR.w*90.0) : 1.0); vC = mix(vec3(1.0, 0.95, 0.85), f.rgb, smoothstep(0.0, 0.25, t))*h*13.0; }
         vec4 mv = viewMatrix*vec4(p, 1.0); gl_Position = h > 0.01 ? projectionMatrix*mv : vec4(2.0, 2.0, 2.0, 1.0); float gr = pxs*0.85/max(-mv.z, 1.0); gl_PointSize = clamp(gr, 1.6, 9.0); vC *= min(1.0, gr*gr*0.35 + 0.25); }`,
       fragmentShader: 'varying vec3 vC; void main(){ float r = length(gl_PointCoord - 0.5)*2.0; if (r > 1.0) discard; gl_FragColor = vec4(vC*(1.0 - r*r), 1.0); }' }); const o = this.o = new THREE.Points(g, m); o.frustumCulled = false; o.visible = false; o.renderOrder = 4; scene.add(o); m.userData.keep = g.userData.keep = true; },
-  // Freie Sicht vom Auge zum Punkt? Bild und Bäume (Gitter der Hindernisse, Fichten rund 14 m hoch) werden geprüft
-  frei(p, rand = 0) { const c = camera.position, q = this.v ??= new THREE.Vector3(); q.copy(p).project(camera); if (q.z > 1 || Math.abs(q.x) > 0.8 || q.y > 0.88 || q.y < -0.2) return false; const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz), st = (p.y - rand - c.y)/d; for (let w = 8; w < Math.min(d, 260); w += 4) { const x = c.x + dx/d*w, z = c.z + dz/d*w, y = c.y + st*w, b = rasterY(TK.tr, x, z); if (y < b + 1) return false; if (y < b + 15 && LEB.K.has(Math.floor(x/5)*4096 + Math.floor(z/5))) return false; } return true; },
-  // Im Wald verdecken die Bäume den Platz über dem Festival. Dann steigt die Rakete dort auf, wo vom Auto aus Himmel zu sehen ist: voraus über der Schneise, so tief wie möglich
-  ziel(p, r) { const c = camera.position, v = camera.getWorldDirection(new THREE.Vector3()), a0 = Math.atan2(v.x, -v.z), T = new THREE.Vector3(); let best = null; for (let k = 0; k < 14; k++) { const a = a0 + zufall(-0.3, 0.3), D = zufall(130, 210); for (let e = 9; e < 40; e += 2) { T.set(c.x + Math.sin(a)*D, c.y + D*Math.tan(e*D2R), c.z - Math.cos(a)*D); if (this.frei(T, r*0.6)) { const g = e + Math.abs(a - a0)*25 + Math.random()*5; if (!best || g < best.g) best = { g, p: T.clone() }; break; } } } if (best) p.copy(best.p); return !!best; },
+  // Sieht man bei Streckenmeter i aus der Fahrsicht den Punkt (x, y, z)? Bildausschnitt (hochkantes Handy), Gelände und Bäume (Gitter der Hindernisse, Fichten rund 14 m hoch) werden geprüft
+  sicht(tr, i, x, y, z) { const a = tr.H[i], cx = tr.X[i] - Math.sin(a)*6.5, cz = tr.Z[i] + Math.cos(a)*6.5, cy = tr.Y[i] + 2.8, dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz), v = dx*Math.sin(a) - dz*Math.cos(a), q = dx*Math.cos(a) + dz*Math.sin(a), st = (y - cy)/d; if (d < 90 || v < d*0.3 || Math.abs(q)/v > 0.27 || st > 0.42) return false;
+    for (let w = 10; w < Math.min(d, 260); w += 5) { const px = cx + dx/d*w, pz = cz + dz/d*w, h = cy + st*w, b = rasterY(tr, px, pz); if (h < b + 1 || h < b + 15 && LEB.K.has(Math.floor(px/5)*4096 + Math.floor(pz/5))) return false; } return true; },
+  // Ein fester Ort in der Welt, möglichst nah am Festival, und die Stelle, ab der man ihn etwa sechs Sekunden lang vor sich hat. Danach dreht die Strecke aus der Sichtachse
+  plane(tr, x, z) { const fs = nearest(x, z, 60)?.s ?? [...tr.X.keys()].reduce((a, i) => { const d = Math.hypot(tr.X[i] - x, tr.Z[i] - z); return d < a[1] ? [i, d] : a; }, [0, 1e9])[0], von = Math.max(20, fs - 480), n = Math.floor((fs + 60 - von)/8); let best = { g: -1e9 };
+    for (let R = 0; R <= 160; R += 32) for (let k = 0; k < (R ? 14 : 1); k++) { const px = x + Math.sin(k/14*6.283)*R, pz = z + Math.cos(k/14*6.283)*R, b = rasterY(tr, px, pz); for (const h of [38, 52, 68]) { const S = []; for (let i = 0; i < n; i++) S.push(this.sicht(tr, Math.round(von + i*8), px, b + h, pz) ? 1 : 0);
+      for (let i = 0; i + 21 < n; i++) { let da = 0, weg = 0; for (let j = 2; j < 15; j++) da += S[i + j]; for (let j = 17; j < 22; j++) weg += 1 - S[i + j]; const g = da*2 + weg*0.8 - R*0.03; if (g > best.g) best = { g, x: px, y: b + h, z: pz, s: von + i*8, da, R }; } } }
+    return best; },
   start() { this.an = this.war = false; this.knall.length = 0; if (this.o) { this.o.visible = false; for (const f of this.U.far.value) f.w = 99; } },
   schritt(dt) { if (!this.art.includes(OPT.track) || !TK.tr?.dat) { if (this.o) this.o.visible = false; return; } const q = window.NACHTRALLY_KLANG?.orte?.[OPT.track]?.t.find(q => q[3] === 'party' || q[0] === 'party' || q.includes('party')); if (!q) return; const [x, y, z] = q.filter(v => typeof v === 'number');
-    if (this.tr !== TK.tr) { this.tr = TK.tr; this.start(); this.s = nearest(x, z, 60)?.s ?? [...TK.tr.X.keys()].reduce((a, i) => { const d = Math.hypot(TK.tr.X[i] - x, TK.tr.Z[i] - z); return d < a[1] ? [i, d] : a; }, [0, 1e9])[0]; }
-    if (KZ === 'nacht' && GS.mode === 'run' && !this.war && V.s > this.s - 350 && V.s < this.s + 40) { this.an = this.war = true; this.ende = 45; this.t = 0; } else if (V.s < this.s - 400) this.war = false;
+    if (this.tr !== TK.tr) { this.tr = TK.tr; this.start(); this.P = this.plane(TK.tr, x, z); this.s = this.P.s; }
+    if (KZ === 'nacht' && GS.mode === 'run' && !this.war && V.s > this.s && V.s < this.s + 30) { this.an = this.war = true; this.ende = 2.4; this.t = 0; } else if (V.s < this.s - 60) this.war = false;
     for (const k of this.knall) if ((k[0] -= dt) <= 0) feuerKnall(k[1], k[2]); this.knall = this.knall.filter(k => k[0] > 0); if (!this.an) return; if (!this.o) this.baue(); const F = this.U.far.value; let lebt = false; for (const f of F) { f.w += dt; if (f.w < 2.4) lebt = true; } this.ende -= dt; this.t -= dt; this.U.pxs.value = rtMain.height;
-    if (this.t <= 0 && this.ende > 0 && KZ === 'nacht') { this.t = zufall(0.6, 1.4); const j = this.i = (this.i + 1) % this.B, w = Math.random()*6.283, a = zufall(12, 45), h = zufall(45, 85), o = this.U.ort.value[j]; const P = new THREE.Vector3(x + Math.cos(w)*a, y + h, z + Math.sin(w)*a), gr = zufall(18, 30), da = this.frei(P, gr*0.5) || this.ziel(P, gr*0.7); o.set(P.x, P.y, P.z, da ? gr : gr*0.8); F[j].set(...aus([[1, 0.62, 0.18], [1, 0.12, 0.10], [0.16, 0.35, 1], [0.18, 1, 0.25], [0.9, 0.95, 1]]), -1.5); lebt = true; const d = o.distanceTo ? 0 : Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z); this.knall.push([1.5 + d/343, da ? d : d*2 + 150, Math.random()]); }   // was man nicht sieht, knallt nur fern
+    if (this.t <= 0 && this.ende > 0 && KZ === 'nacht') { this.t = zufall(0.32, 0.5); const j = this.i = (this.i + 1) % this.B, P = this.P, gr = zufall(17, 26), o = this.U.ort.value[j]; o.set(P.x + zufall(-16, 16), P.y + zufall(-9, 9), P.z + zufall(-16, 16), gr); F[j].set(...aus([[1, 0.62, 0.18], [1, 0.12, 0.10], [0.16, 0.35, 1], [0.18, 1, 0.25], [0.9, 0.95, 1]]), -1.5); lebt = true; const d = o.distanceTo ? 0 : Math.hypot(o.x - camera.position.x, o.y - camera.position.y, o.z - camera.position.z); this.knall.push([1.5 + d/343, d, Math.random()]); }
     this.o.visible = lebt; if (!lebt && this.ende <= 0) this.an = false; } };
 function feuerKnall(d, z) { if (!AU.ctx || d > 900) return; const ctx = AU.ctx, t = ctx.currentTime, k = clamp(70/(d + 40), 0.05, 0.7), n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = AU.noiseBuf; f.type = 'lowpass'; f.frequency.setValueAtTime(clamp(300000/(d + 60), 350, 2600), t); f.frequency.exponentialRampToValueAtTime(90, t + 0.5); env(g, t, 0.006, 0.55 + z*0.3, 1.5*k); n.connect(f); f.connect(g); g.connect(klangBus()); n.start(t, z); n.stop(t + 1.2);
   if (z > 0.45) for (let i = 0; i < 14; i++) { const a = t + 0.55 + Math.random()*1.1, c = ctx.createBufferSource(), h = ctx.createBiquadFilter(), q = ctx.createGain(); c.buffer = AU.noiseBuf; h.type = 'highpass'; h.frequency.value = 2200; env(q, a, 0.002, 0.03, 0.22*k); c.connect(h); h.connect(q); q.connect(klangBus()); c.start(a, Math.random()); c.stop(a + 0.05); } }
@@ -3971,7 +3982,7 @@ function massSchritt() { const test = GS.mode === 'test', an = test || MASS.an; 
   for (const m of MASS.Z) { const s = V.s + vorn + m.d; m.z.visible = s < tr.N - 2; if (!m.z.visible) continue; const i = Math.floor(s), a = s - i; m.z.position.set(lerp(tr.X[i], tr.X[i + 1], a), roadY(s, 0), lerp(tr.Z[i], tr.Z[i + 1], a)); m.z.rotation.y = -tr.H[i]; }
   $('lux').classList.toggle('hidden', !test); if (test && (MASS.t = (MASS.t || 0) - 1) <= 0) { MASS.t = 15; const p = new THREE.Vector3(), q = LU.amb.value*0.25, f = v => v >= 10 ? v.toFixed(0) : v.toFixed(1).replace('.', ','); $('lux').innerHTML = `<b></b><table><tr><th></th><th>Fahrbahn</th><th>1 m hoch</th></tr>${MASS.Z.filter(m => m.z.visible).map(m => { p.copy(m.z.position); p.y += 0.02; const u = Math.max(0, Eat(p) - q); p.y += 1; return `<tr><td>${m.d} m</td><td>${f(u)} lx</td><td>${f(Math.max(0, Eat(p) - q))} lx</td></tr>`; }).join('')}</table>`; $('lux').firstChild.textContent = KITS[OPT.kit].name + (GS.hb ? ' · Fernlicht' : ' · Abblendlicht'); } }
 // geradestes Stück der Strecke: kleinste Abweichung von der Sehne, dazu wenig Höhenunterschied
-function gerade(tr, L = 260) { let best = 1e9, wo = 20; const e = tr.cps[2] - L; for (let a = 20; a < e; a += 10) { const c = Math.sin(tr.H[a]), n = -Math.cos(tr.H[a]), st = (tr.Y[a + 20] - tr.Y[a])/20; let q = 0, h = 0; for (let i = a; i < a + L; i += 10) { q = Math.max(q, Math.abs((tr.X[i] - tr.X[a])*n - (tr.Z[i] - tr.Z[a])*c)); h = Math.max(h, Math.abs(tr.Y[i] - tr.Y[a] - st*(i - a))); } const zu = tr.dat?.galerie && a + L > tr.dat.galerie[0] && a < tr.dat.galerie[1] ? 60 : 0, g = q + 1.5*h + zu; if (g < best) { best = g; wo = a; } } return wo; }
+function gerade(tr, L = 260) { let best = 1e9, wo = 20; const e = tr.cps.at(-1) - L; for (let a = 20; a < e; a += 10) { const c = Math.sin(tr.H[a]), n = -Math.cos(tr.H[a]), st = (tr.Y[a + 20] - tr.Y[a])/20; let q = 0, h = 0; for (let i = a; i < a + L; i += 10) { q = Math.max(q, Math.abs((tr.X[i] - tr.X[a])*n - (tr.Z[i] - tr.Z[a])*c)); h = Math.max(h, Math.abs(tr.Y[i] - tr.Y[a] - st*(i - a))); } const zu = tr.dat?.galerie && a + L > tr.dat.galerie[0] && a < tr.dat.galerie[1] ? 60 : 0, g = q + 1.5*h + zu; if (g < best) { best = g; wo = a; } } return wo; }
 function leuchtentest() { GS.testAlt = { tod: OPT.tod, wx: OPT.wx }; OPT.tod = 'nacht'; OPT.wx = 'clear'; startStage(); const tr = TK.tr, i = gerade(tr); Object.assign(V, { x: tr.X[i], z: tr.Z[i], y: tr.Y[i], psi: tr.H[i], si: i, s: i, lat: 0, needSettle: true }); deer.forEach(d => WORLD.group.remove(d.g)); deer = []; GS.mode = 'test'; $('count').classList.add('hidden'); $('note').style.opacity = 0; MASS.t = 0; sicht(1, true); pop('Leuchtentest: C Sicht, L Lampe, H Fernlicht', '#ffcc4d'); }
 function testEnde() { if (!GS.testAlt) return; Object.assign(OPT, GS.testAlt); GS.testAlt = null; $('lux').classList.add('hidden'); sicht(0, true); }
 async function foto() { renderAll(); const b = await new Promise(r => renderer.domElement.toBlob(r, 'image/jpeg', 0.94)); if (!b) return pop('Foto ging nicht', '#ff4d6a'); const name = `Nachtrally_${OPT.track}_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`; blip(1500, 0.05, 0.2);
@@ -4000,7 +4011,7 @@ const AFD = { grenze: 1.06, brems: 0.6, vf: 1.0, tempo: 1.6, winkel: 1, spaet: 5
   start(L) { Object.assign(this, { Q: L.map(x => ({ ...x })), erg: [], an: true, alt: { track: OPT.track, wx: OPT.wx, tod: OPT.tod } }); GS.testAlt && testEnde(); $('auto').classList.add('hidden'); document.body.classList.add('selbst'); this.naechste(); },
   naechste() { const f = this.Q.shift(); if (!f) return this.fertig(); Object.assign(OPT, { track: f.track, wx: f.wx ?? OPT.wx, tod: f.tod ?? OPT.tod }); GS.paused = null; DYN.init(); startStage(); sicht(this.art === '1' ? 1 : 0, true); const tr = TK.tr, n = tr.N, D = tr.dat; LERN.lade(tr); this.linie = this.ideallinie(tr); this.profil();
     // Bildstellen: alle 400 m und an besonderen Orten
-    const O = [[25, 'Start'], [tr.cps[2] - 25, 'Ziel']]; for (const x of D?.furt || []) O.push([x[0] - 12, 'Furt']); for (const x of D?.ausw || []) O.push([x[0] - 22, 'Halber Baum']); if (D?.galerie) O.push([D.galerie[0] + 30, 'Galerie']); for (const [k, nm] of [['SM_Buehne', 'Festival'], ['SM_Schild_arena', 'Arena'], ['SM_Ampel', 'Kreuzung'], ['SM_Tankstelle', 'Tankstelle'], ['SM_Maut', 'Maut'], ['SM_Insel', 'Insel']]) { const b = D?.bau?.[k]?.[0]; if (!b) continue; let best = 1e9, wo = 0; for (let i = 0; i < n; i += 3) { const d = (tr.X[i] - b[0])**2 + (tr.Z[i] - b[2])**2; if (d < best) { best = d; wo = i; } } O.push([Math.max(20, wo - 35), nm]); } for (let m = 400; m < tr.cps[2] - 60; m += 400) if (!O.some(o => Math.abs(o[0] - m) < 60)) O.push([m, 'Strecke']); this.O = O.sort((a, b) => a[0] - b[0]);
+    const O = [[25, 'Start'], [tr.cps.at(-1) - 25, 'Ziel']]; for (const x of D?.furt || []) O.push([x[0] - 12, 'Furt']); for (const x of D?.ausw || []) O.push([x[0] - 22, 'Halber Baum']); if (D?.galerie) O.push([D.galerie[0] + 30, 'Galerie']); for (const [k, nm] of [['SM_Buehne', 'Festival'], ['SM_Schild_arena', 'Arena'], ['SM_Ampel', 'Kreuzung'], ['SM_Tankstelle', 'Tankstelle'], ['SM_Maut', 'Maut'], ['SM_Insel', 'Insel']]) { const b = D?.bau?.[k]?.[0]; if (!b) continue; let best = 1e9, wo = 0; for (let i = 0; i < n; i += 3) { const d = (tr.X[i] - b[0])**2 + (tr.Z[i] - b[2])**2; if (d < best) { best = d; wo = i; } } O.push([Math.max(20, wo - 35), nm]); } for (let m = 400; m < tr.cps.at(-1) - 60; m += 400) if (!O.some(o => Math.abs(o[0] - m) < 60)) O.push([m, 'Strecke']); this.O = O.sort((a, b) => a[0] - b[0]);
     this.f = { engine: 'web', version: 1, strecke: OPT.track, auto: isTrabi() ? 'trabant' : 'subaru', zustand: OPT.wx, tageszeit: KZ, stufe: GFX[OPT.gfx].name, sicht: this.art === 'w' ? 'wechselnd' : SICHT[+this.art], bilder: [], fehler: [], steckt: [] }; this.steh = 0; this.licht = false; this.gas = 0; this.quer = 0; this.plan = { t: 0, S: [0, 0, 0, 0, 0], A: [0, 0, 0, 0, 0], alter: 0, hb: 0, nr: 0, fl: 0, nf: 0 }; this.ct = 6; this.ci = 0; this.langsam = 0; this.nB = 0; this.info(); },
   info() { const D = LERN.D; $('autoT').textContent = `Selbstfahrt · ${TK.tr.T.name}` + (LERN.an ? ` · lernt, Fahrt ${D.n + 1}` + (D.best ? `, Bestzeit ${fmt(D.best)}` : '') : '') + (this.Q.length ? ` · danach noch ${this.Q.length}` : ''); },
   // Tempo aus Haftung, Krümmung der Linie und Kuppen, je Meter
@@ -4097,18 +4108,21 @@ $('oTilt').onchange = async e => { if (!e.target.checked) { TILT = null; return;
   TILT = 0; addEventListener('deviceorientation', ev => { if (TILT === null) return; const land = Math.abs(window.orientation ?? screen.orientation?.angle ?? 0) === 90; const a = land ? (ev.beta || 0)*Math.sign(window.orientation ?? screen.orientation?.angle ?? 90) : (ev.gamma || 0); TILT = clamp(a/22, -1, 1); }); };
 
 // =================== Bildraten-Protokoll: alle 10 m Strecke Mittel, längstes Bild, Rechenzeit und Zeichenlast ===================
-const PL = { an: store.get('fps', true), B: [], lang: [], marke: '', t: 0, n: 0, z: 0, c: 0, warm: 0, neu() { this.B = []; this.lang = []; this.warm = 20; this.kopf = null; this.gesendet = false; },
+const PL = { gz: 0, gx: undefined, gq: null, gl: false, an: store.get('fps', true), B: [], lang: [], marke: '', t: 0, n: 0, z: 0, c: 0, warm: 0, neu() { this.B = []; this.lang = []; this.warm = 20; this.kopf = null; this.gesendet = false; },
   bild(ms, cpu) { const m = this.vor || this.marke; this.vor = this.marke; this.marke = ''; if (!this.an || ms > 1500) return; this.t += ms; this.n++; this.z = Math.max(this.z, ms); this.c += cpu; const I = renderer.info.render;
     if (this.t > 500) { $('fps').textContent = `${Math.round(this.n*1000/this.t)} fps  max ${Math.round(this.z)} ms\nCPU ${(this.c/this.n).toFixed(1)} ms  ${DYN.pr.toFixed(2)}×\n${I.calls} Aufrufe ${(I.triangles/1e6).toFixed(1)} Mio`; this.t = this.n = this.z = this.c = 0; }
     if (GS.mode !== 'run' || (GS.cam > 1 && AF.an)) return; if (this.warm > 0) { this.warm--; return; } const k = Math.max(0, Math.floor(V.s/10)), b = this.B[k] ||= { n: 0, ms: 0, max: 0, cpu: 0, pr: 0, dc: 0, tri: 0 }; b.s = ['fahrt', 'fahrer', 'hubschrauber', 'frei', 'rand'][GS.cam]; b.n++; b.ms += ms; b.max = Math.max(b.max, ms); b.cpu += cpu; b.pr = DYN.pr; b.dc = Math.max(b.dc, I.calls); b.tri = Math.max(b.tri, I.triangles);
     if (ms > 30 && this.lang.length < 300) this.lang.push([Math.round(V.s), Math.round(ms), Math.round(cpu*10)/10, m]); },
-  daten() { const g = renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), z = this.B.map((b, k) => b && [k*10, +(b.n*1000/b.ms).toFixed(1), Math.round(b.max), +(b.cpu/b.n).toFixed(1), b.pr, b.dc, Math.round(b.tri/1e3), b.s]).filter(Boolean);
-    return { wann: new Date().toISOString(), wp: OPT.track, fahrzeug: OPT.veh, stufe: GFX[OPT.gfx].name, zeit: KZ, wetter: OPT.wx, gpu: x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '', hz: OPT.hz120 ? 120 : 60, bild: `${innerWidth}x${innerHeight} @${devicePixelRatio}`, spalten: 'm,fps,max_ms,cpu_ms,aufloesung,aufrufe,tausend_dreiecke,sicht', z, lang: this.lang }; },
+  // Zeit der Grafikkarte je Bild, falls der Browser sie verrät (jedes vierte Bild). Erst damit ist klar, ob Prozessor oder Grafik bremst
+  gAn() { if (!this.an || this.gq || this.gx === null || ++this.gz % 4) return; const g = renderer.getContext(); this.gx ??= g.getExtension('EXT_disjoint_timer_query_webgl2'); if (!this.gx) return; this.gq = g.createQuery(); this.gs = Math.max(0, Math.floor(V.s/10)); g.beginQuery(this.gx.TIME_ELAPSED_EXT, this.gq); this.gl = true; },
+  gAus() { const g = renderer.getContext(); if (this.gl) { g.endQuery(this.gx.TIME_ELAPSED_EXT); this.gl = false; return; } if (!this.gq || !g.getQueryParameter(this.gq, g.QUERY_RESULT_AVAILABLE)) return; const t = g.getQueryParameter(this.gq, g.QUERY_RESULT)/1e6, b = this.B[this.gs]; if (!g.getParameter(this.gx.GPU_DISJOINT_EXT) && b && GS.mode === 'run') { b.g = (b.g || 0) + t; b.gn = (b.gn || 0) + 1; } g.deleteQuery(this.gq); this.gq = null; },
+  daten() { const g = renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), z = this.B.map((b, k) => b && [k*10, +(b.n*1000/b.ms).toFixed(1), Math.round(b.max), +(b.cpu/b.n).toFixed(1), b.pr, b.dc, Math.round(b.tri/1e3), b.s, b.gn ? +(b.g/b.gn).toFixed(1) : null]).filter(Boolean);
+    return { wann: new Date().toISOString(), wp: OPT.track, fahrzeug: OPT.veh, stufe: GFX[OPT.gfx].name, zeit: KZ, wetter: OPT.wx, gpu: x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '', hz: OPT.hz120 ? 120 : 60, bild: `${innerWidth}x${innerHeight} @${devicePixelRatio}`, spalten: 'm,fps,max_ms,cpu_ms,aufloesung,aufrufe,tausend_dreiecke,sicht,gpu_ms', z, lang: this.lang }; },
   zeige() { const D = this.daten(), z = D.z; $('prot').classList.remove('hidden'); this.zeichne(z); if (!z.length) { $('prTxt').textContent = 'Noch nichts aufgezeichnet. Fahr ein Stück, dann hier wieder hereinschauen.'; $('prListe').textContent = ''; return; }
     const ms = this.B.reduce((a, b) => a + (b?.ms || 0), 0), n = this.B.reduce((a, b) => a + (b?.n || 0), 0), cpu = this.B.reduce((a, b) => a + (b?.cpu || 0), 0)/n, mit = n*1000/ms, unter = z.filter(r => r[1] < 57).length;
     $('prTxt').textContent = `${TK.tr.T.name} · Stufe ${D.stufe} · im Schnitt ${mit.toFixed(0)} fps · ${Math.round(unter/z.length*100)} % der Strecke unter 60 fps · ${this.lang.length} Bilder über 30 ms · Rechenzeit ${cpu.toFixed(1)} ms je Bild (${cpu > 0.75*ms/n ? 'der Prozessor bremst' : mit < 55 ? 'die Grafik bremst' : 'genug Reserve'})`;
     const s = [...z].filter(r => r[0] > 20).sort((a, b) => a[1] - b[1]).slice(0, 6); $('prListe').innerHTML = s.map(r => `<tr><td>${r[0]} m</td><td>${r[1].toFixed(0)} fps</td><td>${r[2]} ms</td><td>${r[3]} ms</td><td>${r[5]}</td><td>${(r[6]/1000).toFixed(1)} Mio</td></tr>`).join(''); },
-  zeichne(z) { const c = $('prC'), w = c.clientWidth || 600, h = 190, d = Math.min(2, devicePixelRatio || 1); c.width = w*d; c.height = h*d; const g = c.getContext('2d'); g.scale(d, d); g.clearRect(0, 0, w, h); const L = 30, R = 8, U = 22, O = 8, e = TK.tr?.cps[2] || 1000, mx = Math.max(62, ...z.map(r => r[1])), X = s => L + s/e*(w - L - R), Y = f => h - U - Math.min(f, mx)/mx*(h - U - O);
+  zeichne(z) { const c = $('prC'), w = c.clientWidth || 600, h = 190, d = Math.min(2, devicePixelRatio || 1); c.width = w*d; c.height = h*d; const g = c.getContext('2d'); g.scale(d, d); g.clearRect(0, 0, w, h); const L = 30, R = 8, U = 22, O = 8, e = TK.tr?.cps.at(-1) || 1000, mx = Math.max(62, ...z.map(r => r[1])), X = s => L + s/e*(w - L - R), Y = f => h - U - Math.min(f, mx)/mx*(h - U - O);
     g.font = '11px system-ui'; g.fillStyle = '#8d96b3'; g.strokeStyle = 'rgba(255,255,255,.12)'; for (const f of [0, 30, 60, 90, 120]) if (f <= mx) { g.beginPath(); g.moveTo(L, Y(f)); g.lineTo(w - R, Y(f)); g.stroke(); g.fillText(f, 6, Y(f) + 4); } for (let s = 0; s <= e; s += 500) g.fillText(s ? s/1000 + ' km' : '0', X(s) - (s ? 10 : 0), h - 6);
     const b = Math.max(1, (w - L - R)*10/e); for (const r of z) { const f1 = 1000/Math.max(r[2], 1); g.fillStyle = r[1] < 30 ? '#ff4d6a' : r[1] < 57 ? '#ffb24d' : '#5bd16b'; g.fillRect(X(r[0]), Y(r[1]), b, h - U - Y(r[1])); g.fillStyle = '#fff'; g.fillRect(X(r[0]), Y(f1), b, 1.5); } },
   text() { const D = this.daten(), { z, lang, ...k } = D; return JSON.stringify(k) + '\n' + D.spalten + '\n' + z.map(r => r.join()).join('\n') + '\nLange Bilder (m,ms,cpu_ms,Anlass)\n' + lang.map(r => r.join()).join('\n'); },
@@ -4127,7 +4141,7 @@ const DYN = { pr: 0, t: 0, n: 0, acc: 0,
   step(dt) { if (GS.mode !== 'run') return; this.t += dt; this.acc += dt; this.n++; if (this.t < 2) return;
     const fps = this.n/this.acc; let pr = this.pr;
     // Warmes Handy: Schafft es im 120-Hz-Betrieb über 6 s keine 80 Bilder, läuft der Rest der Fahrt mit gleichmäßigen 60. Das ruckelt weniger als schwankende 60 bis 75 und lässt das Gerät abkühlen
-    if (TOUCH && OPT.hz120 && !this.ruhig) { this.warm = fps < 80 ? (this.warm || 0) + 1 : 0; if (this.warm >= 3) { this.ruhig = true; PL.marke = 'Takt 60'; } } if (fps < 55) { this.eng = (this.eng || 0) + 1; } else this.eng = 0; if (this.eng >= 2 || fps < 30) { this.eng = 0; pr = clamp(Math.round((pr - (fps < 32 ? 0.4 : 0.2))*20)/20, this.min, this.max()); this.gut = -1e9; if (Math.abs(pr - this.pr) > 0.04) { this.pr = pr; store.set('pr4:' + OPT.gfx, pr); renderer.setPixelRatio(pr); resize(); PL.marke = 'Auflösung'; } }
+    if (TOUCH && OPT.hz120 && !this.ruhig) { this.warm = fps < 80 ? (this.warm || 0) + 1 : 0; if (this.warm >= 3) { this.ruhig = true; PL.marke = 'Takt 60'; } } if (fps < (this.ruhig ? 57 : 55)) { this.eng = (this.eng || 0) + 1; } else this.eng = 0; if (this.eng >= 2 || fps < 30) { this.eng = 0; pr = clamp(Math.round((pr - (fps < 32 ? 0.4 : 0.2))*20)/20, this.min, this.max()); this.gut = -1e9; if (Math.abs(pr - this.pr) > 0.04) { this.pr = pr; store.set('pr4:' + OPT.gfx, pr); renderer.setPixelRatio(pr); resize(); PL.marke = 'Auflösung'; } }
     else if (fps > 57 && (this.gut += this.t) > 20) { this.gut = -1e9; if (pr < this.max()) store.set('pr4:' + OPT.gfx, pr + 0.15); }
     this.t = 0; this.n = 0; this.acc = 0; } };
 // Lenkbalken (federt zur Mitte zurück) und Gas-Zone (weiter oben = mehr Gas)
@@ -4191,8 +4205,8 @@ function frame(now) {
       const clean = GS.t - GS.cleanSince > 0 && GS.hits === (GS.hitsAtCp || 0); if (clean) addScore(1000, 'SAUBERER ABSCHNITT');
       GS.hitsAtCp = GS.hits;
       const bs = GS.best?.splits?.[GS.cpi]; const el = $('split');
-      if (bs != null) { const dlt = tt - bs; el.innerHTML = `<span style="color:${dlt <= 0 ? '#5bd16b' : '#ff4d6a'}">${dlt <= 0 ? '−' : '+'}${Math.abs(dlt).toFixed(2)} s</span>`; } else el.textContent = GS.cpi < 2 ? `ZZ ${GS.cpi + 1}: ${fmt(tt)}` : '';
-      GS.cpi++; if (GS.cpi === 3) finish(); }
+      if (bs != null) { const dlt = tt - bs; el.innerHTML = `<span style="color:${dlt <= 0 ? '#5bd16b' : '#ff4d6a'}">${dlt <= 0 ? '−' : '+'}${Math.abs(dlt).toFixed(2)} s</span>`; } else el.textContent = GS.cpi < tr.cps.length - 1 ? `ZZ ${GS.cpi + 1}: ${fmt(tt)}` : '';
+      GS.cpi++; if (GS.cpi === tr.cps.length) finish(); }
     // Geist aufnehmen
     if (!GS.lastRec || GS.t - GS.lastRec >= 0.1) { GS.lastRec = GS.t; GS.ghostRec.push(+V.x.toFixed(2), +V.y.toFixed(2), +V.z.toFixed(2), +V.psi.toFixed(3)); }
     if (GS.ghost.length) { const f = GS.t/0.1, i = Math.floor(f)*4, a = f - Math.floor(f); const G0 = GS.ghost;
@@ -4287,7 +4301,7 @@ function frame(now) {
   const ud = o.userData; if (ud.cockpit) { ud.cockpit.visible = GS.cam === 1; ud.shell.visible = GS.cam === 1; ud.sw.rotation.z = V.steer*7; const dyn = ud._dyn || (ud._dyn = new Set([ud.cockpit, ud.body, ud.shell, ud.exFlame, ud.exLight, ...(ud.wheels || []), ...(ud.beams || []), ...(ud.revSprites || [])].filter(Boolean))); o.children.forEach(c => { if (!dyn.has(c)) c.visible = GS.cam !== 1; }); } if (ud.rider) ud.rider.forEach(m => m.visible = GS.cam !== 1);
   versteckeAuto(o, GS.cam === 1 && OPT.veh === 'car'); if (ud.cockpit) { ud.cockpit.visible = false; ud.shell.visible = false; } updateCamera(dt); updateLampUniforms(); lampFrame(); massSchritt(); updateWeather(dt); hud(dt); drawMap();
   if (GS.warm) { GS.warm = false; vorwaermen(); }
-  renderAll(); if (PL.skip > 0) PL.skip--; else PL.bild(echt, performance.now() - cpu0); if (AF.an) AF.nachBild(echt);
+  PL.gAn(); renderAll(); PL.gAus(); if (PL.skip > 0) PL.skip--; else PL.bild(echt, performance.now() - cpu0); if (AF.an) AF.nachBild(echt);
 }
 function updateDeer(d, dt) {
   const tr = TK.tr, i = clamp(Math.round(d.s), 0, tr.N - 1), H = tr.H[i], nx = Math.cos(H), nz = Math.sin(H), w = tr.W/2 + 3;
@@ -4322,7 +4336,7 @@ function finish() {
 function refTime() { const tr = TK.tr, bike = OPT.veh === 'bike', vmax = bike ? 16 : tr.T.open ? 52 : 42, mu = (bike ? 0.9 : 0.85)*GRIP, acc = bike ? 2.5 : 5, dec = bike ? 5 : 7.5; const v = new Float32Array(tr.N);
   for (let i = 0; i < tr.N; i++) v[i] = Math.min(vmax, Math.sqrt(mu*G/Math.max(Math.abs(tr.K[i]), 1e-4)));
   for (let i = 1; i < tr.N; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1]**2 + 2*acc)); for (let i = tr.N - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1]**2 + 2*dec));
-  let t = 0; for (let i = 8; i < Math.min(tr.N - 1, tr.cps[2]); i++) t += 1/Math.max(v[i], 1); return t; }
+  let t = 0; for (let i = 8; i < Math.min(tr.N - 1, tr.cps.at(-1)); i++) t += 1/Math.max(v[i], 1); return t; }
 
 function onKey(e) {
   if (e.repeat) return;

@@ -93,7 +93,7 @@ def strecke(id):
     def h(x, y):
         a, b = np.clip((x + ecke)/cs, 0, 2015.99), np.clip((y + ecke)/cs, 0, 2015.99); i, j = a.astype(int), b.astype(int); u, v = a - i, b - j
         return (H[j, i]*(1 - u) + H[j, i + 1]*u)*(1 - v) + (H[j + 1, i]*(1 - u) + H[j + 1, i + 1]*u)*v
-    k = 6 if cs == .5 else 4; G = H[::k, ::k]; lo = float(G.min()); q = np.round((G - lo)*50).astype(int); d = np.diff(q, axis=1, prepend=0); d[:, 0] = np.diff(q[:, 0], prepend=0)   # Zeilen als Differenzen: packt gut
+    k = {.5: 6, 2.: 2}.get(cs, 4); G = H[::k, ::k]; lo = float(G.min()); q = np.round((G - lo)*50).astype(int); d = np.diff(q, axis=1, prepend=0); d[:, 0] = np.diff(q[:, 0], prepend=0)   # Zeilen als Differenzen: packt gut
     X = M[:, 1]/100; Y = M[:, 2]/100; baum = cKDTree(np.c_[X, Y])
     # Schlagloecher: zusammenhaengende Stellen, die im neuen Profil tiefer liegen als im geglaetteten Umfeld -> [Weg, Ablage, halbe Laenge, halbe Breite, Tiefe]
     pr = np.fromfile(o + '_profil.f32', '<f4').reshape(-1, 129); glatt = ndimage.percentile_filter(pr[:, 28:101], 70, size=(17, 25)); lt = glatt - pr[:, 28:101]; lab, nl = ndimage.label(lt > 1.6); loch = []
@@ -130,13 +130,14 @@ def strecke(id):
     K = B['kreise']
     li = [[round(l['x']/100, 1), round(l['z']/100, 1), round(l['y']/100, 1), l['cd'], *l['farbe'], round(l['radius']/100, 1)] for l in B['lichter']]
     feuer = [[round(b['x']/100, 2), round(b['z']/100, 2), round(b['y']/100, 2)] for b in B['bauten'] if b['netz'] == 'SM_Lagerfeuer']
-    e = dict(id=id, name=J['name'], N=len(M), W=J['breite_m'], offen=J['offen'], land=J.get('land'), zeit=J['zeit'], az=J['sonne_az'], wasser=J.get('wasser_m'), cps=[*J['checkpoints_s_m'], J['ziel_s_m']], belag=J['belaege'], furt=J.get('furten', []), leit=J.get('leit', []), galerie=J.get('galerie'), notes=J['ansagen'], kurven=J['kurven'], kuppen=J['kuppen'], frei=[f for f in J['frei']], ausw=J.get('ausweichen', []),
+    e = dict(id=id, name=J['name'], N=len(M), W=J['breite_m'], offen=J['offen'], land=J.get('land'), zeit=J['zeit'], az=J.get('sonne_az', 260), wasser=J.get('wasser_m'), cps=[*J['checkpoints_s_m'], J['ziel_s_m']], belag=J['belaege'], furt=J.get('furten', []), leit=J.get('leit', []), galerie=J.get('galerie'), notes=J['ansagen'], kurven=J['kurven'], kuppen=J['kuppen'], frei=J.get('frei', []), ausw=J.get('ausweichen', []),
              m=lege(np.c_[X, M[:, 3]/100, Y, np.unwrap(np.radians(M[:, 4]))].astype('<f4')), g=lege(d.astype('<i2')), gn=G.shape[0], gz=cs*k, ge=ecke, glo=lo, bau=dict(bau), pfl=lege(pfl.astype('<u2') if False else pfl.astype('<i4').astype('<u2')), kreise=lege(np.array(K).astype('<f4')), licht=li, feuer=feuer,
              fackeln=[[round(f[0]/100, 2), round(f[2]/100, 2), round(f[1]/100, 2)] for f in W['fackeln']], rauch=[[r[0], round(r[1]/100, 1), round(r[3]/100, 1), round(r[2]/100, 1)] for r in L['rauch']], loch=loch, nebel=L['nebel'], laeufer=L['laeufer'], tiere=L['tiere'])
     f = Q + f'strecken/{id}/Ferne_{id}.glb'
     if os.path.exists(f):
         P = np.concatenate([x[1] for x in lies(f)]); r = float(np.abs(P[:, [0, 2]]).max()); n = 150; a = np.linspace(-1, 1, n); a = np.sign(a)*np.abs(a)**1.6*r; gx, gy = np.meshgrid(a, a); dd, ii = cKDTree(P[:, [0, 2]]).query(np.c_[gx.ravel(), gy.ravel()], k=3); w = 1/(dd + 1); y = (P[ii, 1]*w).sum(1)/w.sum(1); innen = (np.abs(gx.ravel()) < ecke - 1) & (np.abs(gy.ravel()) < ecke - 1); y[innen] = h(gx.ravel()[innen], gy.ravel()[innen])
         e['fern'] = dict(n=n, r=r, lo=float(y.min()), y=lege(np.round((y - y.min())*20).astype('<u2')))
+    if 'baumgrenze_m' in J: e['grenze'] = J['baumgrenze_m']
     if gross: e.update(ps=ps, py=py)
     print(id, 'Bauten', sum(map(len, bau.values())), 'Pflanzen', len(pfl), 'Kreise', len(K), 'Lichter', len(li), 'Loecher', len(loch)); return e
 
