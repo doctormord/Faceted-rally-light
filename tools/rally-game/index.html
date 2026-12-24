@@ -120,6 +120,20 @@ body.touch #touch .top{top:max(8px,env(safe-area-inset-top));gap:6px;flex-wrap:w
 body.touch #fps{left:max(12px,env(safe-area-inset-left));right:auto;top:calc(max(8px,env(safe-area-inset-top)) + 74px)}body.touch #count{font-size:110px}
 @media (orientation:portrait){body.touch #touch .top{flex-direction:column;flex-wrap:nowrap;top:calc(max(8px,env(safe-area-inset-top)) + 4px)}body.touch #steer{width:46vw}html body.touch #note{left:calc(50% - 26px);font-size:17px;padding:6px 10px;gap:8px}html body.touch #note svg{width:26px;height:26px}body.touch #fps{top:calc(max(8px,env(safe-area-inset-top)) + 128px)}}
 @media (orientation:landscape){body.touch #touch .top{max-width:36vw}html body.touch #note{top:calc(max(6px,env(safe-area-inset-top)) + 74px);font-size:17px;padding:4px 12px}}
+/* Handy quer: niedriges Fenster. Alles in eine Zeile oben, Lenkung links neben dem Auto, Mitte frei */
+@media (orientation:landscape) and (max-height:440px){
+body.touch #time{font-size:17px}body.touch #tr{top:6px;line-height:1.1}
+body.touch #mini{left:calc(max(12px,env(safe-area-inset-left)) + 84px);top:4px;transform:none;padding:3px 9px 4px;column-gap:4px}body.touch #mini b{font-size:22px}body.touch #mini small{font-size:9px}body.touch #mini i{font-size:17px}body.touch #mini em{display:none}body.touch #mini div{height:3px;margin-top:2px}
+html body.touch #note{top:4px;font-size:14px;padding:3px 10px;gap:6px;background:rgba(8,10,18,.6)}html body.touch #note svg{width:20px;height:20px}html body.touch #note .d{font-size:12px}
+body.touch #touch .top{top:4px;gap:4px;max-width:none;flex-wrap:nowrap}body.touch #touch .sm{width:34px;height:34px}
+body.touch #fps{top:42px;font-size:9px;padding:2px 6px;background:rgba(6,8,14,.4)}
+body.touch #steer{width:min(33vw,300px);height:58px}body.touch #gasz{width:66px;height:min(48vh,170px)}
+body.touch #touch .br{width:62px;height:62px;font-size:11px;letter-spacing:.3px}body.touch #touch .hb{width:62px;height:34px;font-size:10px;letter-spacing:.3px}
+body.touch #touch .tb:not(.on),body.touch #steer{background-color:rgba(10,12,20,.26)}
+body.touch #autoLeiste{left:max(12px,env(safe-area-inset-left));transform:none;max-width:40vw;bottom:8px;padding:5px 5px 5px 12px;font-size:12px}
+body.touch #pop{top:20%;font-size:18px}body.touch #count{font-size:84px}
+body.touch #schnell,body.touch #frei{top:44px;max-height:calc(100vh - 52px);overflow:auto}
+}
 #load{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);font:700 16px system-ui;color:var(--mute)}
 .hidden{display:none!important}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}#map,#keys{display:none}h1{font-size:40px}}
