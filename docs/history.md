@@ -501,3 +501,7 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Letzte Reserve (`DYN.not`): Hält ein heißes Handy selbst im 60er-Takt die 60 nicht, sinkt die Auflösung bis zum Ende der Fahrt von 1,3 auf 1,1. Auf dem S26 noch nicht gemessen.
 - Nachgemessen am S26 (WP 3 als Erste, Handy kühl): im Mittel 104 statt 91 Bilder, bei Auflösung 1,6 statt 1,3 und rund 25 % kürzerer Rechenzeit. Der Unterschied zu WP 1 kam also vor allem von der Wärme. Offen: Ab 1,3 km fällt die Bildrate in beiden Fahrten von 114 (kühl) beziehungsweise 94 (warm) auf rund 83.
 - WP 6 am S26 nachgemessen (direkt nach WP 3, Hoch, Abendrot, trocken): im Mittel 100 statt 85 Bilder, schwächster Abschnitt 69 statt 48, Dorf 85 statt 62, bei Auflösung 1,8 statt 1,3. Weder 60er-Takt noch letzte Reserve waren nötig. Anteil von Wärme und geringerer Last nicht getrennt; sechs Prüfungen am Stück sind noch offen.
+
+### Nachtrag: Lampen am Auto verständlich (2026-12-24)
+- Nutzer (Bild): Man sieht drei Lichter, montiert scheint aber nur eine Lampe in der Mitte. Ursache: Die Straße wurde schon immer von zwei Lampen beleuchtet, der Dunstkegel aber von einer gedachten Lampe in der Mitte gerechnet, dazu kamen zwei reine Schmuckkegel und vier Attrappen am Bügel.
+- Jetzt sitzen zwei sichtbare Eigenbau-Lampen (Gehäuse, Kühlrippen, Facetten) genau dort, wo das Licht herkommt, und jede wirft ihren eigenen Kegel im Dunst (`LU.lh`). Attrappen und Schmuckkegel sind weg. Bei H7 und LED leuchten nur die Serienscheinwerfer. Die Ausleuchtung der Straße ist unverändert.

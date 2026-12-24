@@ -1965,7 +1965,7 @@ const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x02030a, 0.0045)
 const camera = new THREE.PerspectiveCamera(68, 1, 0.06, 1400);
 const rtMain = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); rtMain.depthTexture = new THREE.DepthTexture(4, 4);
 // Lampe als Uniforms (für Dunst, Regen, Schnee): Projektionstextur wie der Scheinwerfer
-const LU = { sMap: { value: null }, lp: { value: new THREE.Vector3() }, lfw: { value: new THREE.Vector3(0, 0, -1) }, lrt: { value: new THREE.Vector3(1, 0, 0) }, lup: { value: new THREE.Vector3(0, 1, 0) },
+const LU = { sMap: { value: null }, lp: { value: new THREE.Vector3() }, lfw: { value: new THREE.Vector3(0, 0, -1) }, lrt: { value: new THREE.Vector3(1, 0, 0) }, lup: { value: new THREE.Vector3(0, 1, 0) }, lh: { value: new THREE.Vector3() },
   I0: { value: 0 }, tanA: { value: Math.tan(62*Math.PI/180) }, cct: { value: new THREE.Color(1, 1, 1) }, amb: { value: 0 } };
 const LAMP_GLSL = `uniform sampler2D sMap; uniform vec3 lp, lfw, lrt, lup, cct; uniform float I0, tanA, amb;
   vec2 lampQ(vec3 p) { vec3 w = p - lp; return clamp(vec2(dot(w, lrt), dot(w, lup))/max(dot(w, lfw), 0.05)/tanA*0.5 + 0.5, -0.2, 1.2); }
@@ -1980,7 +1980,7 @@ const hazePass = new ShaderPass({ defines: { HAZE_N: 48, SSR_N: 26, AO: 1 }, uni
     zen: { value: null }, hor: { value: null }, glut: { value: null }, gegen: { value: null }, sunDir: { value: null }, gb: { value: 6 }, envK: { value: 1 }, aoK: { value: 0.6 }, knie: { value: 0 },
     sig: { value: 0.01 }, gain: { value: 1 }, mb: { value: 0 }, woelb: { value: 0 }, nebelD: { value: 0 }, grade: { value: 1 }, tDiffuse: { value: null }, tShadow: { value: null }, shM: { value: new THREE.Matrix4() }, useSh: { value: 0 } },
   vertexShader: 'varying vec2 vBild; void main(){ vBild = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: '#include <packing>\n' + LAMP_GLSL + SKY_GLSL + `uniform sampler2D tScene, tDepth, tShadow; uniform mat4 invProj, proj, viewM, camW, shM; uniform vec3 camPos; uniform vec2 px; uniform float sig, gain, mb, grade, useSh, envK, aoK, knie, woelb, nebelD; varying vec2 vBild;
+  fragmentShader: '#include <packing>\n' + LAMP_GLSL + SKY_GLSL + `uniform sampler2D tScene, tDepth, tShadow; uniform mat4 invProj, proj, viewM, camW, shM; uniform vec3 camPos; uniform vec2 px; uniform vec3 lh; uniform float sig, gain, mb, grade, useSh, envK, aoK, knie, woelb, nebelD; varying vec2 vBild;
     float shVis(vec3 p){ if (useSh < 0.5) return 1.0; vec4 sc = shM*vec4(p, 1.0); sc.xyz /= sc.w; if (sc.x < 0.0 || sc.y < 0.0 || sc.x > 1.0 || sc.y > 1.0 || sc.z > 1.0) return 1.0; return step(sc.z - 0.0015, unpackRGBAToDepth(texture2D(tShadow, sc.xy))); }   // Bäume/Gelände werfen Schatten in den Dunst
     float tiefe(vec2 u){ float z = texture2D(tDepth, u).r*2.0 - 1.0; return proj[3][2]/(z + proj[2][2]); }   // Abstand entlang der Blickachse (m)
     vec3 ort(vec2 u){ float z = tiefe(u); vec2 n = u*2.0 - 1.0; return vec3(n.x*z/proj[0][0], n.y*z/proj[1][1], -z); }
@@ -2014,7 +2014,7 @@ const hazePass = new ShaderPass({ defines: { HAZE_N: 48, SSR_N: 26, AO: 1 }, uni
       float j = 0.5, acc = 0.0;   // kein Bildschirm-Rauschen: feste, gleichmäßige Stützstellen
       if (tmax > tmin + 0.01) for (int i = 0; i < HAZE_N; i++) { float u = (float(i) + j)/float(HAZE_N), t = tc + D*tan(mix(aa, ab, u)); float pdf = D/((ab - aa)*(D*D + (t - tc)*(t - tc)));
         vec3 P = camPos + rd*t; float dt = 0.5/(pdf*float(HAZE_N)); vec2 qa = lampQ(P - rd*dt), qb = lampQ(P + rd*dt); // Jede Stützstelle steht für ein Stück Sehstrahl: Lichtbild über dieses Stück gemittelt, sonst zeichnet jeder Schritt einen Ring auf die Straße
-        float st = clamp(log2(512.0*length(qb - qa) + 1e-4) - 0.5, 0.0, 6.0), e = lampE(P, st); if (e > 0.0) acc += e*shVis(P)*exp(-sig*t)/pdf; }
+        float st = clamp(log2(512.0*length(qb - qa) + 1e-4) - 0.5, 0.0, 6.0), e = dot(P - lp, lfw) < 30.0 ? 0.5*(lampE(P + lh, st) + lampE(P - lh, st)) : lampE(P, st); if (e > 0.0) acc += e*shVis(P)*exp(-sig*t)/pdf; }
       acc *= sig*0.05/float(HAZE_N);
       acc = acc/(1.0 + acc*0.7);   // Dunst direkt vor der Lampe blendet, soll das Bild aber nicht ausbrennen
       col += cct*acc*gain; if (knie > 0.0) { float h = dot(col, vec3(0.2126, 0.7152, 0.0722)); if (h > 0.4) col *= mix(1.0, pow(h/0.4, -0.5), knie); }   // heller Schnee im Lichtkegel: Zeichnung behalten
@@ -2387,6 +2387,10 @@ function kornArt(g) { if (g.attributes.aK) return; const p = g.attributes.positi
       if (!teile.some(e => e[4] > b[4] + 0.75 && e[4] < b[4] + 1.35 && e[q + 3] - e[q] > 0.6*(b[q + 3] - b[q]) && Math.abs((sg < 0 ? e[a] : e[a + 3]) - aus) < 0.25) || g.userData.balkon.some(e => Math.abs(e.y - b[4]) < 0.5 && e.a === a && e.sg === sg)) continue; g.userData.balkon.push({ a, sg, m: (b[q] + b[q + 3])/2, h: (b[q + 3] - b[q])/2, aus, tief, y: b[4] }); } }
   if (V.length) { const mehr = (name, at, sp) => { const z = at.itemSize, F = new Float32Array((n + V.length)*z); for (let i = 0; i < n; i++) for (let j = 0; j < z; j++) F[i*z + j] = at.getComponent(i, j); V.forEach((e, i) => F.set(e[sp], (n + i)*z)); g.setAttribute(name, new THREE.BufferAttribute(F, z)); }; mehr('position', p, 0); mehr('normal', N, 1); mehr('color', c, 2); mehr('aK', g.attributes.aK, 3); mehr('aW', g.attributes.aW, 4); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); } }
 // Brennholz an der Hauswand: ein Quader, die Stirnseiten der Scheite zeichnet der Shader
+// Spiegelbild der Lampe von vorn: 12 × 7 Facetten, zur Mitte unten heller, dunkle Fugen
+let facettenT = null; const facettenBild = () => { if (facettenT) return facettenT; const c = document.createElement('canvas'); c.width = 192; c.height = 112; const g = c.getContext('2d'); g.fillStyle = '#555'; g.fillRect(0, 0, 192, 112);
+  for (let j = 0; j < 7; j++) for (let i = 0; i < 12; i++) { const h = Math.round(255*clamp(1.08 - 0.09*Math.abs(i - 5.5) - 0.05*(6 - j) + 0.16*(((i*7 + j*13) % 5)/4 - 0.5), 0.3, 1)); g.fillStyle = `rgb(${h},${h},${h})`; g.fillRect(i*16 + 1, j*16 + 1, 14, 14); }
+  facettenT = new THREE.CanvasTexture(c); return facettenT; };
 const HOLZSTOSS = (() => { const g = new THREE.BoxGeometry(2.2, 1.5, 0.45), n = g.attributes.position.count, C = new Float32Array(n*3), A = new Float32Array(n*3), E = new Float32Array(n*4), p = g.attributes.position; g.translate(0, 0.45, 0); for (let i = 0; i < n; i++) { const vorn = Math.abs(g.attributes.normal.getZ(i)) > 0.5; C.set([0.13, 0.085, 0.05], i*3); A.set([vorn ? 9.3 : 1.3, vorn ? p.getX(i) : p.getZ(i), p.getY(i)], i*3); E.set([p.getY(i), 1, 0, 0], i*4); } g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setAttribute('aK', new THREE.BufferAttribute(A, 3)); g.setAttribute('aW', new THREE.BufferAttribute(E, 4)); return g; })();
 // Gehwege: Platten entlang der Straße, Mauern aus Naturstein
 function wegArt(g, b, tr) { const p = g.attributes.position, c = g.attributes.color, N = g.attributes.normal, alt = new Uint8Array(p.count), A = new Float32Array(p.count*3), E = new Float32Array(p.count*4), nah = new Map(), co = Math.cos(-b[3]*D2R), si = Math.sin(-b[3]*D2R); g = g.clone(); g.userData = { ...g.userData, keep: false };
@@ -3062,7 +3066,7 @@ function bodenLegen() { const tr = TK.tr, P = bodenS.geometry.attributes.positio
   for (let i = 0; i < P.count; i++) { const a = Q[i*3], b = Q[i*3 + 2], x = cp*a - sp*b, z = sp*a + cp*b, lat = V.lat + x*c + z*n; P.setXYZ(i, x, (Math.abs(lat) < rand ? roadY(V.s + x*n - z*c, lat) + 0.025 : groundAt(o.x + x, o.z + z)) + 0.03, z); } P.needsUpdate = true; }
 function updateLampUniforms() { const L = curLamp(), k = KITS[OPT.kit], vv = VEH[OPT.veh], units = vv.units[OPT.kit] || vv.units.def;
   lampFrame(); LU.sMap.value = dunstMap(L); LU.I0.value = GS.lampOff ? 0 : L.imax(OPT.flux)*units.length*(KLIMA?.lampe ?? 1)*(OPT.veh === 'car' ? (SD.wack[0] + SD.wack[1])/2 : 1); LU.cct.value.setRGB(...k.cct);
-  LU.lp.value.set(0, 0, 0); for (let i = 0; i < units.length; i++) LU.lp.value.add(spots[i].position); LU.lp.value.multiplyScalar(1/units.length);
+  LU.lp.value.set(0, 0, 0); for (let i = 0; i < units.length; i++) LU.lp.value.add(spots[i].position); LU.lp.value.multiplyScalar(1/units.length); if (units.length > 1) LU.lh.value.subVectors(spots[1].position, spots[0].position).multiplyScalar(0.5); else LU.lh.value.set(0, 0, 0);   // halber Lampenabstand: Im Dunst steht vor jeder Lampe ein eigener Kegel
   LU.lfw.value.copy(fw); LU.lrt.value.copy(rt); LU.lup.value.copy(up); }
 
 // =================== Wild ===================
@@ -3319,35 +3323,13 @@ function prepareGLTFCar(gltfScene, { targetLen, rotY, lampZ, podY, tailZ, tailY,
   const satin = new THREE.MeshStandardMaterial({ color: 0x16181e, roughness: 0.32, metalness: 0.45 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xe6e8ee, roughness: 0.12, metalness: 0.95 });
   const podBar = new THREE.Mesh(new THREE.BoxGeometry(isTrabiCar ? 0.84 : 0.96, 0.09, 0.16), satin);
-  podBar.position.set(0, podY - 0.01, lampZ - 0.09); root.add(podBar);
-  const pods = [];
-  const podXs = isTrabiCar ? [-0.30, -0.10, 0.10, 0.30] : [-0.34, -0.115, 0.115, 0.34];
-  const podR = isTrabiCar ? 0.082 : 0.095;
-  for (const x of podXs) {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(podR, podR*0.88, 0.13, 20).rotateX(Math.PI / 2), satin);
-    p.position.set(x, podY + 0.02, lampZ - 0.05); root.add(p);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(podR*0.95, 0.008, 8, 20), chrome);
-    ring.position.set(x, podY + 0.02, lampZ + 0.018); root.add(ring);
-    const f = new THREE.Mesh(new THREE.CircleGeometry(podR*0.86, 20), new THREE.MeshBasicMaterial({ color: 0xfff8e6 }));
-    f.position.set(x, podY + 0.02, lampZ + 0.024); root.add(f);
-    pods.push(f);
-  }
-  // Volumetrische Scheinwerfer-Lichtkegel im Nachtnebel
-  const beamMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-    uniforms: { uCol: { value: new THREE.Color(1.0, 0.95, 0.82) }, uOp: { value: 0.085 } },
-    vertexShader: 'varying vec2 vUv; varying vec3 vN, vV; void main(){ vUv = uv; vec4 mv = modelViewMatrix*vec4(position,1.); vN = normalMatrix*normal; vV = -mv.xyz; gl_Position = projectionMatrix*mv; }',
-    fragmentShader: 'uniform vec3 uCol; uniform float uOp; varying vec2 vUv; varying vec3 vN, vV; void main(){ if (vUv.y <= 0.005 || vUv.y >= 0.995) discard; float ln = length(vN), lv = length(vV); if (ln < 0.0001 || lv < 0.0001) discard; float y = clamp(vUv.y, 0.001, 1.0); float d = clamp(abs(dot(vN / ln, vV / lv)), 0.001, 1.0); float fade = pow(y, 1.7) * smoothstep(0.0, 0.22, y) * smoothstep(0.0, 0.14, 1.0 - y); float edge = pow(d, 1.35); gl_FragColor = vec4(uCol, clamp(fade * edge * uOp, 0.0, 1.0)); }'
-  });
-  const beamGeo = new THREE.ConeGeometry(1.75, 13.0, 32, 1, true);
-  beamGeo.translate(0, -6.5, 0); beamGeo.rotateX(-Math.PI / 2);
-  const beams = [];
-  for (const bx of [isTrabiCar ? -0.48 : -0.58, isTrabiCar ? 0.48 : 0.58]) {
-    const bm = new THREE.Mesh(beamGeo, beamMat);
-    bm.position.set(bx, podY - 0.04, lampZ + 0.02);
-    bm.rotation.x = 0.045;
-    root.add(bm); beams.push(bm);
-  }
+  podBar.position.set(0, podY - 0.01, lampZ - 0.09); 
+  const pods = [], eigen = new THREE.Group(), eigenAn = new THREE.Group(); root.add(eigen); eigen.add(eigenAn);
+  // Zwei Eigenbau-Lampen genau dort, wo auch das Licht herkommt (VEH.car.units). Öffnung 130 × 80 mm wie am echten Reflektor, dazu Gehäuse, Rahmen und Kühlrippen
+  for (const x of VEH.car.units.own15) { const y = VEH.car.h.own15, teil = (g, m, z, dy = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y + dy, lampZ + z); eigenAn.add(o); return o; };
+    teil(new THREE.BoxGeometry(0.168, 0.116, 0.10), satin, -0.045); for (let i = 0; i < 5; i++) teil(new THREE.BoxGeometry(0.15, 0.007, 0.045), chrome, -0.115, -0.044 + i*0.022); teil(new THREE.BoxGeometry(0.154, 0.102, 0.006), chrome, 0.007);
+    pods.push(teil(new THREE.PlaneGeometry(0.130, 0.080), new THREE.MeshBasicMaterial({ color: 0xfff8e6, map: facettenBild() }), 0.012)); }
+  eigenAn.add(podBar);
   // Auspuff-Fehlzuendung (Backfire Flame + kurzes orangenes Punktlicht)
   const exMat = new THREE.SpriteMaterial({
     map: (() => {
@@ -3407,7 +3389,7 @@ function prepareGLTFCar(gltfScene, { targetLen, rotY, lampZ, podY, tailZ, tailY,
   const ck = new THREE.Group(), sw = new THREE.Group(), shell = new THREE.Mesh();
   ck.visible = shell.visible = false; ck.add(sw); root.add(ck, shell);
   root.userData = {
-    wheels: RD?.wheels || [], aussen: RD?.aussen, pods, beams, beamMat, exFlame, exMat, exLight, tail, rev: revMat, revSprites, vorn: VG, lenkrad, tailLens: LG.tailMats, revLens: LG.revMats, cockpit: ck, sw, body: model, shell,
+    wheels: RD?.wheels || [], aussen: RD?.aussen, pods, eigen, eigenAn, exFlame, exMat, exLight, tail, rev: revMat, revSprites, vorn: VG, lenkrad, tailLens: LG.tailMats, revLens: LG.revMats, cockpit: ck, sw, body: model, shell,
     lampZ: lampZ + 0.06,
     ...(RD ? { wr: RD.wr, wys: RD.wy } : isTrabiCar ? { wr: TRABI.wr, wy: TRABI.wy } : {})
   };
@@ -4685,14 +4667,10 @@ function frame(now) {
     sp.position.set(units[i], hh, OPT.veh === 'car' ? (o.userData.lampZ ?? 2.1) : 0.5).applyQuaternion(q).add(o.position);
     const kap = OPT.veh === 'car' && SD.licht[1 - i] > 0.22 ? SD.licht[1 - i] : 0, dir = new THREE.Vector3((i ? 0.15 : -0.15)*kap, Math.sin(tilt) - 0.12*kap, Math.cos(tilt)).normalize().applyQuaternion(q); sp.target.position.copy(sp.position).add(dir); sp.target.updateMatrixWorld(); });
   // Streulicht: die angestrahlte Straße hellt die Umgebung auf (ein breites, schwaches Licht vor dem Auto)
-  if (o.userData.vorn) o.userData.vorn.forEach((m, i) => { const w = GS.lampOff ? 0 : SD.wack[i]*(KZ === 'nacht' ? 1 : 0.8)*(GS.hb ? 9 : 5); m.color.setRGB(k.cct[0]*w, k.cct[1]*w, k.cct[2]*w); }); if (o.userData.lenkrad) o.userData.lenkrad.rotation.z = V.steer*5;
+  if (o.userData.vorn) o.userData.vorn.forEach((m, i) => { const w = GS.lampOff || /^own/.test(OPT.kit) && o.userData.eigenAn ? 0 : SD.wack[i]*(KZ === 'nacht' ? 1 : 0.8)*(GS.hb ? 9 : 5); m.color.setRGB(k.cct[0]*w, k.cct[1]*w, k.cct[2]*w); }); if (o.userData.lenkrad) o.userData.lenkrad.rotation.z = V.steer*5;
   { const w = GS.lampOff ? 0 : (KLIMA?.lampe ?? 1)*(OPT.veh === 'car' ? (SD.wack[0] + SD.wack[1])/2 : 0.6), d = GS.hb ? 20 : 13, p = o.localToWorld(new THREE.Vector3(0, 0, d)); streu.position.set(p.x, Math.max(p.y, roadY(V.s + d)) + 1.6, p.z); streu.intensity = 95*w*clamp(I0/60000, 0.4, 1.5)*(1 + 0.8*WU.schnee.value)*(1 - 0.45*WU.nass.value); streu.color.setRGB(k.cct[0]*0.98, k.cct[1]*0.93, k.cct[2]*0.84); }
-  o.userData.pods.forEach(p => p.material.color.setScalar(GS.hb ? 6 : 3));
-  if (o.userData.beamMat) {
-    const showBeams = !GS.lampOff && GS.cam !== 1;
-    o.userData.beams.forEach(b => b.visible = showBeams);
-    o.userData.beamMat.uniforms.uOp.value = GS.hb ? 0.115 : 0.068;
-  }
+  const eig = /^own/.test(OPT.kit), nurEig = eig && !!o.userData.eigenAn; if (o.userData.eigenAn) o.userData.eigenAn.visible = eig;
+  o.userData.pods.forEach((p, i) => p.material.color.setScalar(GS.lampOff ? 0.05 : (GS.hb ? 6 : 3)*(nurEig ? SD.wack[1 - i] : 1)));
   // Auspuff-Backfire bei Gangwechsel oder Gaswegnahme bei hoher Drehzahl
   if (o.userData.exFlame) {
     V._bfCD = Math.max(0, (V._bfCD || 0) - dt);
