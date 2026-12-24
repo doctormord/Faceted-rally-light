@@ -470,3 +470,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - S26-Lauf nach der Vereinfachung: letzte 250 m im Mittel 59, Tiefpunkt 55 (vorher 48). Der Rest waren einzelne Bilder mit 25 statt 17 ms, keine dauerhaft langsame Stelle.
 - Alle 7 m wird der Mondschatten neu gezeichnet, und etwa jedes zweite Mal fiel das auf dasselbe Bild wie der Scheinwerferschatten. Jetzt wechseln sie sich ab, und die Pflanzen warten in diesem Bild mit. Schwerstes Bild am Ziel: 3,5 statt 3,8 Millionen Dreiecke. Auf dem S26 noch nicht nachgemessen.
 - Die Auflösung steigt absichtlich nur zwischen den Fahrten: Jede Änderung kostet unterwegs einen Ruckler von etwa 70 ms.
+
+### Nachtrag: später auf 60 Bilder umschalten (2026-12-24)
+- Nutzer: Nach rund 80 s schaltete das Spiel auf 60 Bilder und blieb dabei, obwohl es davor gut lief. S26-Lauf mit Auflösung 1,8: ab 1560 m im Schnitt 77 Bilder, ab 1740 m Takt 60 bis ins Ziel.
+- Schafft das Handy über 6 s keine 80 Bilder, sinkt jetzt zuerst die Auflösung, passend zur gemessenen Zeit. Der Takt 60 kommt erst, wenn auch die kleinste Auflösung nicht reicht, und wird nach 30, 60, 120 s ohne Aussetzer wieder versuchsweise aufgehoben. Die gemerkte Auflösung steigt vorsichtiger, damit die nächste Fahrt nicht gleich wieder zu hoch beginnt.
+- Geprüft mit einem einfachen Rechenmodell des Handys (Hitze ab 60 s): statt Takt 60 einmal Auflösung 1,8 auf 1,6. Auf dem S26 noch nicht gemessen.
