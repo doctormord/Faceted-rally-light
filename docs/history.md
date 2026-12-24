@@ -514,3 +514,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Keine Menschen am Abhang, das ist gefährlich. Auf allen neun Strecken bleibt ein Platz leer, wenn der Boden im Umkreis von 8 m steil abfällt (`abhang`); auch das unsichtbare Hindernis der Person entfällt.
 - Duell jetzt auch auf WP 7. Vor engen Kehren ordnen sich beide hintereinander ein (`kehre`), vorher berührten sie sich dort und das eigene Auto flog in zwei von 17 Fahrten ab. Danach auf WP 7 sechs Fahrten ohne Berührung, im Ziel 0,3 bis 0,4 s Abstand. Auf WP 9 gibt es weiter einzelne Berührungen, aber keinen Einschlag.
 - Last in Software an sechs Stellen gezählt: 1,1 bis 2,4 Millionen Dreiecke je Bild (WP 9 bis 2,7). Am S26 noch nicht gemessen. Bestzeiten auf WP 7 beginnen neu.
+
+### Nachtrag: Lichter spiegeln sich schon von weitem (2026-12-24)
+- Messung am S26 auf der neuen WP 7 (Regen, Hoch): im Mittel 113,5 Bilder je Sekunde, das langsamste Hundertstel 91, schwächster 40-m-Abschnitt 65 (am Tunnel), kein Einschlag.
+- Nutzer: Die Spiegelungen der Lichter im Wasser ploppen in der Stadt erst spät auf, auch auf anderen Strecken. Zwei Ursachen: Auf dem Handy endete der Spiegelstrahl nach etwa 50 m, und Lampen glänzten nur innerhalb ihrer eigenen Reichweite von 14 bis 78 m.
+- Der Strahl reicht mit gleich vielen Schritten jetzt über 200 m (`SSR_G`, größere Schritte, zwei Halbierungen mehr am Treffer).
+- Neuer Durchgang `FERNLICHT`: ein schmaler Lichtstreifen je Lampe auf nasser Straße und Wasser, gerechnet aus Tiefe, Rauheit und Blickwinkel. In der Nähe blendet er sich um genau den Anteil aus, den die Lampenkarte schon liefert. Neun Tiefenproben entscheiden, ob die Lampe verdeckt ist. Auf dem Meer brechen Wellen den Streifen auf.
+- Kosten in Software 0 bis 3 % je Bild. Am S26 noch nicht gemessen.
