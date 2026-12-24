@@ -450,3 +450,6 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - „die Texturen vom Asphalt wiederholen sich doch sehr krass“: Im Asphaltbild lagen große dunkle Flecken, das Bild wiederholt sich alle 3,7 m. Es enthält jetzt nur noch Körnung, die Flecken rechnet `fleck` aus dem Ort. Die Helligkeit im Lichtkegel blieb gleich (189,3 zu 189,8 von 255 im Mittel über zwölf Stellen).
 - „schwarze Streifen, dann auf den Häusern“: Tische und Stühle auf den Balkonen hatten Normalen der Länge 1 statt 127 in einem Feld mit ganzen Zahlen, nach dem Drehen blieb fast nichts übrig und sie wurden tiefschwarz. Schatten des Scheinwerfers waren an den geprüften Stellen nicht die Ursache.
 - Gelernt: Das Ersetzen einer Textur verschiebt den Mittelwert. Er gehört vorher gemessen, sonst wird die Straße unbemerkt heller (hier zunächst etwa doppelt so hell).
+
+### Nachtrag: Lampen am Gegner (2026-12-24)
+- Nutzer: „Hat der Gegner nur eine Lampe vorne am Auto?“ Er hatte zwei, aber die Leuchtflächen lagen 2 mm im Gehäuse und blieben schwarz, und das Licht kam aus einem Punkt in der Mitte als runder Fleck. Jetzt leuchten beide Lampen mit einem schwachen Hof, den man nur von vorne sieht. Die eine Lichtquelle bekommt ein gerechnetes Lichtbild mit zwei Kegeln, die nach vorne zusammenlaufen; eine zweite Lichtquelle hätte jedes Material verteuert.
