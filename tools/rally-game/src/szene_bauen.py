@@ -9,16 +9,16 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 Q, AUS = sys.argv[1].rstrip('/') + '/', sys.argv[2]
-WPS = tuple(sys.argv[3].split(',')) if len(sys.argv) > 3 else ('wald', 'kamm', 'kehre', 'steppe', 'berg', 'see', 'kueste')   # drittes Argument: nur diese Strecken (danach mit szene_tausch.py einsetzen)
+WPS = tuple(sys.argv[3].split(',')) if len(sys.argv) > 3 else ('wald', 'kamm', 'kehre', 'steppe', 'berg', 'see', 'kueste', 'gipfel')   # drittes Argument: nur diese Strecken (danach mit szene_tausch.py einsetzen)
 WEG = {'SM_Bohrinsel', 'SM_Tafel', 'trabant', 'SM_Flamme'}
 F = json.load(open(Q + 'bauten/leben_farben.json')); HI = json.load(open(Q + 'himmel/himmel.json'))
-EXT = dict(Beton=[.16, .155, .145], Metall_weiss=[.55, .55, .56], Metall=[.09, .095, .11], Rot=[.42, .012, .015], Gummi=[.012, .012, .013], Putz=[.42, .36, .27], Fenster_dunkel=[.02, .025, .035], Holz=[.11, .062, .032], Holz_hell=[.24, .155, .085], Dach=[.14, .035, .025], Ziegel=[.2, .07, .045], Tuer=[.06, .033, .018], Blech=[.3, .31, .32], Stroh=[.42, .3, .1], Reflex=[.7, .1, .03], Fels=[.24, .18, .115], Fels_grau=[.10, .10, .105], Zelt=[.6, .59, .56], Absperr=[.6, .1, .05], Fell=[.2, .11, .05], Auge=[.01, .01, .01], Horn=[.2, .15, .1])
+EXT = dict(Beton=[.16, .155, .145], Metall_weiss=[.55, .55, .56], Metall_weiss_rost=[.40, .34, .29], Metall=[.09, .095, .11], Rot=[.42, .012, .015], Gummi=[.012, .012, .013], Putz=[.42, .36, .27], Fenster_dunkel=[.02, .025, .035], Holz=[.11, .062, .032], Holz_hell=[.24, .155, .085], Dach=[.14, .035, .025], Ziegel=[.2, .07, .045], Tuer=[.06, .033, .018], Blech=[.3, .31, .32], Stroh=[.42, .3, .1], Reflex=[.7, .1, .03], Fels=[.24, .18, .115], Fels_grau=[.10, .10, .105], Zelt=[.6, .59, .56], Absperr=[.6, .1, .05], Fell=[.2, .11, .05], Auge=[.01, .01, .01], Horn=[.2, .15, .1])
 for k, v in F['fest'].items(): EXT[k] = v[:3]
 for n in ('weht', 'vorschau_fest'): EXT.update(F[n])
 for k, v in HI['farben'].items(): EXT[k] = v[:3]
 EXT.update(HI['laub'])
 GL = dict(Fenster=(34, 19, 7), Neon=(150, 143, 128), Lampe_warm=(260, 170, 80), Anzeige=(5, 14, 7), Lampe_natrium=(300, 140, 34), Anzeige_warm=(14, 9, 4)); GL.update(F['glut']); GL.update(F['vorschau'])
-BILD = {'Schilder': 'T_Schilder.png', 'Zeppelin': 'T_Zeppelin.png', 'Schild_Tank': 'T_Schild_Tank.png', 'Schild_Preis': 'T_Schild_Preis.png'}
+BILD = {'Schilder': 'T_Schilder.png', 'Zeppelin': 'T_Zeppelin.png', 'Schild_Tank': 'T_Schild_Tank.png', 'Schild_Preis': 'T_Schild_Preis.png', 'Orte': 'T_Orte.png'}
 KACHEL = {'Schild_Tank': (7, 1.1), 'Schild_Preis': (2.6, 3.5)}
 FARBIG = {'Lack', 'Jacke', 'Zeltstoff'}   # Farbe je Instanz
 SONDER = {'Strahl', 'Blinklicht', 'Warnlicht', 'Blitzlicht', 'Blitz', 'Fallwasser', 'Furtwasser', 'Propeller'}   # eigene Materialien (Bewegung, Blinken)
@@ -52,9 +52,12 @@ def laub(P, N, U, I, anteil, gross, R):
 
 LAUBWERK = {'SM_Pinie_a': (.075, 3.4), 'SM_Pinie_b': (.075, 3.4), 'SM_Zypresse_a': (.08, 3.2), 'SM_Zypresse_b': (.08, 3.2), 'SM_Laubbaum': (.09, 3.2), 'SM_Macchia': (.09, 3.0), 'SM_Oleander_rosa': (.09, 3.), 'SM_Oleander_weiss': (.09, 3.), 'SM_Alpenrose': (.09, 3.), 'SM_Bougainvillea': (.09, 3.2), 'SM_Baum_halb': (.2, 2.2), 'SM_Laeufer': (.12, 1.6), 'SM_Olive_a': (.055, 3.9), 'SM_Olive_b': (.055, 3.9), 'SM_Rebzeile_a': (.075, 2.4), 'SM_Terrakotta': (.15, 2.4)}
 SCHLANK = {'SM_Rebzeile_a': ('Holz_grau', 'Rinde')}   # nur das Laub: Pfosten und dichter Kern kommen aus SM_Rebzeile_einfach
-def netz(name, f, sprosse=''):
+def netz(name, f, sprosse='', heben=None):
     R = np.random.default_rng(len(name)); S = {}
     for m, P, N, U, I in lies(f):
+        if heben and m == 'Fallwasser': P = heben(P)
+        if m == 'Fels' and f.endswith('strecken/gipfel/Fels_Fall.glb'):
+            Na = N; P, N = fels_einbetten('gipfel', P, I); N *= np.sign((N*Na).sum()) or 1
         if m in SCHLANK.get(name, ()): continue
         if m == 'Fels' and 'Schlucht' not in f and 'Bogen' not in f: m = 'Fels_grau'
         if name in LAUBWERK and (m.startswith(('Laub', 'Bluete')) or m == 'Stroh'):
@@ -87,6 +90,23 @@ def netz(name, f, sprosse=''):
         out.append(g); dreiecke += len(I)
     return out, dreiecke
 
+GROB = {}   # Geländeraster, wie es im Spiel ankommt
+def bach_heben(i, n, P):
+    """Wasserlauf am Hang: knapp über das gröbere Gelände des Spiels heben, sonst taucht er stellenweise unter"""
+    G, z, e = GROB[i]; b = T[i]['bau'][n][0]
+    if b[3] % 360 or b[5] != 1 or n != 'Fall_gipfel': return P
+    a, c = (P[:, 0] + b[0] + e)/z, (P[:, 2] + b[2] + e)/z; u, v = a.astype(int), c.astype(int); f, g = a - u, c - v
+    h = (G[v, u]*(1 - f) + G[v, u + 1]*f)*(1 - g) + (G[v + 1, u]*(1 - f) + G[v + 1, u + 1]*f)*g + .18 - b[1]; P = P.copy(); nah = np.abs(P[:, 1] - h) < 2.5; P[nah, 1] = np.maximum(P[nah, 1], h[nah]); return P
+
+def fels_einbetten(i, P, I):
+    """Felswand am Wasserfall: nur neben dem Wasser steil, zu den Seiten läuft sie in den Hang aus (keine freistehende Platte)"""
+    G, z, e = GROB[i]; b = T[i]['bau']['Fels_Fall'][0]; W = np.concatenate([p for m, p, *_ in lies(Q + f'strecken/{i}/Fall_{i}.glb') if m == 'Fallwasser'])
+    a, c = (P[:, 0] + b[0] + e)/z, (P[:, 2] + b[2] + e)/z; u, v = a.astype(int), c.astype(int); f, g = a - u, c - v
+    h = (G[v, u]*(1 - f) + G[v, u + 1]*f)*(1 - g) + (G[v + 1, u]*(1 - f) + G[v + 1, u + 1]*f)*g - b[1]; d = cKDTree(W[:, [0, 2]]).query(P[:, [0, 2]])[0]; t = np.clip((d - 2.5)/6.5, 0, 1); t = t*t*(3 - 2*t)
+    P = P.copy(); P[:, 1] = P[:, 1]*(1 - t) + np.minimum(P[:, 1], h - 2.5)*t; n = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); N = np.zeros_like(P)
+    for k in range(3): np.add.at(N, I[:, k], n)
+    return P, N/np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+
 def strecke(id):
     o = Q + f'strecken/{id}/{id}'; J = json.load(open(o + '.json')); B = json.load(open(o + '_bauten.json')); W = json.load(open(o + '_bewuchs.json')); L = json.load(open(o + '_leben.json')); D = np.fromfile(o + '_bewuchs.f32', '<f4').reshape(-1, 9)
     M = np.loadtxt(o + '_mittellinie_ue_cm.csv', delimiter=',', skiprows=1); g = J['landscape']; cs = g['scale_xy']/100; U = np.fromfile(o + '_gelaende.u16', '<u2').reshape(2017, 2017); H = (U/256. - 128)*g['scale_z']/50; ecke = 1008*cs
@@ -94,6 +114,7 @@ def strecke(id):
         a, b = np.clip((x + ecke)/cs, 0, 2015.99), np.clip((y + ecke)/cs, 0, 2015.99); i, j = a.astype(int), b.astype(int); u, v = a - i, b - j
         return (H[j, i]*(1 - u) + H[j, i + 1]*u)*(1 - v) + (H[j + 1, i]*(1 - u) + H[j + 1, i + 1]*u)*v
     k = {.5: 6, 2.: 2}.get(cs, 4); G = H[::k, ::k]; lo = float(G.min()); q = np.round((G - lo)*50).astype(int); d = np.diff(q, axis=1, prepend=0); d[:, 0] = np.diff(q[:, 0], prepend=0)   # Zeilen als Differenzen: packt gut
+    GROB[id] = (G, cs*k, ecke)
     X = M[:, 1]/100; Y = M[:, 2]/100; baum = cKDTree(np.c_[X, Y])
     # Schlagloecher: zusammenhaengende Stellen, die im neuen Profil tiefer liegen als im geglaetteten Umfeld -> [Weg, Ablage, halbe Laenge, halbe Breite, Tiefe]
     pr = np.fromfile(o + '_profil.f32', '<f4').reshape(-1, 129); glatt = ndimage.percentile_filter(pr[:, 28:101], 70, size=(17, 25)); lt = glatt - pr[:, 28:101]; lab, nl = ndimage.label(lt > 1.6); loch = []
@@ -138,6 +159,8 @@ def strecke(id):
         P = np.concatenate([x[1] for x in lies(f)]); r = float(np.abs(P[:, [0, 2]]).max()); n = 150; a = np.linspace(-1, 1, n); a = np.sign(a)*np.abs(a)**1.6*r; gx, gy = np.meshgrid(a, a); dd, ii = cKDTree(P[:, [0, 2]]).query(np.c_[gx.ravel(), gy.ravel()], k=3); w = 1/(dd + 1); y = (P[ii, 1]*w).sum(1)/w.sum(1); innen = (np.abs(gx.ravel()) < ecke - 1) & (np.abs(gy.ravel()) < ecke - 1); y[innen] = h(gx.ravel()[innen], gy.ravel()[innen])
         e['fern'] = dict(n=n, r=r, lo=float(y.min()), y=lege(np.round((y - y.min())*20).astype('<u2')))
     if 'baumgrenze_m' in J: e['grenze'] = J['baumgrenze_m']
+    if L.get('feuerwerk'): e['feuerwerk'] = L['feuerwerk']   # [x, z, Höhe der Kugeln, Weg beim Zünden, Boden]
+    if J.get('wetterleuchten'): e['wetterleuchten'] = J['wetterleuchten']
     if gross: e.update(ps=ps, py=py)
     print(id, 'Bauten', sum(map(len, bau.values())), 'Pflanzen', len(pfl), 'Kreise', len(K), 'Lichter', len(li), 'Loecher', len(loch)); return e
 
@@ -146,11 +169,11 @@ NETZE = {}; summe = 0
 for n in namen:
     f = Q + f'bauten/{n}.glb'; orte = [i for i in WPS if os.path.exists(Q + f'strecken/{i}/{n}.glb')]
     if not os.path.exists(f):
-        for i in [i for i in orte if n in T[i]['bau']]: NETZE[f'{i}/{n}'], d = netz(n, Q + f'strecken/{i}/{n}.glb'); summe += d
+        for i in [i for i in orte if n in T[i]['bau']]: NETZE[f'{i}/{n}'], d = netz(n, Q + f'strecken/{i}/{n}.glb', heben=(lambda P: bach_heben(i, n, P)) if n.startswith('Fall_') else None); summe += d
         continue
     NETZE[n], d = netz(n, f); summe += d
     if n in LAUBWERK and n not in ('SM_Baum_halb', 'SM_Laeufer', 'SM_Bougainvillea', 'SM_Terrakotta', 'SM_Rebzeile_a'): NETZE[n + '#fern'], _ = netz(n, f, 'fern')
-bilder = {k: base64.b64encode(open(Q + 'bauten/' + v, 'rb').read()).decode() for k, v in BILD.items()}
+bilder = {k: base64.b64encode(open(Q + 'bauten/' + v, 'rb').read()).decode() for k, v in BILD.items() if os.path.exists(Q + 'bauten/' + v)}
 from PIL import Image; import io
 w = Image.open(Q + 'himmel/T_Wolken.png').convert('RGB').resize((512, 512), Image.LANCZOS); b = io.BytesIO(); w.save(b, 'WEBP', quality=82); bilder['Wolken'] = base64.b64encode(b.getvalue()).decode()
 kopf = json.dumps(dict(strecken=T, netze=NETZE, bilder=bilder, zeiten=HI['zeiten']), separators=(',', ':'), ensure_ascii=False).encode()

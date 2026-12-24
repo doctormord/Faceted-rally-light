@@ -3,7 +3,7 @@ Aufruf: python3 klang_bauen.py <Ordner Quelle> <Ordner umgebung mit WAV> <Ausgab
 import base64, json, os, struct, subprocess, sys
 import numpy as np
 Q, W, AUS = sys.argv[1].rstrip('/') + '/', sys.argv[2].rstrip('/') + '/', sys.argv[3]
-WPS = ('wald', 'kamm', 'kehre', 'steppe', 'berg', 'see', 'kueste')
+WPS = ('wald', 'kamm', 'kehre', 'steppe', 'berg', 'see', 'kueste', 'gipfel')
 SCHLEIFEN = 'bach wasserfall brandung feuer grill blaetter voegel grillen moewen frosch nacht hund kuhglocken schafe stimmen menge traktor generator maschine propeller zeppelin party motor_klopfen motor_heulen dampf_zischen rad_schleifen platt schnee naesse'.split()
 EINMAL = 'eule schwarm jubel_1 jubel_2 jubel_3 glas platsch schwall laeufer donner_1 donner_2 donner_3'.split()
 klang = {}

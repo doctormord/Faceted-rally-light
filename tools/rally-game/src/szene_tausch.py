@@ -21,6 +21,6 @@ A, BA = lade(sys.argv[1]); T, BT = lade(sys.argv[2]); EA, ET = enden(A, BA), end
 S = {k: zieh(T['strecken'][k], BT, ET) if k in T['strecken'] else zieh(v, BA, EA) for k, v in A['strecken'].items()}
 S.update({k: zieh(v, BT, ET) for k, v in T['strecken'].items() if k not in S})   # neue Strecken hinten anfügen
 weg = tuple(k + '/' for k in T['strecken']); N = {k: zieh(v, BA, EA) for k, v in A['netze'].items() if not k.startswith(weg)}; dazu = [k for k in T['netze'] if k not in N]; N.update({k: zieh(T['netze'][k], BT, ET) for k in dazu})
-kopf = json.dumps(dict(strecken=S, netze=N, bilder=A['bilder'], zeiten=A['zeiten']), separators=(',', ':'), ensure_ascii=False).encode()
+kopf = json.dumps(dict(strecken=S, netze=N, bilder={**A['bilder'], **{k: v for k, v in T['bilder'].items() if k not in A['bilder']}}, zeiten=A['zeiten']), separators=(',', ':'), ensure_ascii=False).encode()
 roh = struct.pack('<I', len(kopf)) + kopf; roh += b' '*(-len(roh) % 4) + bytes(BLOB)
 open(sys.argv[3], 'w').write('window.NACHTRALLY_SZENE="' + base64.b64encode(gzip.compress(roh, 9, mtime=0)).decode() + '";\n'); print('neue Netze', dazu, 'roh MB', round(len(roh)/1e6, 1))

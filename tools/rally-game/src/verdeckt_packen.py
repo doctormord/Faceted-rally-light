@@ -6,6 +6,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], 'vd_*.json'))):
     assert e['k'] == d['k'] and e['n'] == d['n'], f
     for i, b in enumerate(d['o']): e['o'][d['von'] + i] = b
 aus = {}
+if os.path.exists(sys.argv[2]): t = open(sys.argv[2]).read(); aus = json.loads(gzip.decompress(base64.b64decode(t[t.index('"') + 1:t.rindex('"')])))   # nicht neu berechnete Strecken bleiben
 for t, e in J.items():
     if sorted(e['o']) != list(range(e['n'])): print('unvollständig, ausgelassen:', t, len(e['o']), 'von', e['n']); continue
     # mehrere Gruppen am selben Ort teilen sich einen Schlüssel: sichtbar, sobald eine sichtbar ist
