@@ -505,3 +505,12 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Nachtrag: Lampen am Auto verständlich (2026-12-24)
 - Nutzer (Bild): Man sieht drei Lichter, montiert scheint aber nur eine Lampe in der Mitte. Ursache: Die Straße wurde schon immer von zwei Lampen beleuchtet, der Dunstkegel aber von einer gedachten Lampe in der Mitte gerechnet, dazu kamen zwei reine Schmuckkegel und vier Attrappen am Bügel.
 - Jetzt sitzen zwei sichtbare Eigenbau-Lampen (Gehäuse, Kühlrippen, Facetten) genau dort, wo das Licht herkommt, und jede wirft ihren eigenen Kegel im Dunst (`LU.lh`). Attrappen und Schmuckkegel sind weg. Bei H7 und LED leuchten nur die Serienscheinwerfer. Die Ausleuchtung der Straße ist unverändert.
+
+### Nachtrag: WP 7 neu als Weinküste, niemand mehr am Abhang (2026-12-24)
+- Nutzer: Die alte WP 7 ist langweilig, die Streckenführung enttäuscht. Gewünscht: mehr Aktion, eine schöne mediterrane Straße als Vorbild, gern Mosel mit Mittelmeer oder etwas aus Palästina.
+- Neue Strecke, 5,8 km und 245 m bergab: Bergdorf, vier Sprungkuppen durch Olivenhaine mit Trockenmauern und Wachtürmen (Vorbild Battir), Weinterrassen mit vier Kehrenpaaren (Vorbild Mosel), eine Schleife, die unter der eigenen Brücke durchführt (Vorbild Sa Calobra), Klippenstraße mit Felstunnel (Vorbild Amalfi), enge Gassen im Fischerdorf und Ziel auf der Hafenmole.
+- Zwei Straßen übereinander: Das Geländeraster kennt je Ort nur eine Höhe. Unter der Brücke gehört es zur unteren Straße (`kreuz`, `unterBruecke`), die obere trägt ein eigenes Netz mit Bogen, Widerlagern und Brüstung.
+- Nutzer: Die Mauer darf aus Blöcken bestehen, damit man durchschauen kann. Am Meer stehen jetzt einzelne Steinblöcke mit Lücken.
+- Nutzer: Keine Menschen am Abhang, das ist gefährlich. Auf allen neun Strecken bleibt ein Platz leer, wenn der Boden im Umkreis von 8 m steil abfällt (`abhang`); auch das unsichtbare Hindernis der Person entfällt.
+- Duell jetzt auch auf WP 7. Vor engen Kehren ordnen sich beide hintereinander ein (`kehre`), vorher berührten sie sich dort und das eigene Auto flog in zwei von zehn Fahrten ab. Danach auf WP 7 sechs Fahrten ohne Berührung, im Ziel 0,3 bis 0,4 s Abstand. Auf WP 9 gibt es weiter einzelne Berührungen, aber keinen Einschlag.
+- Last in Software gezählt: 1,1 bis 2,4 Millionen Dreiecke je Bild (WP 9 bis 2,7). Am S26 noch nicht gemessen. Bestzeiten auf WP 7 beginnen neu.

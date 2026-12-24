@@ -90,7 +90,7 @@ def netz(name, f, sprosse='', heben=None):
         out.append(g); dreiecke += len(I)
     return out, dreiecke
 
-FEST = ('SM_Stuetz', 'SM_Tal', 'SM_Leitplanke', 'SM_Kurvenstab', 'SM_Gelaender', 'SM_Leitung', 'Tunnel', 'Gitter', 'Wege')   # am Felsenpass auf Höhe der Straße gebaut: nicht ans gröbere Gelände anpassen
+FEST = ('SM_Stuetz', 'SM_Tal', 'SM_Leitplanke', 'SM_Kurvenstab', 'SM_Gelaender', 'SM_Leitung', 'Tunnel', 'Gitter', 'Wege', 'SM_Block', 'SM_Bruestung', 'Bruecke')   # am Felsenpass auf Höhe der Straße gebaut: nicht ans gröbere Gelände anpassen
 GROB = {}   # Geländeraster, wie es im Spiel ankommt
 def bach_heben(i, n, P):
     """Wasserlauf am Hang: knapp über das gröbere Gelände des Spiels heben, sonst taucht er stellenweise unter"""
@@ -162,7 +162,7 @@ def strecke(id):
     if 'baumgrenze_m' in J: e['grenze'] = J['baumgrenze_m']
     if L.get('feuerwerk'): e['feuerwerk'] = L['feuerwerk']   # [x, z, Höhe der Kugeln, Weg beim Zünden, Boden]
     if J.get('wetterleuchten'): e['wetterleuchten'] = J['wetterleuchten']
-    for k in ('tunnel', 'mittelstrich', 'bremsfelder', 'linienreserve'):
+    for k in ('tunnel', 'kreuz', 'mittelstrich', 'bremsfelder', 'linienreserve'):
         if J.get(k): e[k] = J[k]
     if gross: e.update(ps=ps, py=py)
     print(id, 'Bauten', sum(map(len, bau.values())), 'Pflanzen', len(pfl), 'Kreise', len(K), 'Lichter', len(li), 'Loecher', len(loch)); return e
