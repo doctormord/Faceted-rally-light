@@ -527,3 +527,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - `tools/rally-game/android/`: kleine Hülle um die WebView des Systems, alle Dateien in der App, kein Internet-Recht. Höchste Bildrate des Displays, Bildschirm bleibt an, Zurück-Taste führt ins Menü, beim Wegwischen pausiert die Fahrt, Fotos landen in der Galerie.
 - Gebaut ohne Android Studio mit aapt, dx und apksigner aus den Ubuntu-Paketen; als `android.jar` dient android-all von Robolectric (Maven Central).
 - Geprüft: Signatur, Inhalt und Spielstart ohne Netz im Browser am Rechner. Auf einem echten Handy noch nicht gestartet.
+
+### Nachtrag: Menü und Texte neu, Deutsch und Englisch (2026-12-25)
+- Nutzer: Layout überarbeiten, alle Texte wie in einem normalen Spiel schreiben, keine erklärenden Sätze („Er ist vorbei“), Sprache umschaltbar.
+- Menü mit vier Reitern (Prüfung, Wetter, Licht, Optionen) und fester Startleiste. Hochformat untereinander, sonst Leiste links und Inhalt rechts. Bestzeiten stehen an den Prüfungen, Schalter statt Häkchen, dreigeteilte Auswahl in einer Reihe.
+- Meldungen kurz: „Überholt“, „Position verloren“, „Leitplanke“, „Drehzahl zu hoch“. Im Duell steht oben P1 oder P2 mit Abstand. Tasten C, L und H auf dem Handy als Symbole, Fernlicht leuchtet blau.
+- Sprache: Deutsch steht im Code, Englisch in der Tabelle `EN`, `tx()` übersetzt, `ansage()` die Beifahrer-Ansagen samt englischer Stimme. Voreinstellung nach Browsersprache, Umschalter DE/EN im Menü. `FEHLT` sammelt Texte ohne Übersetzung. Schilder in der Landschaft bleiben deutsch.
+- Regel für neue Texte: höchstens ein paar Wörter, keine Sätze, immer mit Eintrag in `EN`.
