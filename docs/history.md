@@ -534,3 +534,11 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Meldungen kurz: „Überholt“, „Position verloren“, „Leitplanke“, „Drehzahl zu hoch“. Im Duell steht oben P1 oder P2 mit Abstand. Tasten C, L und H auf dem Handy als Symbole, Fernlicht leuchtet blau.
 - Sprache: Deutsch steht im Code, Englisch in der Tabelle `EN`, `tx()` übersetzt, `ansage()` die Beifahrer-Ansagen samt englischer Stimme. Voreinstellung nach Browsersprache, Umschalter DE/EN im Menü. `FEHLT` sammelt Texte ohne Übersetzung. Schilder in der Landschaft bleiben deutsch.
 - Regel für neue Texte: höchstens ein paar Wörter, keine Sätze, immer mit Eintrag in `EN`.
+
+### Nachtrag: Falsche Richtung und zerbrechliche Hindernisse (2026-12-25)
+- Nutzer: Anzeigen, wenn man verkehrt herum fährt. Durch manche Mauern, Barken und Absperrungen fuhr man einfach durch; sie sollen einfache Kollisionsmodelle haben und kaputtgehen.
+- Prüfung aller Bauten nahe der Straße: Ohne Wirkung waren die 40 Baken auf WP 9, Leitpfosten, Kilometerschilder, Banner, Flatterband, die Pfosten der Tore, Enden von Leitplanken, einzelne Mauerstücke und Rebzeilen. Die Zapfsäulen auf WP 4 hatten Kreise, aber die Zeile stand versehentlich hinter einem Kommentarzeichen.
+- `BR` (Bruch): Schilder, Baken, Pfosten, Banner, Zäune, Ballen und Reifen brechen ab, fliegen weg, prallen auf und bleiben liegen. Bewegt wird die vorhandene Instanz, es kommt kein Zeichenaufruf dazu. Die Masse bestimmt, wie viel Tempo und Blech der Treffer kostet; Zeitstrafe gibt es dafür keine.
+- Gitter, hinter denen Leute stehen, halten stand. Mauern, Felsen, Häuser, Laternen und Bäume bleiben fest, Lücken sind mit Kreisen geschlossen.
+- Selbstfahrer und Gegner fahren auf WP 9 langsamer und mittig durch die Baken.
+- `richtung()`: rotes Schild „Falsche Richtung“ nach 0,7 s Fahrt gegen den Streckenverlauf oder nach 25 m rückwärts.
