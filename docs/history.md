@@ -552,3 +552,11 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Nachtrag: Reifen steckten in der Straße (2026-12-25)
 - Nutzer: „Steckt die Karre irgendwie in der Straße?“ Ja. Die gezeichnete Decke liegt 2,5 cm über der gerechneten Straße, das eigene Auto stand auf der gerechneten. Dazu lag der weiche Bodenschatten 5,5 cm hoch und verdeckte den unteren Reifenrand.
 - Das Auto steht jetzt auf der gezeichneten Decke. Der Schatten wird nach der Straße und vor dem Auto gezeichnet, er kann die Reifen nicht mehr verdecken. Unter jedem Reifen ist er dunkler, auch in der Stufe „Hoch“ (dort schwächer, weil echte Schatten dazukommen).
+
+### Nachtrag: Feinere Autos, Fahrzeugwahl und Wiederholung (2026-12-25)
+- Nutzer: Autos optisch aufwerten, auch den Trabant, dazu eine Wiederholung nach dem Ziel.
+- Subaru: `models/werkzeug/subaru_fein.py` rundet die Karosserie und die Radläufe, zeichnet die Textur mit 2048 Punkten neu und legt eine Maske für Glas, Glanzteile und Gitter an. Form und Farbe bleiben, das alte Modell liegt weiter in `models/subaru/`.
+- `FEIN`: modellierte Räder statt ausgeschnittener, Scheinwerfer mit Reflektor hinter Glas, Kennzeichen, Anbauteile. Der Trabant bekam Scheiben, geriffelte Rückleuchten, gewölbte Scheinwerfer mit Chromring und einen schlanken Lampenbügel.
+- Nutzer: Der Trabant ließ sich nicht mehr wählen. Die Fahrzeugwahl war hinter der Motorwahl versteckt, und durch einen Fehler wurde das Auto nicht getauscht. Sie steht jetzt oben im Reiter „Prüfung“, der Motorsound direkt darunter.
+- Nutzer: Der Motor muss immer mit umgeschaltet werden. Klang, Leistung und Modell wechseln gemeinsam, auch in der Pause; der letzte Motor des Rallyeautos bleibt gemerkt, ein neuer Motor ist heil. Vom Auto aufs Rad geht es nur über einen Neustart.
+- `WH` (Wiederholung): zeichnet die Fahrt mit 30 Bildern je Sekunde auf und zeigt sie aus Streckenkameras am Rand, tief am Boden, am Rad, von vorn und aus dem Hubschrauber. Zeitlupe bei Sprüngen, umgefahrene Hindernisse fallen im richtigen Moment, der Motor klingt nach Abstand und Tempo. Tippen oder C wechselt die Kamera.
