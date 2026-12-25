@@ -521,3 +521,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Der Strahl reicht mit gleich vielen Schritten jetzt über 200 m (`SSR_G`, größere Schritte, zwei Halbierungen mehr am Treffer).
 - Neuer Durchgang `FERNLICHT`: ein schmaler Lichtstreifen je Lampe auf nasser Straße und Wasser, gerechnet aus Tiefe, Rauheit und Blickwinkel. In der Nähe blendet er sich um genau den Anteil aus, den die Lampenkarte schon liefert. Neun Tiefenproben entscheiden, ob die Lampe verdeckt ist. Auf dem Meer brechen Wellen den Streifen auf.
 - Kosten in Software 0 bis 3 % je Bild. Am S26 noch nicht gemessen.
+
+### Nachtrag: Android-App (2026-12-25)
+- Nutzer: Das Spiel soll im Vollbild auf dem Handy laufen und sich per WhatsApp weitergeben lassen. Eine einzelne HTML-Datei taugt dafür nicht: Das Spiel besteht aus mehreren Dateien und lädt three.js aus dem Netz, und viele Handys öffnen HTML-Anhänge nur in einer Vorschau.
+- `tools/rally-game/android/`: kleine Hülle um die WebView des Systems, alle Dateien in der App, kein Internet-Recht. Höchste Bildrate des Displays, Bildschirm bleibt an, Zurück-Taste führt ins Menü, beim Wegwischen pausiert die Fahrt, Fotos landen in der Galerie.
+- Gebaut ohne Android Studio mit aapt, dx und apksigner aus den Ubuntu-Paketen; als `android.jar` dient android-all von Robolectric (Maven Central).
+- Geprüft: Signatur, Inhalt und Spielstart ohne Netz im Browser am Rechner. Auf einem echten Handy noch nicht gestartet.

@@ -17,6 +17,10 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 
 `index.html` per Doppelklick öffnen genügt (die Lichtverteilungen liegen als `lamps.js` daneben). Internet wird für three.js vom CDN gebraucht.
 
+## Android-App
+
+`android/bau.sh` packt das Spiel samt three.js in eine APK (rund 16 MB, ab Android 8, Vollbild, ohne Internet-Recht). Kein Android Studio nötig, die Aufrufzeile steht im Skript. Der Signaturschlüssel liegt nicht im Repo; Updates brauchen immer denselben.
+
 ## 3D-Fahrzeugmodelle
 - `models/cars_bundle.js`: Beide 3D-Modelle (Subaru Impreza 22B & Trabant) als GLB-Bundle, damit das Spiel weiterhin direkt per Doppelklick auf `index.html` (ohne lokalen Webserver) funktioniert.
 - `models/subaru/` & `models/trabant/`: Die entpackten Original-glTF-Dateien samt Texturen (werden automatisch als Fallback geladen, falls `cars_bundle.js` entfernt wird).
