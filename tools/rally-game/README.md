@@ -23,7 +23,8 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 
 ## 3D-Fahrzeugmodelle
 - `models/cars_bundle.js`: Beide 3D-Modelle (Subaru Impreza 22B & Trabant) als GLB-Bundle, damit das Spiel weiterhin direkt per Doppelklick auf `index.html` (ohne lokalen Webserver) funktioniert.
-- `models/subaru/` & `models/trabant/`: Die entpackten Original-glTF-Dateien samt Texturen (werden automatisch als Fallback geladen, falls `cars_bundle.js` entfernt wird).
+- `models/subaru_fein/` & `models/trabant/`: Die Modelle als Einzeldateien (werden automatisch als Fallback geladen, falls `cars_bundle.js` entfernt wird).
+- `models/subaru/`: Der Subaru im ursprünglichen Zustand. Daraus macht `models/werkzeug/subaru_fein.py` das feinere Modell, `models/werkzeug/buendel.py` packt es ins Bundle.
 
 ## Änderungen v7/v8
 - Rücklichter: Die Lampengläser der Modelle leuchten selbst (Maske aus der roten Modelltextur), dadurch passt die Form aus jedem Blickwinkel; Rückfahrlicht ebenso auf dem weißen Glas (Subaru). Die Glow-Sprites sitzen jetzt auf der gemessenen Glasmitte.
@@ -36,8 +37,8 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 Die beiden 3D-Fahrzeuge in Nachtrally stehen unter [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/):
 
 - **Trabant:** This work is based on ["Trabant"](https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124) by [Declan McCulloch](https://sketchfab.com/DeclanMcCulloch) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
-  Änderungen: Texturen in `models/cars_bundle.js` auf 1024 px verkleinert, Geometrie unverändert.
+  Änderungen: Texturen in `models/cars_bundle.js` auf 1024 px verkleinert, eigene Räder, Scheinwerfereinsätze und Scheiben im Spiel, übrige Geometrie unverändert.
 - **Subaru:** This work is based on ["Subaru Impreza 22B Super Drift Style"](https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by [Goss_Bross](https://sketchfab.com/Adam_Bross) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
-  Änderungen: Logos in der Textur übermalt, Geometrie unverändert.
+  Änderungen: Flächen gerundet, Radläufe rund, Textur ohne Logos neu gezeichnet, eigene Räder, Lampen und Anbauteile.
 
 Lizenztexte: `models/trabant/license.txt`, `models/subaru/license.txt`.

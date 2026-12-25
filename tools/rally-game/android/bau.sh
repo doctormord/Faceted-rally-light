@@ -5,7 +5,7 @@
 set -euo pipefail
 JAR=$1 DREI=$2 KEY=$3 PW=$4 NR=$5 AUS=$(realpath -m "$6"); H=$(cd "$(dirname "$0")" && pwd); G=$H/..; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 S=$T/assets/spiel; mkdir -p "$S/models" "$S/three" "$T/klassen"
-cp "$G"/{lamps,szene_bundle,klang_bundle,verdeckt_bundle}.js "$H/app.js" "$S/"; cp "$G/models/cars_bundle.js" "$S/models/"; cp "$G/models/subaru/license.txt" "$S/models/subaru_license.txt"; cp "$G/models/trabant/license.txt" "$S/models/trabant_license.txt"
+cp "$G"/{lamps,szene_bundle,klang_bundle,verdeckt_bundle}.js "$H/app.js" "$S/"; cp "$G/models/cars_bundle.js" "$S/models/"; cp "$G/models/subaru_fein/license.txt" "$S/models/subaru_license.txt"; cp "$G/models/trabant/license.txt" "$S/models/trabant_license.txt"
 node - "$G/index.html" "$DREI" "$S" <<'J'
 const fs = require('fs'), path = require('path'), [, , ein, drei, aus] = process.argv; let h = fs.readFileSync(ein, 'utf8'); const eins = (a, b) => { if (h.split(a).length !== 2) throw new Error('nicht genau einmal: ' + a); h = h.replace(a, () => b); };
 eins('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js', './three/three.module.min.js'); eins('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/', './three/jsm/');

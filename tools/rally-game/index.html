@@ -224,8 +224,9 @@ body.touch #schnell,body.touch #frei{top:44px;max-height:calc(100vh - 52px);over
     <nav class="mn" id="mNav"><button data-s="strecke">Prüfung</button><button data-s="wetter">Wetter</button><button data-s="licht">Licht</button><button data-s="optionen">Optionen</button></nav>
     <main class="mi" id="mInh">
       <section data-s="strecke">
+        <div class="opts drei" id="oVeh"></div>
+        <button class="go alt klein" id="sndBtn" style="margin-bottom:12px">MOTORSOUND</button>
         <div class="opts breit" id="oTrack"></div>
-        <div class="lbl">Fahrzeug</div><div class="opts" id="oVeh"></div>
         <div class="lbl">Duell</div><div class="opts drei" id="oGegner"></div>
       </section>
       <section data-s="wetter">
@@ -258,7 +259,6 @@ body.touch #schnell,body.touch #frei{top:44px;max-height:calc(100vh - 52px);over
         <div class="regs"><label class="sw"><span>Beifahrer-Ansagen</span><input type="checkbox" id="oVoice" checked></label>
         <label class="sw"><span>Musik</span><input type="checkbox" id="oMusic" checked></label>
         <label class="reg"><span>Umgebung</span><output id="oUmgO"></output><input type="range" id="oUmg" min="0" max="100" value="70"></label></div>
-        <button class="go alt klein" id="sndBtn">MOTORSOUND</button>
         <div class="lbl">Extras</div>
         <div class="btns eng"><button class="go alt klein" id="autoBtn">AUTOPILOT</button><button class="go alt klein" id="menuProt">BILDRATE</button></div>
         <div class="tast"><div class="lbl">Tastatur</div><div id="tasten"></div></div>
@@ -3287,9 +3287,9 @@ const isTrabi = () => ENG.cfg.layout === 'TRABI2T';
 const GLTF_CACHE = { rally: null, trabi: null };
 // 3D-Fahrzeugmodelle (models/cars_bundle.js, models/subaru/, models/trabant/), Credits:
 // This work is based on "Trabant" (https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124) by Declan McCulloch (https://sketchfab.com/DeclanMcCulloch) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-//   Änderungen: Texturen im Bundle auf 1024 px verkleinert, Geometrie unverändert.
+//   Änderungen: Texturen im Bundle auf 1024 px verkleinert. Im Spiel: eigene Räder, Scheinwerfereinsätze und spiegelnde Scheiben, übrige Geometrie unverändert.
 // This work is based on "Subaru Impreza 22B Super Drift Style" (https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by Goss_Bross (https://sketchfab.com/Adam_Bross) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-//   Änderungen: Logos in der Textur übermalt, Geometrie unverändert.
+//   Änderungen: Flächen gerundet, Radläufe rund, Textur ohne Logos neu gezeichnet (models/werkzeug/subaru_fein.py). Im Spiel: eigene Räder, Lampen und Anbauteile. Das unveränderte Modell liegt weiter in models/subaru/.
 const gltfLoader = new GLTFLoader();
 let _modelsPromise = null;
 
@@ -3323,21 +3323,24 @@ function frontGlas(model, root, zVorn) { root.updateMatrixWorld(true); const v =
 // Klarlack: glatte Lackflächen spiegeln den Himmel und die dunklen Umrisse der Bäume und Hänge ringsum, flach gesehen am stärksten. Die Umrisse stehen fest in der Welt und ziehen beim Fahren über Dach, Haube und Flanken
 const LACK = { h: { value: 1 }, an(mat, maske) { return haenge(mat, 'lack' + maske, sh => { Object.assign(sh.uniforms, { lZen: skyU.zen, lHor: skyU.hor, uLackH: this.h });
     sh.fragmentShader = `uniform vec3 lZen, lHor; uniform float uLackH; float lackK = 0.0;
-      float lackW(vec2 p){ return 0.5 + 0.25*sin(p.x*0.31 + 1.7*sin(p.y*0.17)) + 0.16*sin(p.y*0.83 + p.x*0.41) + 0.09*sin(p.x*2.1 - p.y*1.7); }\n` + sh.fragmentShader
+      float lackW(vec2 p){ return 0.5 + 0.25*sin(p.x*0.31 + 1.7*sin(p.y*0.17)) + 0.13*sin(p.y*0.83 + p.x*0.41) + 0.03*sin(p.x*2.1 - p.y*1.7); }\n` + sh.fragmentShader
       .replace('#include <roughnessmap_fragment>', `{ vec3 q = diffuseColor.rgb; lackK = ${maske}; diffuseColor.rgb *= 1.0 - 0.34*lackK; }\n#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.22, lackK);`)
       .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n material.specularColor *= 1.0 + lackK; ')
       .replace('#include <opaque_fragment>', `if (lackK > 0.0) { vec3 I = -normalize(vViewPosition), N = normalize(vNormal); if (dot(I, N) > 0.0) N = -N; float f = 0.09 + 0.91*pow(1.0 - clamp(-dot(I, N), 0.0, 1.0), 4.0); vec3 R = inverseTransformDirection(reflect(I, N), viewMatrix), W = cameraPosition - vViewPosition*mat3(viewMatrix);
-        float l = max(length(R.xz), 0.05), w = lackW(W.xz + R.xz/l*13.0), k = 0.10 + 0.42*w, e = R.y/l; vec3 H = mix(lHor, lZen, sqrt(clamp(R.y, 0.0, 1.0))); H = mix(mix(lHor*0.03, lHor*0.10, smoothstep(0.0, -0.6, e)), H, smoothstep(k - 0.05, k + 0.05, e)); outgoingLight = outgoingLight*(1.0 - 0.6*f*lackK) + H*(2.0*f*lackK*uLackH); }\n#include <opaque_fragment>`); }); } };
-// Subaru: die Scheiben sind nur aufgemalt. Hier werden sie ausgeschnitten, die Innenseite der Karosserie wird dunkel, davor kommt dünnes Glas
-function durchsicht(model, root) { root.updateMatrixWorld(true); const alle = []; model.traverse(o => alle.push(o)); alle.forEach(o => { if (!o.isMesh || !o.material?.map) return; const M = o.matrixWorld.clone(), kopf = 'uniform mat4 zuAuto; varying vec3 vAuto;\n';
-    const bau = (mat, glas) => { mat.onBeforeCompile = sh => { sh.uniforms.zuAuto = { value: M }; sh.vertexShader = kopf + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAuto = (zuAuto*vec4(position, 1.0)).xyz;'); sh.fragmentShader = 'varying vec3 vAuto;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      { vec3 q = diffuseColor.rgb; float mx = max(q.r, max(q.g, q.b)), mn = min(q.r, min(q.g, q.b)); bool scheibe = vAuto.y > 0.90 && vAuto.z > -1.72 && vAuto.z < 0.98 && (mx - mn) < 0.42*mx + 0.004 && mx > 0.012;
-        ${glas ? 'if (!scheibe) discard; diffuseColor.rgb = vec3(0.012, 0.016, 0.02);' : 'if (scheibe) discard; if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.012);'} }`); 
-      if (glas) { Object.assign(sh.uniforms, { gZen: skyU.zen, gHor: skyU.hor }); sh.fragmentShader = 'uniform vec3 gZen, gHor;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
+        float l = max(length(R.xz), 0.05), w = lackW(W.xz + R.xz/l*13.0), k = 0.10 + 0.42*w, e = R.y/l; vec3 H = mix(lHor, lZen, sqrt(clamp(R.y, 0.0, 1.0))); H = mix(mix(lHor*0.03, lHor*0.10, smoothstep(0.0, -0.6, e)), H, smoothstep(k - 0.13, k + 0.13, e)); outgoingLight = outgoingLight*(1.0 - 0.6*f*lackK) + H*(2.0*f*lackK*uLackH); }\n#include <opaque_fragment>`); }); } };
+// Himmel im Glas, braucht vAuto (Lage im Auto)
+function glasSpiegel(sh) { Object.assign(sh.uniforms, { gZen: skyU.zen, gHor: skyU.hor }); sh.fragmentShader = 'uniform vec3 gZen, gHor;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
         { vec3 I = -normalize(vViewPosition), N = normalize(vNormal); if (dot(I, N) > 0.0) N = -N; float f = 0.06 + 0.94*pow(1.0 - clamp(-dot(I, N), 0.0, 1.0), 4.0); vec3 R = inverseTransformDirection(reflect(I, N), viewMatrix);   // Der Himmel spiegelt sich im Glas, flach gesehen stärker
           float a0 = gl_FragColor.a, a1 = clamp(a0 + f*0.6, 0.0, 0.9), st = fract(vAuto.x*0.8 + vAuto.y*1.3 + vAuto.z*0.35); vec3 himmel = mix(gHor, gZen, sqrt(clamp(R.y, 0.0, 1.0)))*smoothstep(-0.1, 0.05, R.y);
-          himmel *= 0.10 + 1.3*f + 0.22*smoothstep(0.30, 0.36, st)*(1.0 - smoothstep(0.52, 0.58, st)); gl_FragColor = vec4((gl_FragColor.rgb*a0 + himmel)/a1, a1); }`); } }; mat.customProgramCacheKey = () => 'scheibe' + glas; return mat; };
-    const a = o.material.clone(), g = new THREE.MeshStandardMaterial({ map: o.material.map, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.40, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); a.side = THREE.DoubleSide; o.material = LACK.an(bau(a, 0), 'gl_FrontFacing ? smoothstep(1.3, 1.9, q.b/max(q.r, 0.004))*smoothstep(0.02, 0.06, q.b) : 0.0'); const gm = new THREE.Mesh(o.geometry, bau(g, 1)); gm.renderOrder = 3; gm.userData.glas = true; o.add(gm); });
+          himmel *= 0.10 + 1.3*f + 0.22*smoothstep(0.30, 0.36, st)*(1.0 - smoothstep(0.52, 0.58, st)); gl_FragColor = vec4((gl_FragColor.rgb*a0 + himmel)/a1, a1); }`); }
+// Subaru: die Scheiben sind nur aufgemalt. Hier werden sie ausgeschnitten, die Innenseite der Karosserie wird dunkel, davor kommt dünnes Glas
+function durchsicht(model, root) { root.updateMatrixWorld(true); const alle = []; model.traverse(o => alle.push(o)); alle.forEach(o => { if (!o.isMesh || !o.material?.map) return; const teile = o.material.aoMap, M = o.matrixWorld.clone(), kopf = 'uniform mat4 zuAuto; varying vec3 vAuto;\n';
+    const bau = (mat, glas) => { mat.onBeforeCompile = sh => { sh.uniforms.zuAuto = { value: M }; if (teile) sh.uniforms.teile = { value: teile }; sh.vertexShader = kopf + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAuto = (zuAuto*vec4(position, 1.0)).xyz;'); sh.fragmentShader = 'varying vec3 vAuto; vec3 teil;\n' + (teile ? 'uniform sampler2D teile;\n' : '') + sh.fragmentShader.replace('#include <map_fragment>', teile ? `#include <map_fragment>
+      { teil = texture2D(teile, vMapUv).rgb; ${glas ? 'if (teil.r < 0.5) discard; diffuseColor.rgb = vec3(0.012, 0.016, 0.02); if (vAuto.y < 0.8) diffuseColor.a = 0.10;' : 'if (teil.r > 0.5 || teil.b > 0.5) discard; if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.012);'} }` : `#include <map_fragment>
+      { vec3 q = diffuseColor.rgb; float mx = max(q.r, max(q.g, q.b)), mn = min(q.r, min(q.g, q.b)); bool scheibe = vAuto.y > 0.90 && vAuto.z > -1.72 && vAuto.z < 0.98 && (mx - mn) < 0.42*mx + 0.004 && mx > 0.012;
+        ${glas ? 'if (!scheibe) discard; diffuseColor.rgb = vec3(0.012, 0.016, 0.02);' : 'if (scheibe) discard; if (!gl_FrontFacing) diffuseColor.rgb = vec3(0.012);'} }`); 
+      if (glas) { glasSpiegel(sh); } }; mat.customProgramCacheKey = () => 'scheibe' + glas + !!teile; return mat; };
+    const a = o.material.clone(); a.aoMap = null; const g = new THREE.MeshStandardMaterial({ map: o.material.map, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.40, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); a.side = THREE.DoubleSide; o.material = LACK.an(bau(a, 0), teile ? 'gl_FrontFacing ? teil.g : 0.0' : 'gl_FrontFacing ? smoothstep(1.3, 1.9, q.b/max(q.r, 0.004))*smoothstep(0.02, 0.06, q.b) : 0.0'); const gm = new THREE.Mesh(o.geometry, bau(g, 1)); gm.renderOrder = 3; gm.userData.glas = true; o.add(gm); });
   // Innenraum: Boden, Sitze, Armaturenbrett, Lenkrad, Überrollkäfig
   const d = new THREE.MeshStandardMaterial({ color: 0x0b0c10, roughness: 0.9 }), r = new THREE.MeshStandardMaterial({ color: 0x5b0f16, roughness: 0.8 }), k = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.45, metalness: 0.5 }), b = (m, w, h, t, x, y, z, rx = 0) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), m); q.position.set(x, y, z); q.rotation.x = rx; root.add(q); return q; };
   b(d, 1.36, 0.04, 2.5, 0, 0.26, -0.1); b(d, 1.34, 0.24, 0.34, 0, 0.8, 0.78); for (const x of [-0.36, 0.36]) { b(r, 0.46, 0.07, 0.48, x, 0.296, -0.02, -0.22); b(r, 0.46, 0.58, 0.08, x, 0.68, -0.468); b(r, 0.27, 0.22, 0.07, x, 1.07, -0.468); }   // Sitzfläche und Lehne folgen dem Rücken der Figuren (gemessen: hinterster Punkt -0,42 m)
@@ -3391,14 +3394,70 @@ function loeseRaeder(root, model) {
     N.push({ m, n, ix, K, teil: k => f(id[ix(k)]) }); });
   const mitte = e => [0, 1, 2].map(c => (e.a[c] + e.b[c])/2), alle = N.flatMap(o => [...o.K.values()]), R = [];
   for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { let best = null; for (const e of alle) { const c = mitte(e), hoch = e.b[1] - e.a[1], tief = e.b[2] - e.a[2]; if (c[0]*sx < 0.45 || c[2]*sz < 0.5 || hoch < 0.45 || hoch > 0.72 || Math.abs(hoch - tief) > 0.12 || e.a[1] > 0.06) continue; if (!best || hoch > best.h) best = { h: hoch, c }; } if (!best) return null; R.push({ x: best.c[0], y: best.c[1], z: best.c[2], r: best.h/2 }); }
-  const rad = e => { const c = mitte(e); return R.findIndex(r => Math.sign(c[0]) === Math.sign(r.x) && Math.abs(c[0]) > 0.45 && Math.abs(c[2] - r.z) < 0.07 && Math.abs(c[1] - r.y) < 0.07 && e.b[1] - e.a[1] <= 2.1*r.r && e.b[2] - e.a[2] <= 2.1*r.r); };
+  const rad = e => { const c = mitte(e); const klein = e.b[1] - e.a[1] < 0.05 && e.b[2] - e.a[2] < 0.05; return R.findIndex(r => Math.sign(c[0]) === Math.sign(r.x) && Math.abs(c[0]) > 0.45 && Math.hypot(c[2] - r.z, c[1] - r.y) < (klein ? 0.55*r.r : 0.085) && e.b[1] - e.a[1] <= 2.1*r.r && e.b[2] - e.a[2] <= 2.1*r.r); };
   const G = R.map(r => { const aussen = new THREE.Group(), w = new THREE.Group(); aussen.position.set(r.x, 0, r.z); w.position.y = r.y; w.rotation.order = 'YXZ'; aussen.add(w); root.add(aussen); return { aussen, w }; });
   for (const o of N) { const zu = new Map(); for (const [q, e] of o.K) { const k = rad({ ...e }); if (k >= 0) zu.set(q, k); } if (!zu.size) continue; const g = o.m.geometry, rest = [], T = [[], [], [], []];
     for (let k = 0; k < o.n; k += 3) { const z = zu.get(o.teil(k)); (z === undefined ? rest : T[z]).push(o.ix(k), o.ix(k + 1), o.ix(k + 2)); }
     const mk = I => { const h = new THREE.BufferGeometry(); for (const n in g.attributes) h.setAttribute(n, g.attributes[n]); h.setIndex(I); return h; };
     T.forEach((I, k) => { if (!I.length) return; const h = mk(I).toNonIndexed(); h.applyMatrix4(o.m.matrixWorld); h.translate(-R[k].x, -R[k].y, -R[k].z); const m = new THREE.Mesh(h, o.m.material); m.castShadow = m.receiveShadow = true; G[k].w.add(m); }); o.m.geometry = mk(rest); }
   return { wheels: G.map(g => g.w), aussen: G.map(g => g.aussen), wr: (R[0].r + R[2].r)/2, wy: R.map(r => r.y) }; }
-function prepareGLTFCar(gltfScene, { targetLen, rotY, lampZ, podY, tailZ, tailY, tailX, tailS, revX, revY, revZ, revS, isTrabiCar }) {
+// ---------- Feine Anbauteile für beide Autos ----------
+// farbig: Netz einfärben und so angleichen, dass sich mehrere Teile zu einem Netz verbinden lassen
+const farbig = (g, c) => { g = g.index ? g.toNonIndexed() : g; const f = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n*3); for (let i = 0; i < n; i++) f.toArray(a, i*3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); g.deleteAttribute('uv'); return g; };
+const FEIN = { m: {},
+  mat(n) { return this.m[n] ??= n === 'gummi' ? this.gummi() : new THREE.MeshStandardMaterial({ vertexColors: true, ...(n === 'metall' ? { roughness: 0.34, metalness: 0.35 } : { roughness: 0.62, metalness: 0.05 }) }); },
+  // Reifen: links die Lauffläche mit Stollen, rechts die Flanke
+  gummi() { const c = document.createElement('canvas'); c.width = 256; c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#26262a'; g.fillRect(0, 0, 256, 256); g.fillStyle = '#0a0a0c'; g.fillRect(64, 0, 128, 256); g.fillStyle = '#3a3a3f';
+    for (let k = 0; k < 4; k++) { const y = k*64; for (const [x, w, d] of [[66, 26, 0], [98, 26, 20], [132, 26, 40], [164, 26, 12]]) for (const o of [0, 256, -256]) { g.beginPath(); g.moveTo(x, y + d + 4 + o); g.lineTo(x + w, y + d - 4 + o); g.lineTo(x + w, y + d + 42 + o); g.lineTo(x, y + d + 50 + o); g.fill(); } }
+    g.strokeStyle = '#1b1b1f'; g.lineWidth = 2; for (const x of [18, 44, 212, 238]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, bumpMap: t, bumpScale: 2.5, roughness: 0.92 }); },
+  // Rad: Achse x, Außenseite +x. art 'gold' = Fünfspeiche mit Bremsscheibe, sonst Stahlfelge mit Radkappe
+  rad(R, b, art) { const gold = art === 'gold', fr = gold ? R*0.655 : R*0.60, h = b/2, L = (p, n = 40) => new THREE.LatheGeometry(p.map(q => new THREE.Vector2(q[0], q[1])), n).rotateZ(-Math.PI/2);
+    const prof = [[fr, -h*0.86], [fr + 0.012, -h*0.94], [R*0.86, -h], [R*0.955, -h*0.9], [R*0.992, -h*0.72], [R, -h*0.4], [R, 0], [R, h*0.4], [R*0.992, h*0.72], [R*0.955, h*0.9], [R*0.86, h], [fr + 0.012, h*0.94], [fr, h*0.86]], U = [0, 0.03, 0.17, 0.23, 0.26, 0.36, 0.5, 0.64, 0.74, 0.77, 0.83, 0.97, 1];
+    const reifen = L(prof); { const u = reifen.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, U[i % prof.length], u.getX(i)*8); }
+    const T = [], add = (g, c) => T.push(farbig(g, c)), dreh = (g, w) => g.rotateX(w), f = gold ? 0xb8862e : 0xb9bdc4, f2 = gold ? 0xd0a044 : 0xdfe3e8;
+    add(L([[fr*1.02, h*0.8], [fr*1.02, h*0.93], [fr*0.985, h*0.9], [fr*0.94, h*0.7], [fr*0.89, h*0.2], [fr*0.9, -h*0.8]]), f);   // Reihenfolge von außen nach innen: sichtbare Seite zeigt zur Achse add(L([[fr*0.93, -h*0.75], [fr*1.0, -h*0.86]]), 0x33343a);
+    if (gold) { add(L([[0.0, -0.012], [fr*0.74, -0.012], [fr*0.74, 0.008], [fr*0.36, 0.008]], 32), 0x8d9096); add(L([[fr*0.36, -0.01], [fr*0.34, 0.03], [0.001, 0.03]], 24), 0x2c2d31);   // Bremsscheibe und Topf
+      const sp = (() => { const s = new THREE.Shape(); s.moveTo(-0.030, fr*0.25); s.quadraticCurveTo(-0.009, fr*0.5, -0.021, fr*0.97); s.lineTo(0.021, fr*0.97); s.quadraticCurveTo(0.009, fr*0.5, 0.030, fr*0.25); return new THREE.ExtrudeGeometry(s, { depth: 0.016, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 2, curveSegments: 5 }).rotateY(Math.PI/2); })();
+      for (let k = 0; k < 5; k++) { add(dreh(sp.clone().translate(h*0.5, 0, 0), k*Math.PI*0.4), f2); add(dreh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.016, 6).rotateZ(Math.PI/2).translate(h*0.5 + 0.022, 0.048, 0), (k + 0.5)*Math.PI*0.4), 0x5d5f66); }
+      add(L([[0.068, h*0.5 - 0.01], [0.068, h*0.5 + 0.014], [0.060, h*0.5 + 0.024], [0.0, h*0.5 + 0.026]], 30), f2); add(L([[0.03, h*0.5 + 0.022], [0.026, h*0.5 + 0.034], [0.0, h*0.5 + 0.036]], 20), 0x24252a);
+    } else { add(L([[fr*0.9, h*0.36], [fr*0.72, h*0.42], [fr*0.55, h*0.68], [fr*0.42, h*0.62]], 40), 0xc9ccd1); for (let k = 0; k < 8; k++) add(dreh(new THREE.CylinderGeometry(0.015, 0.015, 0.004, 14).scale(1, 1, 1.5).rotateZ(Math.PI/2 - 0.35).translate(h*0.46 + 0.001, fr*0.755, 0), k*Math.PI/4), 0x0c0c0e);   // Stahlfelge mit acht Löchern
+      add(L([[fr*0.47, h*0.6], [fr*0.46, h*0.66], [fr*0.38, h*0.8], [fr*0.2, h*0.90], [0.0, h*0.92]], 36), 0xf2f4f7); }
+    const g = new THREE.Group(), a = new THREE.Mesh(reifen, this.mat('gummi')), k = new THREE.Mesh(mergeGeometries(T), this.mat('metall')); for (const m of [a, k]) { m.castShadow = m.receiveShadow = true; g.add(m); } return g; },
+  // Räder des Modells durch die feinen ersetzen, Größe und Lage bleiben
+  raeder(RD, art) { if (!RD) return; const R = RD.wr, muster = new Map(); RD.wheels.forEach((w, i) => { const x = new THREE.Box3(), v = new THREE.Vector3(); w.children.forEach(m => { const P = m.geometry.attributes.position; for (let k = 0; k < P.count; k++) x.expandByPoint(v.fromBufferAttribute(P, k)); }); const b = clamp(x.max.x - x.min.x, 0.12, 0.24), q = Math.round(b*50), links = RD.aussen[i].position.x > 0; if (!muster.has(q)) muster.set(q, this.rad(R, b, art)); const n = muster.get(q).clone(); if (!links) n.rotation.y = Math.PI; w.clear(); w.add(n);
+      if (art === 'gold') { const z = new THREE.Mesh(this.zange ??= new THREE.BoxGeometry(0.045, 0.10, 0.045), new THREE.MeshStandardMaterial({ color: 0x7d120e, roughness: 0.5 })); z.position.set((links ? 1 : -1)*0.012, RD.wy[i] + 0.02, i < 2 ? -0.135 : 0.135); RD.aussen[i].add(z); } }); },
+  // Trabant: spiegelnde Scheiben, geriffelte Rückleuchten, Scheinwerfer mit Chromring und Reflektor
+  trabi(model, root, vorn) { const lage = (m, o, fn, key) => { const M = o.matrixWorld.clone(); return haenge(m, 'lage' + key, sh => { sh.uniforms.zuAuto = { value: M }; sh.vertexShader = 'uniform mat4 zuAuto; varying vec3 vAuto;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAuto = (zuAuto*vec4(position, 1.0)).xyz;'); sh.fragmentShader = 'varying vec3 vAuto;\n' + sh.fragmentShader; fn(sh); }); };
+    model.traverse(o => { if (!o.isMesh || !o.material?.isMeshStandardMaterial) return; if (!o.material.map) { o.material = lage(new THREE.MeshStandardMaterial({ color: 0x030506, roughness: 0.06, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }), o, glasSpiegel, 'glas'); o.renderOrder = 3; o.castShadow = false; return; }
+      o.material = LACK.an(lage(o.material.clone(), o, sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 q = diffuseColor.rgb; float rot = step(vAuto.z, -1.45)*smoothstep(3.0, 4.5, q.r/max(q.g, 0.01)); vec2 g = abs(fract(vec2(vAuto.x*46.0, vAuto.y*30.0)) - 0.5); diffuseColor.rgb *= mix(1.0, 0.42 + 0.75*smoothstep(0.03, 0.2, g.x)*smoothstep(0.02, 0.14, g.y), rot); }`); }, 'trabi'), '0.7*smoothstep(0.10, 0.25, max(q.r, max(q.g, q.b)))'); });
+    for (const m of vorn) { const s = root.children.find(o => o.material === m); if (!s) continue; const b = new THREE.Box3(), h = new THREE.Vector3(), N = s.geometry.attributes.position, a = new THREE.Vector3(), e = new THREE.Vector3(), f = new THREE.Vector3(), nn = new THREE.Vector3(); for (let k = 0; k < N.count; k += 3) { a.fromBufferAttribute(N, k); if (a.y < 0.625) continue;   /* darunter liegen Blinker und Grill */ e.fromBufferAttribute(N, k + 1).sub(a); f.fromBufferAttribute(N, k + 2).sub(a); e.cross(f); if (e.z > 0.9*e.length()) nn.add(e); for (let j = 0; j < 3; j++) b.expandByPoint(h.fromBufferAttribute(N, k + j)); } nn.normalize(); if (b.isEmpty()) continue; const c = b.getCenter(new THREE.Vector3()), R = (b.max.y - b.min.y)/2; c.z = b.max.z - 0.012;
+      const g = new THREE.Group(); g.position.copy(c).addScaledVector(nn, 0.004); g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), nn); const ring = new THREE.Mesh(this.ring ??= farbig(new THREE.TorusGeometry(1, 0.075, 8, 40), 0xe8ebf0), this.mat('metall')); ring.scale.setScalar(R*0.97);
+      const topf = new THREE.Mesh(this.dom ??= new THREE.SphereGeometry(1, 32, 8, 0, 2*Math.PI, 0, Math.PI/2).rotateX(Math.PI/2).scale(1, 1, 0.22), this.m.topf ??= new THREE.MeshStandardMaterial({ map: this.reflektor(), roughness: 0.12 })); topf.scale.setScalar(R*0.95); g.add(ring, topf); root.add(g); s.position.addScaledVector(nn, R*0.24); s.renderOrder = 4; } },
+  // Blick von vorn in einen runden Scheinwerfer, auf die Glaskuppel gemalt (uv der Kuppel: x rundum, y von der Mitte zum Rand)
+  reflektor() { const c = document.createElement('canvas'); c.width = 512; c.height = 64; const g = c.getContext('2d'), v = g.createLinearGradient(0, 0, 0, 64); for (const [s, f] of [[0, '#fdfcf2'], [0.12, '#e8ebef'], [0.17, '#4a4e57'], [0.45, '#8f96a2'], [0.8, '#eef1f5'], [0.95, '#767c86'], [1, '#2a2c31']]) v.addColorStop(s, f); g.fillStyle = v; g.fillRect(0, 0, 512, 64); g.fillStyle = 'rgba(30,34,42,.3)'; for (let k = 0; k < 24; k++) g.fillRect(k*21.33, 10, 3, 50); const q = g.createLinearGradient(0, 0, 512, 0); for (const [s, a] of [[0, 0.1], [0.25, 0], [0.5, 0.1], [0.75, 0.5], [1, 0.1]]) q.addColorStop(s, `rgba(20,24,32,${a})`); g.fillStyle = q; g.fillRect(0, 0, 512, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; },
+  schild(txt) { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#0c0c0e'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#e9e9e4'; g.beginPath(); g.roundRect(5, 5, 502, 118, 14); g.fill(); g.strokeStyle = '#15161a'; g.lineWidth = 4; g.beginPath(); g.roundRect(13, 13, 486, 102, 9); g.stroke(); g.fillStyle = '#15161a'; g.font = '700 92px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, 256, 69, 440); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.45 }); },
+  tafel(root, txt, w, h, x, y, z, ry, rx) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).rotateX(rx).rotateY(ry), this.schild(txt)); m.position.set(x, y, z); root.add(m); },
+  // Scheinwerfertöpfe: dieselbe Fläche wie das Glas, ein Stück nach innen gesetzt, mit gemalten Reflektoren. Gibt je Seite das Leuchtmaterial zurück
+  toepfe(model, root) { const F = [68, 188, 72, 82], bild = an => { const c = document.createElement('canvas'); c.width = 576; c.height = 656; const g = c.getContext('2d'), k = 8, X = x => (x - F[0])*k, Y = y => (y - F[1])*k; g.fillStyle = an ? '#000' : '#4c5058'; g.fillRect(0, 0, 576, 656);
+      if (!an) { const v = g.createLinearGradient(0, Y(243), 0, Y(268)); v.addColorStop(0, '#5d626b'); v.addColorStop(0.45, '#c9ced6'); v.addColorStop(1, '#767c86'); g.fillStyle = v; g.fillRect(0, Y(240), 576, 240); g.fillStyle = '#17181c'; g.fillRect(0, 0, 576, Y(226)); }
+      for (const [x, y, r] of [[84.5, 252.6, 7.4], [106, 254.8, 10.6], [101, 206.5, 12.6]]) { const q = g.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), r*k); if (an) { q.addColorStop(0, '#fff'); q.addColorStop(0.25, '#aaa'); q.addColorStop(0.8, '#555'); q.addColorStop(1, '#000'); } else { q.addColorStop(0, '#fbfbf4'); q.addColorStop(0.13, '#e8ebef'); q.addColorStop(0.2, '#4a4e57'); q.addColorStop(0.5, '#9ba2ad'); q.addColorStop(0.8, '#f0f3f7'); q.addColorStop(0.92, '#6d737e'); q.addColorStop(1, '#0e0f12'); }
+        g.fillStyle = q; g.beginPath(); g.arc(X(x), Y(y), r*k, 0, 7); g.fill(); if (!an) { g.globalAlpha = 0.28; g.strokeStyle = '#23262c'; g.lineWidth = 1.5; for (let i = 0; i < 24; i++) { const w = i*Math.PI/12; g.beginPath(); g.moveTo(X(x) + Math.cos(w)*r*2, Y(y) + Math.sin(w)*r*2); g.lineTo(X(x) + Math.cos(w)*r*k*0.9, Y(y) + Math.sin(w)*r*k*0.9); g.stroke(); } g.globalAlpha = 1; } }
+      const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
+    const S = [[[], []], [[], []]], p = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3(); root.updateMatrixWorld(true); model.traverse(o => { if (!o.isMesh || !o.geometry.index) return; const g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, I = g.index; nm.getNormalMatrix(o.matrixWorld); for (let k = 0; k < I.count; k += 3) { const q = [0, 1, 2].map(j => I.getX(k + j)), u = q.map(i => [U.getX(i)*512, U.getY(i)*512]), a = (u[0][0] + u[1][0] + u[2][0])/3, b = (u[0][1] + u[1][1] + u[2][1])/3; if (a < F[0] - 4 || a > 130 || b < F[1] - 3 || b > 272) continue; p.fromBufferAttribute(P, q[0]).applyMatrix4(o.matrixWorld); if (p.z < 1.6) continue; const s = S[p.x > 0 ? 0 : 1];
+      q.forEach((i, j) => { p.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); n.fromBufferAttribute(N, i).applyMatrix3(nm).normalize(); p.addScaledVector(n, -0.035); s[0].push(p.x, p.y, p.z); s[1].push((u[j][0] - F[0])/F[2], (u[j][1] - F[1])/F[3]); }); } });
+    const aus = new THREE.MeshStandardMaterial({ map: bild(false), roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide }), an = bild(true); return S.map(([P, U]) => { const m = new THREE.MeshBasicMaterial({ map: an, color: 0, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); root.add(new THREE.Mesh(g, aus)); const l = new THREE.Mesh(g, m); l.renderOrder = 2; root.add(l); return m; }); },
+  // Subaru: Hutzengitter, Wischer, Auspuff, Schmutzfänger, Abschleppöse, Antenne, Kennzeichen
+  subaru(root) { const D = [], M = [], stab = (a, b, r, n = 6) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), g = new THREE.CylinderGeometry(r, r, p.distanceTo(q), n), m = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), q.clone().sub(p).normalize())).setPosition(p.add(q).multiplyScalar(0.5)); return g.applyMatrix4(m); }, kiste = (w, h, t, x, y, z, rx = 0) => new THREE.BoxGeometry(w, h, t).rotateX(rx).translate(x, y, z);
+    for (let k = 0; k < 9; k++) D.push(farbig(kiste(0.006, 0.05, 0.012, -0.24 + k*0.06, 0.872, 1.420), 0x16181c)); D.push(farbig(kiste(0.55, 0.005, 0.012, 0, 0.872, 1.422), 0x16181c));
+    for (const x of [-0.8, 0.8]) for (const z of [0.82, -1.70]) D.push(farbig(kiste(0.2, 0.25, 0.008, x*(z < 0 ? 0.96 : 0.95), 0.2, z, z < 0 ? 0.12 : 0.1), 0x0b0b0d));
+    D.push(farbig(stab([-0.30, 1.425, -0.72], [-0.30, 1.72, -0.90], 0.0035, 4), 0x0b0b0d), farbig(new THREE.TorusGeometry(0.03, 0.007, 6, 16).rotateY(Math.PI/2).translate(-0.33, 0.235, 2.15), 0xc21a12));
+    D.push(farbig(kiste(0.80, 0.42, 0.02, 0, 0.46, 1.99), 0x030304));   // schwarze Rückwand hinter Grill und Einlass
+    M.push(farbig(new THREE.LatheGeometry([[0.036, 0.13], [0.040, -0.085], [0.047, -0.10], [0.052, -0.09], [0.050, 0.13]].map(q => new THREE.Vector2(...q)), 22).rotateX(Math.PI/2).translate(0.44, 0.262, -2.07), 0xc4c7cc)); D.push(farbig(new THREE.CircleGeometry(0.037, 18).rotateY(Math.PI).translate(0.44, 0.262, -2.11), 0x050505));
+    for (const [L, m] of [[D, 'matt'], [M, 'metall']]) { const q = new THREE.Mesh(mergeGeometries(L), this.mat(m)); q.castShadow = true; root.add(q); }
+    this.tafel(root, 'NR 22', 0.42, 0.105, 0, 0.375, 2.128, 0, 0); this.tafel(root, 'NR 22', 0.42, 0.105, 0, 0.412, -2.176, Math.PI, 0.42); } };
+function prepareGLTFCar(gltfScene, { fein, targetLen, rotY, lampZ, podY, tailZ, tailY, tailX, tailS, revX, revY, revZ, revS, isTrabiCar }) {
   const root = new THREE.Group();
   const model = gltfScene.clone(true);
   model.rotation.y = rotY;
@@ -3419,7 +3478,7 @@ function prepareGLTFCar(gltfScene, { targetLen, rotY, lampZ, podY, tailZ, tailY,
   const LG = addLensGlow(model, root);   // leuchtende Lampengläser
   if (LG.center) { tailX = LG.center.x; tailY = LG.center.y; tailZ = LG.center.z + 0.05; tailS = [tailS[0]*0.85, tailS[1]*0.85]; }   // Schein auf die Glasmitte, leicht in der Karosserie
 
-  const RD = loeseRaeder(root, model), VG = frontGlas(model, root, lampZ), lenkrad = isTrabiCar ? null : durchsicht(model, root); if (isTrabiCar) model.traverse(o => { if (o.isMesh && o.material?.isMeshStandardMaterial && o.material.map) o.material = LACK.an(o.material.clone(), '0.7*smoothstep(0.10, 0.25, max(q.r, max(q.g, q.b)))'); });
+  const RD = loeseRaeder(root, model), VG = fein ? FEIN.toepfe(model, root) : frontGlas(model, root, lampZ), lenkrad = isTrabiCar ? null : durchsicht(model, root); if (isTrabiCar) FEIN.trabi(model, root, VG);
   // 4-fach Rallye-Zusatzscheinwerfer (Pod-Leiste wie im Vorlagebild) + volumetrische Lichtkegel
   const satin = new THREE.MeshStandardMaterial({ color: 0x16181e, roughness: 0.32, metalness: 0.45 });
   const chrome = new THREE.MeshStandardMaterial({ color: 0xe6e8ee, roughness: 0.12, metalness: 0.95 });
@@ -3430,7 +3489,9 @@ function prepareGLTFCar(gltfScene, { targetLen, rotY, lampZ, podY, tailZ, tailY,
   for (const x of VEH.car.units.own15) { const y = VEH.car.h.own15, teil = (g, m, z, dy = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y + dy, lampZ + z); eigenAn.add(o); return o; };
     teil(new THREE.BoxGeometry(0.168, 0.116, 0.10), satin, -0.045); for (let i = 0; i < 5; i++) teil(new THREE.BoxGeometry(0.15, 0.007, 0.045), chrome, -0.115, -0.044 + i*0.022); teil(new THREE.BoxGeometry(0.154, 0.102, 0.006), chrome, 0.007);
     pods.push(teil(new THREE.PlaneGeometry(0.130, 0.080), new THREE.MeshBasicMaterial({ color: 0xfff8e6, map: facettenBild() }), 0.012)); }
+  { podBar.geometry = new THREE.CylinderGeometry(0.013, 0.013, 1.02, 10).rotateZ(Math.PI/2); podBar.position.set(0, podY - (isTrabiCar ? 0.07 : 0.085), lampZ - (isTrabiCar ? 0.01 : 0.05)); }   // schlanker Bügel, der Kühlergrill bleibt frei
   eigenAn.add(podBar);
+  FEIN.raeder(RD, isTrabiCar ? 'stahl' : 'gold'); if (fein) FEIN.subaru(root);
   // Auspuff-Fehlzuendung (Backfire Flame + kurzes orangenes Punktlicht)
   const exMat = new THREE.SpriteMaterial({
     map: (() => {
@@ -3491,7 +3552,7 @@ function prepareGLTFCar(gltfScene, { targetLen, rotY, lampZ, podY, tailZ, tailY,
   ck.visible = shell.visible = false; ck.add(sw); root.add(ck, shell);
   root.userData = {
     wheels: RD?.wheels || [], aussen: RD?.aussen, pods, eigen, eigenAn, exFlame, exMat, exLight, tail, rev: revMat, revSprites, vorn: VG, lenkrad, tailLens: LG.tailMats, revLens: LG.revMats, cockpit: ck, sw, body: model, shell,
-    lampZ: lampZ + 0.06,
+    lampZ: lampZ + 0.06, trabi: !!isTrabiCar,
     ...(RD ? { wr: RD.wr, wys: RD.wy } : isTrabiCar ? { wr: TRABI.wr, wy: TRABI.wy } : {})
   };
   besatzung(root, isTrabiCar); return root;
@@ -3500,7 +3561,7 @@ function prepareGLTFCar(gltfScene, { targetLen, rotY, lampZ, podY, tailZ, tailY,
 function loadCarModels() {
   if (_modelsPromise) return _modelsPromise;
   const jobs = [
-    ['rally', 'models/subaru/scene.gltf'],
+    ['rally', 'models/subaru_fein/scene.glb'],
     ['trabi', 'models/trabant/scene.gltf']
   ];
   _modelsPromise = loadScript('models/cars_bundle.js', 'NACHTRALLY_MODELS')
@@ -3595,7 +3656,7 @@ function makeCar() {
     return prepareGLTFCar(GLTF_CACHE.trabi, { targetLen: 3.58, rotY: Math.PI / 2, lampZ: 1.72, podY: 0.62, tailX: 0.588, tailY: 0.74, tailZ: -1.765, tailS: [0.18, 0.34], revX: 0.585, revY: 0.58, revZ: -1.765, revS: [0.18, 0.16], isTrabiCar: true });
   }
   if (!isTrabi() && GLTF_CACHE.rally) {
-    return prepareGLTFCar(GLTF_CACHE.rally, { targetLen: 4.36, rotY: Math.PI, lampZ: 2.15, podY: 0.64, tailX: 0.535, tailY: 0.775, tailZ: -2.09, tailS: [0.38, 0.22], revX: 0.445, revY: 0.68, revZ: -2.095, revS: [0.24, 0.14], isTrabiCar: false });
+    return prepareGLTFCar(GLTF_CACHE.rally, { fein: true, targetLen: 4.36, rotY: 0, lampZ: 2.15, podY: 0.64, tailX: 0.535, tailY: 0.775, tailZ: -2.09, tailS: [0.38, 0.22], revX: 0.445, revY: 0.68, revZ: -2.095, revS: [0.24, 0.14], isTrabiCar: false });
   }
   return bauAuto(); }
 function bauAuto(gelb = false) {   // selbst gebautes Coupé: Ersatz, solange das Modell lädt, und der Gegner im Duell
@@ -4973,7 +5034,7 @@ function showMenu() {
   $('menu').classList.remove('hidden');
   const tl = TRACKS[OPT.veh]; if (!tl.some(t => t.id === OPT.track)) OPT.track = store.get('track:' + OPT.veh, tl[0].id);
   const kl = Object.entries(KITS).filter(([, v]) => v.veh.includes(OPT.veh)); if (!kl.some(([k]) => k === OPT.kit)) OPT.kit = store.get('kit:' + OPT.veh, 'own15');
-  opts('oVeh', Object.entries(VEH), OPT.veh, k => { OPT.veh = k; store.set('veh', k); showMenu(); });
+  opts('oVeh', [['car', VEH.car], ['trabi', { name: 'Trabant', sub: '' }], ['bike', VEH.bike]], OPT.veh === 'car' && isTrabi() ? 'trabi' : OPT.veh, k => { OPT.veh = k === 'bike' ? k : 'car'; store.set('veh', OPT.veh); if (k !== 'bike' && isTrabi() !== (k === 'trabi')) { if (k === 'trabi') store.set('motor', ENG.cfg.layout); motorWahl(k === 'trabi' ? 'TRABI2T' : store.get('motor', 'INLINE4')); } showMenu(); });
   opts('oTrack', tl.map(t => { const b = store.get('best:' + bestKey(t.id), null); return [t.id, { ...t, zeit_txt: b && fmt(b.t) }]; }), OPT.track, k => { OPT.track = k; store.set('track:' + OPT.veh, k); showMenu(); });
   opts('oLamp', kl, OPT.kit, k => { OPT.kit = k; store.set('kit:' + OPT.veh, k); showMenu(); });
   opts('oTod', Object.entries(TOD), OPT.tod, k => { OPT.tod = k; store.set('tod2', k); applyConditions(); showMenu(); });
@@ -5011,11 +5072,12 @@ $('resume').onclick = () => { closeSnd(); $('menu').classList.add('hidden'); GS.
 
 // =================== Menü „Motor & Sound“ ===================
 const SND = { mix: [] };
+// Der Motor bestimmt das Auto: Zweitakter = Trabant, alle anderen = Rallyeauto
+function motorWahl(k) { const c = ENG.cfg, was = c.layout; c.layout = k; if (k === 'TRABI2T') c.hp = ENG_LAYOUTS.TRABI2T.hp; else if (was === 'TRABI2T' || c.hp < 140) c.hp = ENG_LAYOUTS[k].hp;   // wie im Generator: Trabant 68 PS, sonst 300 PS
+  if (ENG.simOn) ENG.simStop(); sndSave(); }
 function showSnd() {
   const c = ENG.cfg; $('snd').classList.remove('hidden');
-  opts('sLayout', Object.entries(ENG_LAYOUTS), c.layout, k => { if (k === c.layout) return; const was = c.layout; c.layout = k;
-    if (k === 'TRABI2T') c.hp = ENG_LAYOUTS.TRABI2T.hp; else if (was === 'TRABI2T' || c.hp < 140) c.hp = ENG_LAYOUTS[k].hp;   // wie im Generator: Trabant 68 PS, sonst 300 PS
-    if (ENG.simOn) ENG.simStop(); sndSave(); showSnd(); });
+  opts('sLayout', Object.entries(ENG_LAYOUTS), c.layout, k => { if (k !== c.layout) { motorWahl(k); showSnd(); } });
   opts('sTurbo', [['SURGE', { name: 'Flattern' }], ['BOV', { name: 'Abblasventil' }]], c.turbo, k => { c.turbo = k; sndSave(); showSnd(); });
   opts('sCam', [['AUTO', { name: 'Wie Kamera' }], ['COCKPIT', { name: 'Cockpit' }], ['HOOD', { name: 'Motorhaube' }], ['CHASE', { name: 'Außen' }]], c.cam, k => { c.cam = k; sndSave(); showSnd(); });
   $('sHp').value = c.hp; $('sAls').value = Math.round(c.als*100); $('sGrav').value = Math.round(c.gravel*100); $('sMaster').value = Math.round(c.master*100); sndLabels();
@@ -5032,10 +5094,10 @@ function showSnd() {
 function sndMix() { const c = ENG.cfg, any = c.solo.some(Boolean); SND.mix.forEach((r, i) => { r.d.classList.toggle('muted', c.mute[i] || (any && !c.solo[i])); r.d.classList.toggle('soloed', c.solo[i]);
   r.s.classList.toggle('on', c.solo[i]); r.m.classList.toggle('on', c.mute[i]); r.sl.value = Math.round(c.gains[i]*100); r.o.textContent = r.sl.value + ' %'; }); }
 function sndLabels() { const c = ENG.cfg; $('sHpO').textContent = c.hp + ' ' + tx('PS'); $('sAlsO').textContent = Math.round(c.als*100) + ' %'; $('sGravO').textContent = Math.round(c.gravel*100) + ' %'; $('sMasterO').textContent = Math.round(c.master*100) + ' %'; }
-function sndSave() { const was = CAR.m, wasT = car.obj?.userData?.wr !== undefined; ENG.save(); applyEngineToCar(); if (isTrabi() !== wasT) { if (isTrabi()) loadTrabi().then(() => rebuildCar()); else rebuildCar(); } if (CAR.m !== was && OPT.veh === 'car') V.needSettle = true; sndLabels(); }
+function sndSave() { const was = CAR.m, wasT = !!car.obj?.userData?.trabi; ENG.save(); applyEngineToCar(); if (isTrabi() !== wasT) { if (isTrabi()) loadTrabi().then(() => rebuildCar()); else rebuildCar(); } if (CAR.m !== was && OPT.veh === 'car') V.needSettle = true; sndLabels(); }
 function sndMeters() { if ($('snd').classList.contains('hidden')) return; SND.mix.forEach((r, i) => { r.i.style.width = Math.min(100, Math.round(ENG.levels[i]*100)) + '%'; });
   const S = ENG.sim.S; $('simTele').textContent = ENG.simOn ? `${tausend(S.rpm)} ${tx('U/min')} · ${tx('Gang')} ${S.gear || 'N'} · ${Math.round(S.speedKmh)} km/h${ENG.cfg.layout === 'TRABI2T' ? '' : ` · ${komma(ENG.boost.toFixed(2))} bar`}` : ''; }
-function closeSnd() { ENG.simStop(); $('snd').classList.add('hidden'); }
+function closeSnd() { ENG.simStop(); $('snd').classList.add('hidden'); if (!$('menu').classList.contains('hidden')) showMenu(); }
 $('sndBtn').onclick = () => showSnd(); $('sClose').onclick = closeSnd;
 $('sHp').oninput = e => { ENG.cfg.hp = +e.target.value; sndSave(); };
 $('sAls').oninput = e => { ENG.cfg.als = e.target.value/100; sndSave(); };
