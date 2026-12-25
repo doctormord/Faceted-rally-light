@@ -602,3 +602,7 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Nachtrag: Trennen ohne Stahlmesser (2026-12-25)
 
 - Nutzer: Stahlmesser sind nicht machbar, es muss mit gedruckten Teilen gehen. Stand 3: Blech wird beidseits geklemmt und über den 0,15-mm-Spalt abgerissen (5 mm Trennhub), Werkzeug B bekam dafür einen eigenen Kern. Dazu eine kleine ebene Trennprobe `p_*`. Ungetestet.
+
+### Nachtrag: ein Werkzeug, erst formen, dann schneiden (2026-12-25)
+
+- Nutzer: gestanztes Außenteil hält nicht (Steg an den Slot-Ecken nur 1,3 mm), besser alle Facetten in einem Arbeitsgang formen und danach schneiden. Stand 4: Matrize, Niederhalter, Stempel für ein durchgehendes Blech; Einkleben mit demselben Stempel über Reflektor und Schlitten, Schnitt erst danach in der 0,25-mm-Fuge. Werkzeuge A/B und Trennprobe entfallen. Ungetestet.

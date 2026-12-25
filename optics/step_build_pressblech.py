@@ -1,9 +1,7 @@
-"""Zwei Presswerkzeuge für den Blecheinleger (Alu weich 0,1 mm) samt Schlitten und Reflektor mit Blechsitz – Variante neben v15b.
-Alles gedruckt, keine Messer. Getrennt wird durch Abreißen: Das Blech ist beidseits der Kante geklemmt, Kern + Stempel fahren HUB weiter als der Rahmen,
-das Blech muss sich über den schmalen Spalt um ein Vielfaches längen und reißt an der Kante.
-Werkzeug A (Schlitten): Rahmen, Kern, Niederhalter, Stempel. Werkzeug B (Außenteil): Matrize, Kern, Niederhalter, Stempel, Innenstempel.
-Formen mit Kern auf der Unterlage (HUB dick), dann das Werkzeug auf zwei Leisten umsetzen, bis der Kern frei hängt, und weiterdrücken. P = kleine ebene Trennprobe mit gleichem Spalt.
-Pressrichtung y. Aufruf: python3 step_build_pressblech.py [A] [B] [T] [P]   (T = Lampenteile)
+"""Presswerkzeug für einen durchgehenden Blecheinleger (Alu weich 0,1 mm) samt Schlitten und Reflektor mit Blechsitz – Variante neben v15b.
+Ein Werkzeug, ein Hub: Matrize, Niederhalter, Stempel formen alle Facetten in einem Blech. Geschnitten wird erst nach dem Einkleben in der Fuge um den Schlitten,
+weil am Slot im Außenteil nur 1,3 mm Steg bleiben. Der Stempel dient auch zum Andrücken im Reflektor. Alle Teile gedruckt.
+Pressrichtung y. Aufruf: python3 step_build_pressblech.py [W] [T]   (W = Werkzeug, T = Lampenteile)
 """
 import os, sys, json, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
@@ -20,12 +18,9 @@ T0 = time.time()
 def log(*a): print(f'[{time.time() - T0:5.1f} s]', *a, flush=True)
 
 RAND, KRAGEN = 12.0, 14.0                   # Ziehrand, Schraubkragen
-HUB = 5.0                                   # Trennhub
-SCHNITT_A, SCHNITT_B = -0.05, 0.25          # Schnittlinie gegen die Schlittenkontur: Schlittenblech knapp innen, Slot im Außenteil wie der Schacht
-LUFT = 0.15                                 # Trennspalt je Seite zwischen Kern/Stempel und Rahmenkante
 SP_ST = 0.25                                # Stempel im Niederhalter
 NH, UEBER = 12.0, 20.0                      # Niederhalter über der Rahmenschulter, Stempelüberstand
-KAPPE_A, KAPPE_B = 34.0, 54.0
+KAPPE = 54.0                                # flache Rahmenschulter
 FEDER = dict(x=20.0, z=-50.0, d=8.5, t=12.0); T_LACK, SCHR = 0.10, 5.5
 
 d = BF.design(); X0, X1, Z0, _ = BF.grenzen(d); Z1 = S.Z_BLK; y_bk = S.y_bk; g = 0.1; R, RZ = d.R, d.Rz
@@ -56,37 +51,17 @@ def ausgabe(parts):
         s = s.Solids()[0] if len(s.Solids()) == 1 else s; cq.exporters.export(cq.Workplane().add(s), f'{OUT}/{n}.step'); b = s.BoundingBox()
         log(f'{n:20s} Körper {len(s.Solids())} gültig {s.isValid()} Vol {s.Volume()/1000:6.1f} cm³  {b.xlen:.1f} x {b.ylen:.1f} x {b.zlen:.1f} mm')
 
-def bau_A():
-    x, z, Y = BF.feld(d, g=g, ext=RAND + KRAGEN + 3, bereich='block'); F = Feld(x, z, Y); log('A: Feld')
-    ax0, ax1, az0, az1 = X0 - RAND - KRAGEN, X1 + RAND + KRAGEN, Z0 - RAND - KRAGEN, Z1 + RAND + KRAGEN; yb = y_bk - HUB     # Rahmen steht unten HUB tiefer als der Kern
-    pos = [(s*(ax1 - 7), q) for s in (-1, 1) for q in (az0 + 7, (az0 + az1)/2, az1 - 7)] + [(0, az0 + 7), (0, az1 - 7)]
-    ganz = box(ax0, ax1, yb, 140, az0, az1); schl = lambda k: box(ax0, ax1, yb - 1, k, az0, az1); lo = loecher(pos, yb - 1, 150)
-    rahmen = teil(ganz, F.flaeche(SITZ, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, .6), False).intersect(schl(KAPPE_A)).cut(blk(SCHNITT_A, yb - 1, 90)).cut(lo); log('A: Rahmen')
-    auf = teil(ganz, F.flaeche(STEMP, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, .6), False).intersect(schl(KAPPE_A + STEMP - SITZ)); yt = KAPPE_A + NH
-    nh = box(ax0, ax1, yb, yt, az0, az1).cut(auf).cut(blk(SCHNITT_A - LUFT + SP_ST, yb - 1, 90)).cut(lo); log('A: Niederhalter')
-    k = SCHNITT_A - LUFT; fl = lambda r: F.flaeche(r, X0 - 1, X1 + 1, Z0 - 1, Z1 + 1, .35)
-    kern = teil(blk(k, y_bk, 60), fl(SITZ), False); st = teil(blk(k, y_bk, yt + UEBER), fl(STEMP), True)
-    st = st.cut(fuse([ycyl(s*25, S.zc, yt + UEBER - INSERT_L, yt + UEBER + 1, INSERT_D) for s in (-1, 1)])); log('A: Kern, Stempel')
-    ausgabe(dict(a_rahmen=rahmen, a_niederhalter=nh, a_kern=kern, a_stempel=st))
-
-def bau_B():
-    x, z, Y = BF.feld(d, g=g, ext=RAND + KRAGEN + 3); F = Feld(x, z, Y); log('B: Feld')
-    ax0, ax1, az0, az1 = -R - RAND - KRAGEN, R + RAND + KRAGEN, -RZ - RAND - KRAGEN, RAND + KRAGEN; yk = -35.0; yb = yk - HUB; h = .5
+def bau_W():
+    x, z, Y = BF.feld(d, g=g, ext=RAND + KRAGEN + 3); F = Feld(x, z, Y); log('Feld')
+    ax0, ax1, az0, az1 = -R - RAND - KRAGEN, R + RAND + KRAGEN, -RZ - RAND - KRAGEN, RAND + KRAGEN; yb = -35.0; h = .4
     pos = [(s*(ax1 - 7), q) for s in (-1, 1) for q in (-45, az1 - 7)] + [(s*62, az0 + 10) for s in (-1, 1)] + [(0, az0 + 7), (0, az1 - 7)]
-    ganz = box(ax0, ax1, yb, 190, az0, az1); schl = lambda k: box(ax0, ax1, yb - 1, k, az0, az1); lo = loecher(pos, yb - 1, 200)
-    mat = teil(ganz, F.flaeche(SITZ, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False).intersect(schl(KAPPE_B)).cut(blk(SCHNITT_B, yb - 1, 90)).cut(lo); log('B: Matrize')
-    auf = teil(ganz, F.flaeche(STEMP, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False); yt = KAPPE_B + NH
-    nh = box(ax0, ax1, yb, yt, az0, az1).cut(auf.intersect(schl(KAPPE_B + STEMP - SITZ))).cut(D_prisma(SP_ST, yb - 1, 90)).cut(lo); log('B: Niederhalter')
-    st = D_prisma(-0.1, yb, yt + UEBER).cut(auf).cut(blk(SCHNITT_B + .05, yb - 1, 150)).cut(box(X0 - SCHNITT_B - .05, X1 + SCHNITT_B + .05, yb - 1, 150, -10, 2))      # oben offen, sonst bliebe ein 0,6-mm-Steg
-    st = max(st.Solids(), key=lambda s: s.Volume()); st = st.cut(fuse([ycyl(s*54, -12, yt + UEBER - INSERT_L, yt + UEBER + 1, INSERT_D) for s in (-1, 1)])); log('B: Stempel')
-    k = SCHNITT_B - LUFT; fl = lambda r: F.flaeche(r, X0 - 1, X1 + 1, Z0 - 1, Z1 + 1, .35); top = yt + UEBER + 15.0
-    kern = teil(blk(k, yk, 60), fl(SITZ), False); inn = teil(blk(k, yk, top), fl(STEMP), True); log('B: Kern, Innenstempel')
-    ausgabe(dict(b_matrize=mat, b_kern=kern, b_niederhalter=nh, b_stempel=st, b_innenstempel=inn))
-
-def bau_P():
-    """Ebene Trennprobe 40 x 40 mm mit dem Spalt und Hub der großen Werkzeuge"""
-    q = lambda a, y0, y1: box(-a, a, y0, y1, -a, a); lo = loecher([(sx*31, sz*31) for sx in (-1, 1) for sz in (-1, 1)], -50, 50); u = BF.T_BLECH + BF.T_FOLIE
-    ausgabe(dict(p_rahmen=q(40, -15, 0).cut(q(20, -16, 1)).cut(lo), p_kern=q(20 - LUFT, -15 + HUB, 0), p_niederhalter=q(40, u, 10).cut(q(20 - LUFT + SP_ST, -1, 11)).cut(lo), p_stempel=q(20 - LUFT, u, 35), p_unterlage=q(19, -15, -15 + HUB), ab_unterlage=box(-42, 42, -40, -40 + HUB, -56, -2)))
+    ganz = box(ax0, ax1, yb, 190, az0, az1); schl = lambda k: box(ax0, ax1, yb - 1, k, az0, az1); lo = loecher(pos, yb - 1, 200); yt = KAPPE + NH
+    mat = teil(ganz, F.flaeche(SITZ, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False).intersect(schl(KAPPE)).cut(lo); log('Matrize')
+    auf = teil(ganz, F.flaeche(STEMP, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False)
+    nh = box(ax0, ax1, yb, yt, az0, az1).cut(auf.intersect(schl(KAPPE + STEMP - SITZ))).cut(D_prisma(SP_ST, yb - 1, 90)).cut(lo); log('Niederhalter')
+    st = D_prisma(-0.1, yb, yt + UEBER).cut(auf); st = st.cut(box(-90, 90, yb - 1, 150, Z1, 1))       # oben 1 mm kürzer: im Reflektor liegt dort die Taschendecke
+    st = st.cut(fuse([ycyl(s*40, -20, yt + UEBER - INSERT_L, yt + UEBER + 1, INSERT_D) for s in (-1, 1)])); log('Stempel')
+    ausgabe(dict(matrize=mat, niederhalter=nh, stempel=st))
 
 def bau_T():
     x, z, Y = BF.feld(d, g=g, ext=6.0); F = Feld(x, z, Y); log('Lampenteile: Feld')
@@ -108,4 +83,4 @@ def bau_T():
     ausgabe(parts)
 
 if __name__ == '__main__':
-    for k in (sys.argv[1:] or ['A', 'B', 'T', 'P']): {'A': bau_A, 'B': bau_B, 'T': bau_T, 'P': bau_P}[k]()
+    for k in (sys.argv[1:] or ['W', 'T']): {'W': bau_W, 'T': bau_T}[k]()
