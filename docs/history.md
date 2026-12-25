@@ -566,3 +566,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - `WEHE`: Bei Schnee verschwinden die umgestürzten Bäume auf WP 1, 2, 6, 8 und 9 samt Hindernis, dort liegt eine Wehe bis etwa 1,4 m Höhe. Das Auto wird weich gebremst (mitten hindurch aus 92 auf rund 72 km/h), ohne Schaden und Strafzeit, und zieht eine Schneise. Die Ansage heißt dann „Schneewehe“.
 - `SPUR`: Reifenspuren mit Rinne, Wulst und Profil in einem Zeichenaufruf, rund 5.200 Stücke, danach verschwinden die ältesten. Stark in Schnee und Matsch, schwach auf trockenem Schotter. Aus Matsch und Gelände zieht das Auto Dreck auf den Asphalt. Im Leuchtentest gibt es keine Spuren.
 - WebGPU geprüft: vorerst kein Umstieg, alle eigenen Shader müssten neu geschrieben werden.
+
+### Nachtrag: Tasten, Ladeanzeige und App Version 2 (2026-12-25)
+- Nutzer: Neue APK, Layout auf dem S26 hoch und quer prüfen, Tastenbeschriftung soll immer passen. Tasten gaben keine Rückmeldung, nach „Start“ war nicht zu sehen, dass etwas passiert.
+- `PASST` verkleinert die Schrift einer Taste, bis der Text hineinpasst, bei jeder Änderung von Text oder Größe. Gemessen in 360 × 780, 780 × 360 und 746 × 251, Deutsch und Englisch.
+- Jede Taste drückt sich sofort sichtbar ein und vibriert kurz. `LADE` zeigt vor dem Bau einer Prüfung ein Rad mit dem Namen der Prüfung; das Rad dreht auf der Grafikkarte weiter, auch wenn das Skript rechnet.
+- Autopilot, Motorsound und Bildrate: Die untere Tastenreihe bleibt beim Blättern sichtbar. In der App beendet „Zurück“ auch die Wiederholung und schließt den Autopiloten.
