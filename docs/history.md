@@ -542,3 +542,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Gitter, hinter denen Leute stehen, halten stand. Mauern, Felsen, Häuser, Laternen und Bäume bleiben fest, Lücken sind mit Kreisen geschlossen.
 - Selbstfahrer und Gegner fahren auf WP 9 langsamer und mittig durch die Baken.
 - `richtung()`: rotes Schild „Falsche Richtung“ nach 0,7 s Fahrt gegen den Streckenverlauf oder nach 25 m rückwärts.
+
+### Nachtrag: Glänzender Lack und Arcade-Schaden (2026-12-25)
+- Nutzer: Der Lack soll etwas mehr glänzen. Der Schaden soll mehr nach Arcade gehen, bisher war ein Unfall ein Totalschaden für das ganze Rennen.
+- `LACK`: Klarlack im Shader der Karosserie. Glattere Oberfläche für Lampen, dazu eine Spiegelung von Himmel, Horizont und dunklen Umrissen, die fest in der Welt stehen und beim Fahren über das Blech ziehen. Im Tunnel ist sie aus. Kein zusätzlicher Zeichenaufruf.
+- Schaden „Leicht“ (Voreinstellung): Ein Einschlag frontal mit 90 km/h kostet rund 8 % Leistung, nach etwa 5 s ist alles wieder da. Keine Reifenpanne, das Licht wird nie dunkel, Beulen bleiben.
+- Schaden „Voll“: Schäden bleiben, sind aber gedeckelt. Eine Reifenpanne behebt das Zurücksetzen auf die Strecke.
