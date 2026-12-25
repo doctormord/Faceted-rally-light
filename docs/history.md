@@ -548,3 +548,7 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - `LACK`: Klarlack im Shader der Karosserie. Glattere Oberfläche für Lampen, dazu eine Spiegelung von Himmel, Horizont und dunklen Umrissen, die fest in der Welt stehen und beim Fahren über das Blech ziehen. Im Tunnel ist sie aus. Kein zusätzlicher Zeichenaufruf.
 - Schaden „Leicht“ (Voreinstellung): Ein Einschlag frontal mit 90 km/h kostet rund 8 % Leistung, nach etwa 5 s ist alles wieder da. Keine Reifenpanne, das Licht wird nie dunkel, Beulen bleiben.
 - Schaden „Voll“: Schäden bleiben, sind aber gedeckelt. Eine Reifenpanne behebt das Zurücksetzen auf die Strecke.
+
+### Nachtrag: Reifen steckten in der Straße (2026-12-25)
+- Nutzer: „Steckt die Karre irgendwie in der Straße?“ Ja. Die gezeichnete Decke liegt 2,5 cm über der gerechneten Straße, das eigene Auto stand auf der gerechneten. Dazu lag der weiche Bodenschatten 5,5 cm hoch und verdeckte den unteren Reifenrand.
+- Das Auto steht jetzt auf der gezeichneten Decke. Der Schatten wird nach der Straße und vor dem Auto gezeichnet, er kann die Reifen nicht mehr verdecken. Unter jedem Reifen ist er dunkler, auch in der Stufe „Hoch“ (dort schwächer, weil echte Schatten dazukommen).
