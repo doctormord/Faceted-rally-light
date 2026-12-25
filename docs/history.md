@@ -572,3 +572,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - `PASST` verkleinert die Schrift einer Taste, bis der Text hineinpasst, bei jeder Änderung von Text oder Größe. Gemessen in 360 × 780, 780 × 360 und 746 × 251, Deutsch und Englisch.
 - Jede Taste drückt sich sofort sichtbar ein und vibriert kurz. `LADE` zeigt vor dem Bau einer Prüfung ein Rad mit dem Namen der Prüfung; das Rad dreht auf der Grafikkarte weiter, auch wenn das Skript rechnet.
 - Autopilot, Motorsound und Bildrate: Die untere Tastenreihe bleibt beim Blättern sichtbar. In der App beendet „Zurück“ auch die Wiederholung und schließt den Autopiloten.
+
+### Nachtrag: Werkzeuge als Handy-Apps (2026-12-25)
+- Nutzer: Die Werkzeuge sollen kleine APKs werden, das Layout muss auf dem S26 hochkant und quer passen, Beschriftungen immer in die Tasten passen, und jede Taste soll spürbar reagieren.
+- `tools/android/`: eine gemeinsame Hülle, drei Apps. Seite, Daten, three.js und Schriften liegen in der App, sie hat kein Internet-Recht.
+- Handy-Layout in den Seiten selbst: Reflektor-Simulation und Lichttest-Strecke teilen den Schirm zwischen Bild und Bedienfeld (hochkant unten, quer rechts, ausblendbar), der Soundgenerator hält Starttasten und Fahrpult immer in Reichweite. Lichttest-Strecke: Zoom mit zwei Fingern und A/B-Taste im Bild, beides ging bisher nur mit Maus und Tastatur.
+- Tasten: gleicher Block in allen drei Seiten (`tipp`, `tastenNeu`). Sofort sichtbare Reaktion, Vibration, Schrift wird bei Platzmangel kleiner. Der Soundgenerator zeigt „STARTET …“, bis der Ton läuft; Doppeltippen startet ihn nicht mehr zweimal.
+- Geprüft im Browser mit 360 × 780, 780 × 360 und vier weiteren Größen samt Kamera-Aussparung, nicht auf einem echten Gerät.

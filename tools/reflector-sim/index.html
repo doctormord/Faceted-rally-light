@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Facettenblock – Abblend-/Fernlicht interaktiv</title>
 <style>
   :root { --bg:#0b0d12; --panel:#121620; --line:#232a38; --txt:#e6e9ef; --mut:#8a93a6; --acc:#7cc4ff; --warm:#ffc46b; }
@@ -17,15 +17,57 @@
   #hint { position:fixed; left:12px; bottom:10px; color:var(--mut); font-size:12px; pointer-events:none }
   #title { position:fixed; left:14px; top:10px; pointer-events:none } #title .t { font-size:15px; font-weight:600 } #title .s { color:var(--warm); font-size:13px }
   #load { position:fixed; inset:0 320px 0 0; display:grid; place-items:center; color:var(--mut) }
+  #q { position:fixed; left:12px; bottom:30px; color:var(--mut); font-size:12px; pointer-events:none }
+  #leg { position:fixed; right:336px; bottom:34px; display:none; background:rgba(10,12,18,.8); border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:11px; color:var(--mut); width:250px }
+  #tog { display:none; position:fixed; z-index:4; height:40px; padding:0 16px; border:0; border-radius:20px; background:var(--acc); color:#06121e; font:600 14px system-ui,sans-serif }
+  /* Handy: hochkant liegt das Bedienfeld unten, quer schmaler rechts; „Vollbild“ blendet es aus */
+  @media (max-width:700px) and (orientation:portrait), (max-height:500px) and (orientation:landscape) {
+    :root { --l:env(safe-area-inset-left,0px); --r:env(safe-area-inset-right,0px); --o:env(safe-area-inset-top,0px); --u:env(safe-area-inset-bottom,0px); --pb:0px; --pr:0px }
+    #view, #load { inset:0 var(--pr) var(--pb) 0 }
+    #tog { display:block; right:calc(var(--pr) + 12px); bottom:calc(var(--pb) + 12px) }
+    #title { left:calc(var(--l) + 14px); top:calc(var(--o) + 8px) }
+    #hint { left:calc(var(--l) + 12px); right:calc(var(--pr) + 125px); bottom:calc(var(--pb) + 10px); font-size:11px } #q { left:auto; right:calc(var(--pr) + 14px); bottom:calc(var(--pb) + 58px); font-size:11px }
+    #leg { right:auto; left:calc(var(--l) + 10px); bottom:calc(var(--pb) + 60px); width:212px; font-size:10px; padding:6px 8px } #leg canvas { width:100%!important } #leg div:last-child { display:none }
+    #panel { display:flex; flex-direction:column; border:0; padding:12px calc(var(--r) + 14px) calc(var(--u) + 16px) 14px } #panel > * { flex:none } #panel h1 { display:none } #panel .sub { order:9; margin:12px 0 0 }
+    .seg button { min-height:42px; min-width:0; padding:5px 4px; line-height:1.15 } label.chk { min-height:34px; margin-top:4px } label.chk input { width:20px; height:20px; flex:none } input[type=range] { height:32px; margin:0 }
+  }
+  @media (max-width:700px) and (orientation:portrait) { :root { --pb:52% } #panel { left:0; top:auto; width:100%; height:52%; border-top:1px solid var(--line) } }
+  @media (max-height:500px) and (orientation:landscape) { :root { --pr:calc(300px + var(--r)) } #cam button { flex-basis:40% } #panel { width:var(--pr); border-left:1px solid var(--line) } }
+  body.voll { --pb:var(--u); --pr:0px } body.voll #panel { display:none }
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+  /* Tasten: sofort sichtbare Reaktion, Beschriftung wird bei Platzmangel kleiner (Skript direkt darunter; gleicher Block in allen Werkzeugen) */
+  button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; transition:transform .09s, filter .09s }
+  button.tipp { transform:scale(.95)!important; filter:brightness(1.4); outline:2px solid rgba(255,255,255,.6); outline-offset:-1px }
+  .dreh::before { content:""; display:inline-block; width:1em; height:1em; margin-right:.5em; vertical-align:-.12em; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:dreh .8s linear infinite!important }
+  @keyframes dreh { to { transform:rotate(360deg) } }
+</style>
+<script>
+(() => {
+  const ruettel = () => { try { if (window.WerkzeugApp) WerkzeugApp.tick(); else navigator.vibrate?.(12); } catch { /* ohne Vibration */ } };
+  const taste = e => e.target.closest?.('button'), halten = b => b.classList.contains('drive-btn');
+  addEventListener('pointerdown', e => { const b = taste(e); if (!b) return; const t0 = performance.now(); b.classList.add('tipp'); if (halten(b)) ruettel();
+    const los = () => { removeEventListener('pointerup', los, true); removeEventListener('pointercancel', los, true); setTimeout(() => b.classList.remove('tipp'), Math.max(0, 140 - performance.now() + t0)); };
+    addEventListener('pointerup', los, true); addEventListener('pointercancel', los, true); }, true);
+  addEventListener('click', e => { const b = taste(e); if (b && e.isTrusted && !halten(b)) ruettel(); }, true);
+  addEventListener('change', e => { if (e.target.matches('input[type=checkbox],select')) ruettel(); }, true);
+  const passt = b => { b.style.fontSize = ''; const c = getComputedStyle(b), platz = b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 0.5; if (platz < 10) return;
+    const r = document.createRange(); r.selectNodeContents(b); let s = parseFloat(c.fontSize); while (s > 9 && r.getBoundingClientRect().width > platz) b.style.fontSize = (s -= 0.5) + 'px'; };
+  const breite = new WeakMap(), ro = new ResizeObserver(l => l.forEach(({ target: b }) => { if (breite.get(b) !== b.clientWidth) { breite.set(b, b.clientWidth); passt(b); } }));
+  const mo = new MutationObserver(l => new Set(l.map(m => (m.target.closest ? m.target : m.target.parentElement)?.closest('button'))).forEach(b => b && passt(b)));
+  window.tastenNeu = () => document.querySelectorAll('button').forEach(b => { if (breite.has(b)) return; breite.set(b, -1); ro.observe(b); mo.observe(b, { childList: true, characterData: true, subtree: true }); });
+  addEventListener('DOMContentLoaded', tastenNeu); document.fonts?.ready.then(() => document.querySelectorAll('button').forEach(passt));
+})();
+</script>
 </head><body>
 <div id="view"><canvas id="gl"></canvas></div>
-<div id="q" style="position:fixed;left:12px;bottom:30px;color:var(--mut);font-size:12px;pointer-events:none"></div>
-<div id="load">Lade Modell und Lichtverteilungen …</div>
+<div id="q"></div>
+<div id="load"><span class="dreh">Lade Modell und Lichtverteilungen …</span></div>
+<button id="tog">Vollbild</button>
 <div id="title"><div class="t">Reflektor mit Facettenblock</div><div class="s" id="state">Abblendlicht</div></div>
 <div id="hint"></div>
-<div id="leg" style="position:fixed;right:336px;bottom:34px;display:none;background:rgba(10,12,18,.8);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px;color:var(--mut);width:250px">
+<div id="leg">
   <div>Beleuchtungsstärke – Boden; im Längsschnitt auf eine zur Lampe gedrehte Fläche (Raster 5 m × 10 m)</div><canvas id="legc" width="230" height="12" style="width:230px;height:12px;display:block;margin:4px 0 2px;border-radius:3px"></canvas>
   <div style="display:flex;justify-content:space-between"><span>0,1</span><span>1</span><span>10</span><span>100</span><span>1000 lx</span></div>
   <div style="margin-top:6px">Dunst: Streulicht, gleiche Farben, relativ, eine Linie je Zehnerpotenz</div></div>
@@ -216,8 +258,8 @@ const views = {
   beam: { hz: 0.7, ex: 0.8, pos: [92000, 1500, -36000], tgt: [0, -600, -36000], hint: 'Seitlich auf den Strahl, Raster alle 10 m' },
   front: { pos: [-500, 800, 1800], tgt: [0, -700, -40000], hint: 'Blick über die Lampe die Straße entlang' },
 };
-function setView(v) { S.view = v; if (v === 'beam' && U.fc.value) setTimeout(() => setLux(true)); const p = views[v]; vol.material.uniforms.hzOff.value = p.hz || 0; vol.material.uniforms.hzEx.value = p.ex ?? -1.6; camera.position.set(...p.pos); controls.target.set(...p.tgt); controls.update();
-  $('clip').checked = S.clip = !!p.clip; applyClip(); $('hint').textContent = (p.hint ? p.hint + '  ·  ' : '') + 'Ziehen: drehen · Scrollen/Zwei Finger: Zoom zum Zeiger · ⇧ + Ziehen: verschieben';
+function setView(v) { S.view = v; if (v === 'beam' && U.fc.value) setTimeout(() => setLux(true)); if (v === 'cut' && S.lux) setLux(false); const p = views[v]; vol.material.uniforms.hzOff.value = p.hz || 0; vol.material.uniforms.hzEx.value = p.ex ?? -1.6; camera.position.set(...p.pos); controls.target.set(...p.tgt); controls.update();
+  $('clip').checked = S.clip = !!p.clip; applyClip(); $('hint').textContent = (p.hint ? p.hint + '  ·  ' : '') + (matchMedia('(pointer:coarse)').matches ? 'Ziehen: drehen · zwei Finger: Zoom, verschieben' : 'Ziehen: drehen · Scrollen/Zwei Finger: Zoom zum Zeiger · ⇧ + Ziehen: verschieben');
   document.querySelectorAll('#cam button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
 function applyClip() { dirty(); Object.values(mats).forEach(m => { m.clippingPlanes = S.clip ? [clipPlane] : []; m.needsUpdate = true; }); }
 
@@ -277,8 +319,11 @@ document.querySelectorAll('#mode button').forEach(b => b.onclick = () => setMode
 addEventListener('keydown', e => { if (e.code === 'Space') { e.preventDefault(); goTo(S.dy > 3 ? 0 : 6); } });
 
 lowProf = profile(TABS[0]);
-function resize() { const w = innerWidth - 320, h = innerHeight; renderer.setSize(w, h, false); const pr = renderer.getPixelRatio(); depthRT.setSize(Math.round(w*pr), Math.round(h*pr)); vol.material.uniforms.res.value.set(Math.round(w*pr), Math.round(h*pr)); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+function resize() { const w = Math.max(1, $('view').clientWidth), h = Math.max(1, $('view').clientHeight); renderer.setSize(w, h, false); const pr = renderer.getPixelRatio(); depthRT.setSize(Math.round(w*pr), Math.round(h*pr)); vol.material.uniforms.res.value.set(Math.round(w*pr), Math.round(h*pr)); camera.aspect = w/h; camera.updateProjectionMatrix(); }
 addEventListener('resize', () => { resize(); kpis(); dirty(); }); resize();
+function vollbild(an) { document.body.classList.toggle('voll', an); $('tog').textContent = an ? 'Bedienfeld' : 'Vollbild'; resize(); if (!an) kpis(); dirty(); }
+$('tog').onclick = () => vollbild(!document.body.classList.contains('voll'));
+window.appZurueck = () => { const v = document.body.classList.contains('voll'); if (v) vollbild(false); return v; };   // Zurück-Taste der Android-App
 setView('3d'); update(); $('load').remove(); if (!window.modelReady) { const m = document.createElement('div'); m.id = 'mload'; m.textContent = 'Modell lädt …'; m.style.cssText = 'position:fixed;left:12px;bottom:28px;color:var(--mut);font-size:12px'; document.body.append(m); gltfP.then(() => m.remove(), e => { m.textContent = 'Modell konnte nicht geladen werden: ' + e.message; m.style.color = '#f88'; }); }
 renderer.setAnimationLoop(() => {
   if (controls.update()) { dirty(); const d = camera.position.distanceTo(controls.target); camera.near = Math.max(2, d/2000); camera.updateProjectionMatrix(); }

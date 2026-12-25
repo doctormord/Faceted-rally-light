@@ -15,7 +15,8 @@ Stand: 2026-12-23 (Spiel), 2026-12-20 (Optik, CAD: neuere Einträge in `history.
 **Werkzeuge.** Alle vier laufen (`python3 -m http.server`, dann `tools/<name>/`):
 - `rally-game`: Nachtrally mit lebendiger Welt (Stand 2026-12-23): sieben Autoprüfungen aus den Daten der Unreal-Fassung, Wetter und Tageszeit, Schäden, Besatzung, Geräusche mit Ort, Leuchtentest, freie Kamera, Selbstfahrt als Testpaket. Grafikstufen Mobil, Mittel (Handy), Hoch. Alle Tricks und Lehren: letzter Abschnitt in `history.md`. **Offen:** Bildrate nach den letzten Änderungen auf dem S26, Klang nach Gehör.
 - `light-test-track`: v15b Standard (`own15`), v14 auswählbar. `reflector-sim`: v15b (Tabellen + 3D-Modell mit Deckel), Erzeugung `optics/beams_v15b.py`, `optics/export_glb_v15b.py`. Alle drei Werkzeuge nutzen dieselbe Weichzeichnung (σ 0,3° v / 1,2° h).
-- `sound-generator`: Original des Nutzers, unverändert.
+- `sound-generator`: Original des Nutzers. Klangerzeugung unverändert, Bedienung fürs Handy ergänzt (2026-12-25).
+- `android/`: kleine Apps aus den drei Werkzeugen (Reflektor, Lichttest, Motorsound), ohne Netz. Bau mit `bau.sh`, bei jeder neuen Fassung die Versionsnummer erhöhen. **Offen:** Test auf dem S26 (Bildrate, Klang, Vibration).
 
 **Benchmark.** Lazer Sentinel 7" Elite: `docs/benchmark_lazer.md`, Skripte in `benchmark/`. Lazer-Werte sind ein Modell aus Herstellerdaten (Spitze, Lichtstrom, Streuwinkel sicher; Feinverteilung angenommen).
 

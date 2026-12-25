@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <title>Rallye 9-Layer DSP Soundgenerator</title>
   <style>
     :root {
@@ -685,7 +685,74 @@
       line-height: 1.2;
       flex-shrink: 0;
     }
+
+    .brand { flex: 0 1 auto; }
+    .btn.dreh { opacity: 0.9; }
+    @media (pointer: coarse) { .drive-btn .d-key { display: none; } }
+
+    /* HANDY: Starttasten bleiben oben, das Fahrpult bleibt immer in Reichweite (hochkant unten, quer links) */
+    @media (max-width: 700px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+      :root { --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --o: env(safe-area-inset-top, 0px); --u: env(safe-area-inset-bottom, 0px); }
+      body { overflow-x: clip; }
+      .brand, .pult .card-header { display: none; }
+      .app { gap: 10px; padding-top: 0; }
+      .topbar { position: sticky; top: 0; z-index: 5; border-width: 0 0 1px; border-radius: 0; }
+      .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
+      .actions .btn { white-space: normal; text-align: center; justify-content: center; line-height: 1.15; height: 46px; padding: 4px 6px; font-size: 12px; }
+      .engine-pill { grid-column: 1 / -1; justify-self: center; padding: 2px 10px; }
+      .card { padding: 12px; gap: 10px; }
+      .tele-card { padding: 7px 10px; gap: 2px; }
+      .tele-lbl { font-size: 9.5px; letter-spacing: 0.4px; }
+      .tele-val { font-size: 16px; }
+      .drive-btn { min-height: 52px; padding: 6px; }
+      .drive-grid { gap: 7px; }
+      #btnGearDown { order: 1; } #btnNeutral { order: 2; } #btnGearUp { order: 3; } #btnClutch { order: 4; } #btnBrake { order: 5; } #btnThrottle { order: 6; }
+      input[type="range"]::-webkit-slider-thumb { width: 26px; height: 26px; }
+      .sm-btn { width: 40px; height: 40px; }
+      .mixer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) and (orientation: portrait) {
+      .app { padding: 0 10px calc(var(--u) + 145px); }
+      .topbar { margin: 0 -10px; padding: calc(var(--o) + 6px) 10px 8px; }
+      #tachoCanvas { max-width: 250px; }
+      .drive-grid { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 8px 10px calc(var(--u) + 10px); background: #0b111b; border-top: 1px solid var(--border-hi); }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      .app { max-width: none; margin-left: calc(var(--l) + 48vw); padding: 0 calc(var(--r) + 10px) 14px 10px; }
+      .topbar { margin: 0 -10px; padding: 6px 10px; }
+      .main-grid { grid-template-columns: 1fr; gap: 10px; }
+      .pult { position: fixed; left: 0; top: 0; bottom: 0; width: calc(var(--l) + 48vw); padding: 8px 8px calc(var(--u) + 8px) calc(var(--l) + 8px); border-radius: 0; border-width: 0 1px 0 0;
+        display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: minmax(0, 1fr) 44px auto; gap: 7px; }
+      .tacho-box { padding: 4px; min-height: 0; } #tachoCanvas { width: auto; max-width: 100%; max-height: 100%; }
+      .telemetry-grid { grid-template-columns: 1fr; gap: 5px; } .tele-card { padding: 3px 9px; gap: 0; justify-content: center; } .tele-val { font-size: 14px; line-height: 1.2; }
+      .scope-box { grid-column: 1 / -1; padding: 3px; } #scopeCanvas { height: 36px; } .scope-tag { top: 5px; }
+      .drive-grid { grid-column: 1 / -1; }
+    }
   </style>
+<style>
+  /* Tasten: sofort sichtbare Reaktion, Beschriftung wird bei Platzmangel kleiner (Skript direkt darunter; gleicher Block in allen Werkzeugen) */
+  button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; transition:transform .09s, filter .09s }
+  button.tipp { transform:scale(.95)!important; filter:brightness(1.4); outline:2px solid rgba(255,255,255,.6); outline-offset:-1px }
+  .dreh::before { content:""; display:inline-block; width:1em; height:1em; margin-right:.5em; vertical-align:-.12em; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:dreh .8s linear infinite!important }
+  @keyframes dreh { to { transform:rotate(360deg) } }
+</style>
+<script>
+(() => {
+  const ruettel = () => { try { if (window.WerkzeugApp) WerkzeugApp.tick(); else navigator.vibrate?.(12); } catch { /* ohne Vibration */ } };
+  const taste = e => e.target.closest?.('button'), halten = b => b.classList.contains('drive-btn');
+  addEventListener('pointerdown', e => { const b = taste(e); if (!b) return; const t0 = performance.now(); b.classList.add('tipp'); if (halten(b)) ruettel();
+    const los = () => { removeEventListener('pointerup', los, true); removeEventListener('pointercancel', los, true); setTimeout(() => b.classList.remove('tipp'), Math.max(0, 140 - performance.now() + t0)); };
+    addEventListener('pointerup', los, true); addEventListener('pointercancel', los, true); }, true);
+  addEventListener('click', e => { const b = taste(e); if (b && e.isTrusted && !halten(b)) ruettel(); }, true);
+  addEventListener('change', e => { if (e.target.matches('input[type=checkbox],select')) ruettel(); }, true);
+  const passt = b => { b.style.fontSize = ''; const c = getComputedStyle(b), platz = b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 0.5; if (platz < 10) return;
+    const r = document.createRange(); r.selectNodeContents(b); let s = parseFloat(c.fontSize); while (s > 9 && r.getBoundingClientRect().width > platz) b.style.fontSize = (s -= 0.5) + 'px'; };
+  const breite = new WeakMap(), ro = new ResizeObserver(l => l.forEach(({ target: b }) => { if (breite.get(b) !== b.clientWidth) { breite.set(b, b.clientWidth); passt(b); } }));
+  const mo = new MutationObserver(l => new Set(l.map(m => (m.target.closest ? m.target : m.target.parentElement)?.closest('button'))).forEach(b => b && passt(b)));
+  window.tastenNeu = () => document.querySelectorAll('button').forEach(b => { if (breite.has(b)) return; breite.set(b, -1); ro.observe(b); mo.observe(b, { childList: true, characterData: true, subtree: true }); });
+  addEventListener('DOMContentLoaded', tastenNeu); document.fonts?.ready.then(() => document.querySelectorAll('button').forEach(passt));
+})();
+</script>
 </head>
 <body>
   <div class="app">
@@ -713,7 +780,7 @@
     <!-- MAIN WORKSPACE -->
     <section class="main-grid">
       <!-- CARD 1: ECHTZEIT-TELEMETRIE & AUDIO-ANALYSE + FAHRPULT -->
-      <div class="card">
+      <div class="card pult">
         <div class="card-header">
           <div>
             <div class="card-title">Echtzeit-Telemetrie &amp; Audio-Analyse</div>
@@ -740,7 +807,7 @@
             <div class="tele-val" id="valKmh">0 km/h</div>
           </div>
           <div class="tele-card">
-            <div class="tele-lbl">Zündunterbrechung</div>
+            <div class="tele-lbl">Zünd&shy;unterbrechung</div>
             <div class="tele-val green" id="valCut">NORMAL</div>
           </div>
         </div>
@@ -849,7 +916,7 @@
         </div>
 
         <div class="status-banner" id="stageStatusText">
-          Klicke auf „MOTOR STARTEN“ oder direkt auf „AUTO-RALLYE DEMO“, um die 9-Layer-DSP-Engine live zu hören.
+          „MOTOR STARTEN“ oder „AUTO-RALLYE DEMO“ drücken, um die 9-Layer-DSP-Engine live zu hören.
         </div>
       </div>
     </section>
@@ -2224,7 +2291,19 @@
     // =========================================================================
     // 3. AUDIO INITIALIZATION (AudioWorklet + Automatic ScriptProcessor Fallback)
     // =========================================================================
-    async function startAudio() {
+    let startet = null;   // läuft der Start schon, warten weitere Tasten auf denselben
+    function startAudio() {
+      if (startet) return startet;
+      if (!state.running) {
+        dom.btnStartStop.textContent = 'STARTET …';
+        dom.btnStartStop.classList.add('dreh');
+        dom.audioStatusText.textContent = 'STARTET …';
+      }
+      startet = audioStarten().finally(() => { startet = null; updateAudioStatusUI(); });
+      return startet;
+    }
+
+    async function audioStarten() {
       try {
         if (!audioCtx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2374,6 +2453,7 @@
 
     function updateAudioStatusUI() {
       dom.lblDspMode.textContent = dspModeLabel;
+      dom.btnStartStop.classList.remove('dreh');
       if (state.running) {
         dom.audioStatusPill.classList.add('live');
         dom.audioStatusText.textContent = 'LIVE DSP';
@@ -2516,7 +2596,7 @@
           dom.stageStatusText.textContent = '✊ Trabant-Test: Auslaufen ins Standgas …';
         } else {
           state.specialTest = null;
-          dom.stageStatusText.textContent = 'Trabant-Gasstoß-Test beendet. Nutze W/↑ oder „Auto-Rallye Demo“!';
+          dom.stageStatusText.textContent = 'Trabant-Gasstoß-Test beendet. Gib selbst Gas oder starte „Auto-Rallye Demo“!';
           updateDemoButtonsUI();
         }
       } else if (state.specialTest === 'FLATSHIFT') {
@@ -2651,11 +2731,23 @@
     // =========================================================================
     // 5. CANVAS VISUALIZATIONS (WRC ARC TACHOMETER + LIVE OSCILLOSCOPE)
     // =========================================================================
+    // Zeichenfläche in Bildschirmauflösung, gezeichnet wird weiter in den festen Maßen w × h
+    function scharf(canvas, w, h) {
+      const k = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+      if (canvas.width !== Math.round(w * k)) {
+        canvas.width = Math.round(w * k);
+        canvas.height = Math.round(h * k);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      return ctx;
+    }
+
     function drawTachometer() {
       const canvas = dom.tachoCanvas;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
+      const ctx = scharf(canvas, 380, 310);
+      const w = 380;
+      const h = 310;
       ctx.clearRect(0, 0, w, h);
 
       const cx = w * 0.5;
@@ -2760,9 +2852,9 @@
 
     function drawScope() {
       const canvas = dom.scopeCanvas;
-      const ctx = canvas.getContext('2d');
-      const w = canvas.width;
-      const h = canvas.height;
+      const ctx = scharf(canvas, 440, 90);
+      const w = 440;
+      const h = 90;
       ctx.clearRect(0, 0, w, h);
 
       // Center zero line
@@ -2961,7 +3053,7 @@
         } else {
           state.throttle = 0;
           state.brake = 0;
-          dom.stageStatusText.textContent = 'Auto-Demo gestoppt. Fahre manuell per Buttons oder Tastatur (W/S/Space/E/Q)!';
+          dom.stageStatusText.textContent = 'Auto-Demo gestoppt. Fahre selbst mit den Tasten (Tastatur: W/S/Space/E/Q)!';
         }
         updateDemoButtonsUI();
       });
@@ -3119,6 +3211,14 @@
 
       requestAnimationFrame(mainLoop);
     }
+
+    // Android-App: im Hintergrund still, beim Zurückkommen läuft der Motor weiter
+    window.appPause = () => {
+      state.manualThrottle = state.manualBrake = state.manualClutch = false;
+      [dom.btnThrottle, dom.btnBrake, dom.btnClutch].forEach(b => b.classList.remove('pressed'));
+      if (audioCtx) audioCtx.suspend();
+    };
+    window.appWeiter = () => { if (audioCtx && state.running) audioCtx.resume(); };
 
     // Boot
     buildMixerUI();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Lichttest-Strecke</title>
 <meta name="claude:search" content="Interaktive 3D-Szenen im stilisierten Spiel-Look – kurvige Landstraße mit Leitpfosten, Kreuzungen und gelben Wegweisern, Stadtfahrt zwischen mehrstöckigen Häusern und ein hügeliger Waldtrail – in denen man Fahrrad-, Moped- und Autoscheinwerfer vergleicht. Einstellbar sind Lampe, Montagehöhe, Neigung, Sonnenstand sowie Regen, Schneefall und Winter. Angezeigt werden Isolux-Linien, Reichweite und Blendung, ähnlich einem Lichtsimulator.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -14,6 +14,30 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+  /* Tasten: sofort sichtbare Reaktion, Beschriftung wird bei Platzmangel kleiner (Skript direkt darunter; gleicher Block in allen Werkzeugen) */
+  button { touch-action:manipulation; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; transition:transform .09s, filter .09s }
+  button.tipp { transform:scale(.95)!important; filter:brightness(1.4); outline:2px solid rgba(255,255,255,.6); outline-offset:-1px }
+  .dreh::before { content:""; display:inline-block; width:1em; height:1em; margin-right:.5em; vertical-align:-.12em; border:2px solid currentColor; border-top-color:transparent; border-radius:50%; animation:dreh .8s linear infinite!important }
+  @keyframes dreh { to { transform:rotate(360deg) } }
+</style>
+<script>
+(() => {
+  const ruettel = () => { try { if (window.WerkzeugApp) WerkzeugApp.tick(); else navigator.vibrate?.(12); } catch { /* ohne Vibration */ } };
+  const taste = e => e.target.closest?.('button'), halten = b => b.classList.contains('drive-btn');
+  addEventListener('pointerdown', e => { const b = taste(e); if (!b) return; const t0 = performance.now(); b.classList.add('tipp'); if (halten(b)) ruettel();
+    const los = () => { removeEventListener('pointerup', los, true); removeEventListener('pointercancel', los, true); setTimeout(() => b.classList.remove('tipp'), Math.max(0, 140 - performance.now() + t0)); };
+    addEventListener('pointerup', los, true); addEventListener('pointercancel', los, true); }, true);
+  addEventListener('click', e => { const b = taste(e); if (b && e.isTrusted && !halten(b)) ruettel(); }, true);
+  addEventListener('change', e => { if (e.target.matches('input[type=checkbox],select')) ruettel(); }, true);
+  const passt = b => { b.style.fontSize = ''; const c = getComputedStyle(b), platz = b.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 0.5; if (platz < 10) return;
+    const r = document.createRange(); r.selectNodeContents(b); let s = parseFloat(c.fontSize); while (s > 9 && r.getBoundingClientRect().width > platz) b.style.fontSize = (s -= 0.5) + 'px'; };
+  const breite = new WeakMap(), ro = new ResizeObserver(l => l.forEach(({ target: b }) => { if (breite.get(b) !== b.clientWidth) { breite.set(b, b.clientWidth); passt(b); } }));
+  const mo = new MutationObserver(l => new Set(l.map(m => (m.target.closest ? m.target : m.target.parentElement)?.closest('button'))).forEach(b => b && passt(b)));
+  window.tastenNeu = () => document.querySelectorAll('button').forEach(b => { if (breite.has(b)) return; breite.set(b, -1); ro.observe(b); mo.observe(b, { childList: true, characterData: true, subtree: true }); });
+  addEventListener('DOMContentLoaded', tastenNeu); document.fonts?.ready.then(() => document.querySelectorAll('button').forEach(passt));
+})();
+</script>
 </head>
 <body>
 <style>
@@ -33,8 +57,8 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
 #hint{position:fixed;left:14px;bottom:12px;font-size:12.5px;color:var(--mute);text-shadow:0 1px 4px #000;pointer-events:none;z-index:2}
 </style>
 <div id="view"></div><div id="vig"></div>
-<div id="load"><div><b>Lichttest-Strecke</b><span id="loadTxt">Lade Lichtverteilungen …</span></div></div>
-<div id="busy">Baue Szene …</div>
+<div id="load"><div><b>Lichttest-Strecke</b><span id="loadTxt" class="dreh">Lade Lichtverteilungen …</span></div></div>
+<div id="busy" class="dreh">Baue Szene …</div>
 <div id="hud">
   <h1>Lichttest-Strecke</h1>
   <div id="lampName"></div>
@@ -48,7 +72,7 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
 <style>
 #panel{position:fixed;right:0;top:0;bottom:0;width:340px;background:var(--panel);backdrop-filter:blur(8px);border-left:1px solid var(--line);overflow-y:auto;padding:14px 16px 70px;z-index:3;transition:transform .25s}
 #panel.hide{transform:translateX(100%)}
-#tog{position:fixed;right:12px;bottom:12px;z-index:4;background:var(--acc);color:#04121f;border:0;border-radius:22px;height:44px;padding:0 18px;font:600 15px "Space Grotesk",sans-serif;cursor:pointer}
+#tog{background:var(--acc);color:#04121f;border:0;border-radius:22px;height:44px;padding:0 18px;font:600 15px "Space Grotesk",sans-serif;cursor:pointer}
 #panel h2{font-size:13px;color:var(--mute);font-weight:500;margin:16px 0 6px;letter-spacing:.02em}
 #panel h2:first-child{margin-top:0}
 label.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0 10px;font-size:14px}
@@ -66,9 +90,30 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #ab span{font:600 15px "Space Grotesk",sans-serif;color:var(--mute)}
 #ab select{margin:0}
 #swap{width:100%;margin:8px 0 2px}
-@media(max-width:700px){#panel{width:100%;top:auto;height:58%;border-left:0;border-top:1px solid var(--line)}#panel.hide{transform:translateY(100%)}#hud h1{font-size:18px}#hint{display:none}}
+#kn{position:fixed;right:12px;bottom:12px;z-index:4;display:flex;gap:8px}
+#swap2{display:none}
+/* Handy: Das Bild bekommt den Platz neben bzw. über den Einstellungen, damit man die Wirkung beim Verstellen sieht */
+@media (max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+:root{--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px);--pb:0px;--pr:0px}
+#view,#vig{inset:0 var(--pr) var(--pb) 0}
+#kn{right:calc(var(--pr) + 12px);bottom:calc(var(--pb) + 12px)}
+#kn button{height:42px;padding:0 14px;font-size:14px}
+#swap2{display:block;background:#141b24;color:var(--ink);border:1px solid var(--acc);border-radius:22px;font:600 14px "Space Grotesk",sans-serif}
+#hud{left:calc(var(--l) + 10px);top:calc(var(--o) + 6px);right:calc(var(--pr) + var(--r) + 10px);max-width:none}
+#hud h1{display:none}#lampName{margin:0;font-size:13.5px}
+#stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:5px}
+#stats div{padding:3px 6px;font-size:10.5px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between}#stats b{font-size:14.5px}
+#hint{left:calc(var(--l) + 10px);right:calc(var(--pr) + 235px);bottom:calc(var(--pb) + 10px);font-size:10.5px;line-height:1.25}
+#fcLeg{left:calc(var(--l) + 10px)!important;bottom:calc(var(--pb) + 62px)!important}
+#panel{padding:12px calc(var(--r) + 14px) calc(var(--u) + 20px) 14px}
+.seg button,.btn{min-height:42px;line-height:1.15}
+.chk{min-height:38px}input[type=range]{height:32px}
+.maus{display:none}
+}
+@media (max-width:700px) and (orientation:portrait){#panel{width:100%;top:auto;height:52%;border-left:0;border-top:1px solid var(--line)}#panel.hide{transform:translateY(100%)}body.offen{--pb:52%}}
+@media (max-height:500px) and (orientation:landscape){#panel{width:calc(310px + var(--r))}body.offen{--pr:calc(310px + var(--r))}body:not(.offen) #stats{grid-template-columns:repeat(6,1fr)}}
 </style>
-<button id="tog" aria-controls="panel">Einstellungen</button>
+<div id="kn"><button id="swap2" aria-label="Lampe A/B wechseln">A ⇄ B</button><button id="tog" aria-controls="panel">Einstellungen</button></div>
 <aside id="panel" aria-label="Einstellungen">
   <h2>Szene</h2>
   <div class="seg" id="world">
@@ -85,7 +130,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <span>A</span><select id="selA" aria-label="Lampe A"></select>
     <span>B</span><select id="selB" aria-label="Lampe B"></select>
   </div>
-  <button class="btn" id="swap">A ⇄ B wechseln (Leertaste)</button>
+  <button class="btn" id="swap">A ⇄ B wechseln<span class="maus"> (Leertaste)</span></button>
   <div class="seg" id="mountSeg"><button data-v="bike" aria-pressed="true">Fahrrad (1×)</button><button data-v="rally" aria-pressed="false">Pkw: 2× Mitte (Rallye)</button><button data-v="roof" aria-pressed="false">SUV: 2× Dach</button></div>
   <div class="seg" id="hbSeg"><button data-v="own" aria-pressed="true">Eigenbau: Abblendlicht</button><button data-v="own_hb" aria-pressed="false">Eigenbau: Fernlicht (Block zurück)</button></div>
   <p class="note" id="lampNote"></p>
@@ -632,7 +677,7 @@ function buildWorld(name) {
   scene.add(W.group);
   W.iso = new THREE.Mesh(W.isoGeo || flatIsoGeo, isoMat); W.iso.renderOrder = 2; W.iso.frustumCulled = false; W.iso.userData.follow = !W.isoGeo; W.group.add(W.iso);
   W.peds.visible = S.peds; oncoming.visible = S.peds && !W.noOnc;
-  $('start').innerHTML = W.starts.map(([t, s]) => `<button data-s="${s}">Start: ${t}</button>`).join('');
+  $('start').innerHTML = W.starts.map(([t, s]) => `<button data-s="${s}">Start: ${t}</button>`).join(''); tastenNeu();
   $('streetRow').style.display = name === 'city' ? '' : 'none';
   S.s = W.starts[0][1]; onc.s = S.s + 400; applyWeather(); environment(); setCam(true);
 }
@@ -788,7 +833,7 @@ function updateSide(pose) {
   for (const m of rulerH) if (m.h % hstep === 0) { m.s.visible = true; sprScale(m.s, 0.7); m.s.material.color.setScalar(0.8*k);
     m.s.position.copy(_b).addScaledVector(_t, -0.04*S.sideW).setY(_b.y + m.h); }
   // Kamera: rechts neben der Fahrspur, Blick quer, Schnitt ±10 m
-  const aspect = innerWidth/Math.max(1, innerHeight), hw = S.sideW/2, hh = hw/aspect/S.exag, D = 30;
+  const aspect = camera.aspect, hw = S.sideW/2, hh = hw/aspect/S.exag, D = 30;
   sideCam.left = -hw; sideCam.right = hw; sideCam.top = hh; sideCam.bottom = -hh; sideCam.near = D - 4; sideCam.far = D + 4; sideCam.updateProjectionMatrix();
   const c = _lq.copy(_b).addScaledVector(_t, hw*0.8 + S.sideOff); c.y += hh*0.55;
   sideCam.position.copy(c).addScaledVector(pose.rt, D); sideCam.up.set(0, 1, 0); sideCam.lookAt(c);
@@ -907,6 +952,7 @@ function fill(sel, val) { sel.innerHTML = ''; let g = null, og;
   for (const id of ORDER) { const d = LAMPS[id].d; if (d.group !== g) { og = document.createElement('optgroup'); og.label = g = d.group; sel.appendChild(og); }
     const o = document.createElement('option'); o.value = id; o.textContent = d.name; og.appendChild(o); } sel.value = val; }
 const HINTS = { drv: 'Ziehen: umsehen · Mausrad: Zoom · Leertaste: Lampe A/B', chase: 'Verfolgerkamera · Leertaste: Lampe A/B', free: 'Ziehen: drehen · Rechtsklick/zwei Finger: verschieben · Mausrad: Zoom', top: 'Draufsicht ohne Baumkronen · Ziehen: entlang der Strecke · Mausrad: Höhe', side: 'Seitenansicht als Schnitt ±4 m um die Fahrspur, Höhe überhöht · Ziehen: verschieben · Mausrad: Ausschnitt' };
+if (matchMedia('(pointer:coarse)').matches) for (const k in HINTS) HINTS[k] = HINTS[k].replace(' · Leertaste: Lampe A/B', '').replace('Rechtsklick/zwei Finger: verschieben · Mausrad: Zoom', 'zwei Finger: Zoom, verschieben').replace('Mausrad', 'zwei Finger');
 function syncUI() {
   const f = (x, n = 2) => x.toFixed(n).replace('.', ',');
   $('flux').value = S.flux; $('fluxO').textContent = `${S.flux.toLocaleString('de-DE')} lm`;
@@ -929,7 +975,7 @@ const segClick = (id, fn) => $(id).addEventListener('click', e => { const b = e.
 on('selA', 'change', e => { S.a = e.target.value; if (S.active === 'a') { setLampHeightPreset(); applyLamp(); } });
 on('selB', 'change', e => { S.b = e.target.value; if (S.active === 'b') { setLampHeightPreset(); applyLamp(); } });
 function swap() { S.active = S.active === 'a' ? 'b' : 'a'; setLampHeightPreset(); applyLamp(); }
-on('swap', 'click', swap);
+on('swap', 'click', swap); on('swap2', 'click', swap);
 addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); swap(); } });
 on('flux', 'input', e => { S.flux = +e.target.value; syncUI(); stats(); });
 on('h', 'input', e => { S.h = +e.target.value; if (cur().d.vehicle === 'bike') S.bikeH = S.h; if (S.aim !== 'man') aim(); syncUI(); stats(); });
@@ -938,7 +984,7 @@ segClick('aim', b => { S.aim = b.dataset.v; aim(); syncUI(); stats(); });
 segClick('presets', b => { S.sunEl = +b.dataset.e; environment(); syncUI(); });
 segClick('start', b => { S.s = +b.dataset.s; onc.s = S.s + 400; setCam(true); stats(); });
 segClick('world', b => { if (b.dataset.v === S.world) return; S.world = b.dataset.v; $('busy').style.display = 'block'; syncUI();
-  setTimeout(() => { buildWorld(S.world); stats(); $('busy').style.display = 'none'; }, 30); });
+  requestAnimationFrame(() => setTimeout(() => { buildWorld(S.world); stats(); $('busy').style.display = 'none'; }, 40)); });   // erst Taste und Hinweis zeichnen, dann bauen
 segClick('weather', b => { S.weather = b.dataset.v; applyWeather(); environment(); syncUI(); });
 segClick('cam', b => { S.cam = b.dataset.v; if (S.cam === 'top' && !S.iso) { S.iso = true; S.isoAuto = true; } else if (S.cam !== 'top' && S.isoAuto) { S.iso = false; S.isoAuto = false; }
   if (S.cam === 'side' && !S.lobe && !S.luxAir) { S.lobe = true; S.lobeAuto = true; } else if (S.cam !== 'side' && S.lobeAuto) { S.lobe = false; S.lobeAuto = false; }
@@ -964,8 +1010,11 @@ on('speed', 'input', e => { S.speed = +e.target.value; syncUI(); });
 on('iso', 'change', e => { S.iso = e.target.checked; S.isoAuto = false; });
 on('peds', 'change', e => { S.peds = e.target.checked; W.peds.visible = S.peds; oncoming.visible = S.peds && !W.noOnc; });
 on('shad', 'change', e => { S.shad = e.target.checked; sun.castShadow = S.shad; });
-on('tog', 'click', () => { const p = $('panel'); p.classList.toggle('hide'); $('tog').textContent = p.classList.contains('hide') ? 'Einstellungen' : 'Schließen'; });
-if (innerWidth < 700) $('panel').classList.add('hide'); else $('tog').textContent = 'Schließen';
+const HANDY = matchMedia('(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape)');
+function einstellungen(auf) { $('panel').classList.toggle('hide', !auf); document.body.classList.toggle('offen', auf); $('tog').textContent = auf ? 'Schließen' : 'Einstellungen'; }
+on('tog', 'click', () => { einstellungen($('panel').classList.contains('hide')); resize(); });
+einstellungen(!HANDY.matches);
+window.appZurueck = () => { const auf = HANDY.matches && document.body.classList.contains('offen'); if (auf) { einstellungen(false); resize(); } return auf; };   // Zurück-Taste der Android-App
 function quality() { renderer.setPixelRatio(S.hq ? Math.min(devicePixelRatio, 2) : Math.min(devicePixelRatio, 1.25));
   const sm = S.hq ? 4096 : 2048, lm = S.hq ? 2048 : 1024;
   if (sun.shadow.mapSize.x !== sm) { sun.shadow.mapSize.set(sm, sm); sun.shadow.map?.dispose(); sun.shadow.map = null; }
@@ -975,15 +1024,18 @@ function quality() { renderer.setPixelRatio(S.hq ? Math.min(devicePixelRatio, 2)
 // ---------------- Kamera ----------------
 const orbit = new OrbitControls(camera, renderer.domElement); orbit.enableDamping = true; orbit.enabled = false;
 let drag = null; const el = renderer.domElement;
-el.addEventListener('pointerdown', e => { if (S.cam === 'drv' || S.cam === 'top' || S.cam === 'side') { drag = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch, off: S.topOff, so: S.sideOff }; el.setPointerCapture(e.pointerId); } });
-el.addEventListener('pointermove', e => { if (!drag) return;
+const finger = new Map(); let spanne = 0; const abstand = () => { const [a, b] = [...finger.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+el.addEventListener('pointerdown', e => { finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (finger.size === 2) { drag = null; spanne = abstand(); return; } if (S.cam === 'drv' || S.cam === 'top' || S.cam === 'side') { drag = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch, off: S.topOff, so: S.sideOff }; el.setPointerCapture(e.pointerId); } });
+el.addEventListener('pointermove', e => { if (finger.has(e.pointerId)) finger.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (finger.size === 2) { const d = abstand(); zoom((spanne - d)*5); spanne = d; return; } if (!drag) return;
   if (S.cam === 'drv') { S.yaw = drag.yaw - (e.clientX - drag.x)*0.15; S.pitch = THREE.MathUtils.clamp(drag.pitch - (e.clientY - drag.y)*0.15, -60, 40); }
-  else if (S.cam === 'side') S.sideOff = THREE.MathUtils.clamp(drag.so - (e.clientX - drag.x)*S.sideW/innerWidth, -60, 400);
-  else S.topOff = THREE.MathUtils.clamp(drag.off + (e.clientY - drag.y)*S.topH/innerHeight, -40, 400); });
-el.addEventListener('pointerup', () => drag = null);
-el.addEventListener('wheel', e => { if (S.cam === 'drv') { camera.fov = THREE.MathUtils.clamp(camera.fov + e.deltaY*0.03, 15, 90); camera.updateProjectionMatrix(); }
-  if (S.cam === 'top') S.topH = THREE.MathUtils.clamp(S.topH*Math.exp(e.deltaY*0.001), 25, 450);
-  if (S.cam === 'side') S.sideW = THREE.MathUtils.clamp(S.sideW*Math.exp(e.deltaY*0.001), 20, 400); }, { passive: true });
+  else if (S.cam === 'side') S.sideOff = THREE.MathUtils.clamp(drag.so - (e.clientX - drag.x)*S.sideW/el.clientWidth, -60, 400);
+  else S.topOff = THREE.MathUtils.clamp(drag.off + (e.clientY - drag.y)*S.topH/el.clientHeight, -40, 400); });
+for (const t of ['pointerup', 'pointercancel']) el.addEventListener(t, e => { finger.delete(e.pointerId); drag = null; });
+function zoom(dy) { if (S.cam === 'drv') { camera.fov = THREE.MathUtils.clamp(camera.fov + dy*0.03, 15, 90); camera.updateProjectionMatrix(); }
+  if (S.cam === 'top') S.topH = THREE.MathUtils.clamp(S.topH*Math.exp(dy*0.001), 25, 450);
+  if (S.cam === 'side') S.sideW = THREE.MathUtils.clamp(S.sideW*Math.exp(dy*0.001), 20, 400); }
+el.addEventListener('wheel', e => zoom(e.deltaY), { passive: true });
 const chase = { p: V3(), l: V3(), init: false };
 function vehPose(sv = S.s) { const veh = cur().d.vehicle; at(sv, P_); const sig = Math.atan(P_.sl);
   return { p: pt(sv, lane(veh), 0, V3()), h: P_.h, sig, t: V3(P_.tx*Math.cos(sig), Math.sin(sig), P_.tz*Math.cos(sig)), V: VEHB[veh], veh }; }
@@ -997,7 +1049,7 @@ function setCam(reset) {
 }
 
 // ---------------- Schleife ----------------
-function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix();
+function resize() { const w = Math.max(1, $('view').clientWidth), h = Math.max(1, $('view').clientHeight); renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix();
   precipU.pxs.value = h*renderer.getPixelRatio()/Math.tan(camera.fov*D2R/2)/2; }
 addEventListener('resize', resize);
 let last = performance.now(), statT = 0, tAcc = 0;
