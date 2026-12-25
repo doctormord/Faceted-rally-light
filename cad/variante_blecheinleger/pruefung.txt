@@ -1,20 +1,21 @@
-a_rahmen             Körper 1 gültig True Vol   442.1 cm³  y -34.9..34.0
+a_rahmen             Körper 1 gültig True Vol   467.9 cm³  y -36.9..34.0
 a_niederhalter       Körper 1 gültig True Vol   354.2 cm³  y -26.5..46.0
 a_kern               Körper 1 gültig True Vol   106.7 cm³  y -31.9..21.0
 a_stempel            Körper 1 gültig True Vol   363.9 cm³  y -25.3..66.0
-a_messer             Körper 1 gültig True Vol     4.2 cm³  y -31.9..22.3
 A Kontur Kern, Stempel: [(-43.13, 43.13, -56.94, -1.2), (-43.13, 43.13, -56.94, -1.2)]
-A freier Durchlauf Kern + Stempel (mm³ im Weg): Rahmen 0.0  Messer 0.0  Niederhalter 0.0
+A freier Durchlauf Kern + Stempel (mm³ im Weg): Rahmen 0.0  Niederhalter 0.0
 A Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.169 / 0.184 / 0.199, kleinster 0.162 mm
 A Niederhalter/Rahmen am Ziehrand: Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.170 / 0.177 / 0.187, kleinster 0.163 mm
-b_matrize            Körper 1 gültig True Vol  1223.2 cm³  y -36.0..54.0
-b_niederhalter       Körper 1 gültig True Vol   511.5 cm³  y -26.5..66.0
-b_stempel            Körper 1 gültig True Vol   233.1 cm³  y -8.6..86.0
-b_schneidstempel     Körper 1 gültig True Vol   508.6 cm³  y -20.4..101.0
-b_messer             Körper 1 gültig True Vol     6.0 cm³  y -24.4..35.1
-B geschlossen (mm³): Stempel/Matrize 0.0  Stempel/Niederhalter 0.0  Niederhalter/Matrize 0.0  Schneidstempel/Stempel 0.0  Messer/Stempel 0.0  Messer/Schneidstempel 0.0
-B Stanzhub 3 / 5 mm: Schneidstempel+Messer gegen Matrize, Stempel [(0.0, 0.0, 0.0), (0.0, 0.0, 0.0)] | Stempel 40 mm offen 0.0
-B Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.167 / 0.177 / 0.187, kleinster 0.158 mm
+b_matrize            Körper 1 gültig True Vol  1300.5 cm³  y -40.0..54.0
+b_kern               Körper 1 gültig True Vol   124.1 cm³  y -35.0..21.0
+b_niederhalter       Körper 1 gültig True Vol   508.5 cm³  y -26.5..66.0
+b_stempel            Körper 1 gültig True Vol   253.9 cm³  y -8.6..86.0
+b_innenstempel       Körper 1 gültig True Vol   539.1 cm³  y -25.3..101.0
+B geschlossen (mm³): Stempel/Matrize 0.0  Stempel/Niederhalter 0.0  Niederhalter/Matrize 0.0 | Stempel 40 mm offen 0.0
+B Kontur Kern, Innenstempel: [(-43.43, 43.43, -57.24, -0.9), (-43.43, 43.43, -57.27, -0.9)]
+B freier Durchlauf Kern + Innenstempel (mm³ im Weg): Matrize 0.0  Stempel 0.0  Niederhalter 0.0
+B außen Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.167 / 0.177 / 0.187, kleinster 0.158 mm
+B innen Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.169 / 0.184 / 0.198, kleinster 0.163 mm
 schlitten_blech      Körper 1 gültig True Vol   106.6 cm³  y -31.9..20.9
 schlitten_lack       Körper 1 gültig True Vol   107.1 cm³  y -31.9..21.0
 reflektor_blech      Körper 1 gültig True Vol   271.7 cm³  y -51.0..41.5

@@ -598,3 +598,7 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Umgesetzt als Werkzeug A und B in `cad/variante_blecheinleger/` (Stand 2). Schnitt an flachen 0,5-mm-Stahlmessern, weil gedruckte Kanten 0,1 mm Alu nicht sauber trennen.
 - Außenfacetten auf 60 % Neigung und verschoben: größte Stufe der Schale 4,84 → 1,67 mm. Raytrace gegen v15b: Fern-Spitze 19,5 → 16,4 kcd/klm, Abblend 13,7 → 12,0, Seite ±30° 0,29 → 0,11, Blendpunkt 0,04 → 0,55 kcd/klm.
 - Dehnung bei freiem Nachfließen: 95 % unter 4,1 % (A) und 4,9 % (B), örtlich bis 10 und 12 %.
+
+### Nachtrag: Trennen ohne Stahlmesser (2026-12-25)
+
+- Nutzer: Stahlmesser sind nicht machbar, es muss mit gedruckten Teilen gehen. Stand 3: Blech wird beidseits geklemmt und über den 0,15-mm-Spalt abgerissen (5 mm Trennhub), Werkzeug B bekam dafür einen eigenen Kern. Dazu eine kleine ebene Trennprobe `p_*`. Ungetestet.

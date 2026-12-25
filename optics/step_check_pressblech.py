@@ -20,20 +20,21 @@ def feld(bereich):
     import blech_feld as BF; from scipy.interpolate import RectBivariateSpline
     d = BF.design(); x, z, Y = BF.feld(d, ext=4.0, bereich=bereich); return d, RectBivariateSpline(x, z, Y)
 def A():
-    P = {k: load('a_' + k) for k in ('rahmen', 'niederhalter', 'kern', 'stempel', 'messer')}; [info('a_' + k, s) for k, s in P.items()]; r, n, k, s, m = P.values()
-    # Kern und Stempel sind Prismen in Pressrichtung (Kontur 0,20 mm innerhalb der Schlittenkontur). Ein Klotz mit dieser Kontur, der frei durch Rahmen, Messer
+    P = {k: load('a_' + k) for k in ('rahmen', 'niederhalter', 'kern', 'stempel')}; [info('a_' + k, s) for k, s in P.items()]; r, n, k, s = P.values()
+    # Kern und Stempel sind Prismen in Pressrichtung (Kontur 0,20 mm innerhalb der Schlittenkontur). Ein Klotz mit dieser Kontur, der frei durch Rahmen
     # und Niederhalter läuft, deckt jede Hubstellung ab.
     b = [q.BoundingBox() for q in (k, s)]; print('A Kontur Kern, Stempel:', [(round(q.xmin, 2), round(q.xmax, 2), round(q.zmin, 2), round(q.zmax, 2)) for q in b]); q = b[1]
-    klotz = cq.Solid.makeBox(q.xmax - q.xmin + .1, 200, q.zmax - q.zmin + .1, cq.Vector(q.xmin - .05, -60, q.zmin - .05)); print('A freier Durchlauf Kern + Stempel (mm³ im Weg): Rahmen', vol(klotz, r), ' Messer', vol(klotz, m), ' Niederhalter', vol(klotz, n))
-    # Messer/Rahmen nicht als Boolesche Operation: beide liegen baugleich an derselben Ebene an (Tasche = Schnittlinie + Messerdicke)
+    klotz = cq.Solid.makeBox(q.xmax - q.xmin + .1, 200, q.zmax - q.zmin + .1, cq.Vector(q.xmin - .05, -60, q.zmin - .05)); print('A freier Durchlauf Kern + Stempel (mm³ im Weg): Rahmen', vol(klotz, r), ' Niederhalter', vol(klotz, n))
     import blech_feld as BF; from scipy.interpolate import RectBivariateSpline; dd = BF.design(); gx, gz, gy = BF.feld(dd, ext=14.0, bereich='block'); G = RectBivariateSpline(gx, gz, gy)
     d, F = feld('block'); rng = np.random.default_rng(1); print('A', spalt(k, s, F, rng.uniform(-42.5, 42.5, 2500), rng.uniform(-56.5, -1.8, 2500)))
     u = rng.uniform(0, 1, 1500); x, z = np.where(u < .5, -1, 1)*rng.uniform(45, 54, 1500), rng.uniform(-55, 8, 1500); print('A Niederhalter/Rahmen am Ziehrand:', spalt(r, n, lambda *a, **k: G(*a, **k), x, z))
 def B():
-    P = {k: load('b_' + k) for k in ('matrize', 'niederhalter', 'stempel', 'schneidstempel', 'messer')}; [info('b_' + k, s) for k, s in P.items()]; a, n, s, c, m = P.values()
-    print('B geschlossen (mm³): Stempel/Matrize', vol(s, a), ' Stempel/Niederhalter', vol(s, n), ' Niederhalter/Matrize', vol(n, a), ' Schneidstempel/Stempel', vol(c, s), ' Messer/Stempel', vol(m, s), ' Messer/Schneidstempel', vol(m, c))
-    print('B Stanzhub 3 / 5 mm: Schneidstempel+Messer gegen Matrize, Stempel', [(vol(up(c, -h), a) + vol(up(m, -h), a), vol(up(c, -h), s) + vol(up(m, -h), s), vol(up(c, -h), n)) for h in (3, 5)], '| Stempel 40 mm offen', vol(up(s, 40), n))
-    d, F = feld('schale'); rng = np.random.default_rng(1); x, z = rng.uniform(-64, 64, 6000), rng.uniform(-79, -1, 6000); q = ((x/64)**2 + (z/79)**2 < 1) & ~((abs(x) < 44.2) & (z > -58)); print('B', spalt(a, s, F, x[q], z[q]))
+    P = {k: load('b_' + k) for k in ('matrize', 'kern', 'niederhalter', 'stempel', 'innenstempel')}; [info('b_' + k, s) for k, s in P.items()]; a, k, n, s, c = P.values()
+    print('B geschlossen (mm³): Stempel/Matrize', vol(s, a), ' Stempel/Niederhalter', vol(s, n), ' Niederhalter/Matrize', vol(n, a), '| Stempel 40 mm offen', vol(up(s, 40), n)); q = c.BoundingBox(); w = k.BoundingBox()
+    print('B Kontur Kern, Innenstempel:', [(round(v.xmin, 2), round(v.xmax, 2), round(v.zmin, 2), round(v.zmax, 2)) for v in (w, q)])
+    klotz = cq.Solid.makeBox(q.xmax - q.xmin + .1, 260, q.zmax - q.zmin + .1, cq.Vector(q.xmin - .05, -60, q.zmin - .05)); print('B freier Durchlauf Kern + Innenstempel (mm³ im Weg): Matrize', vol(klotz, a), ' Stempel', vol(klotz, s), ' Niederhalter', vol(klotz, n))
+    d, F = feld('schale'); rng = np.random.default_rng(1); x, z = rng.uniform(-64, 64, 6000), rng.uniform(-79, -1, 6000); q = ((x/64)**2 + (z/79)**2 < 1) & ~((abs(x) < 44.2) & (z > -58)); print('B außen', spalt(a, s, F, x[q], z[q]))
+    print('B innen', spalt(k, c, F, rng.uniform(-42.5, 42.5, 2000), rng.uniform(-56.5, -1.8, 2000)))
 def T():
     N = ('schlitten_blech', 'schlitten_lack', 'reflektor_blech', 'reflektor_fest_blech'); P = {k: load(k) for k in N}; [info(k, s) for k, s in P.items()]
     alt = load('reflektor_koerper', VS); info('v15b Reflektor', alt); body, st = P['reflektor_blech'], load('schlittenstangen', VS); b = P['reflektor_fest_blech']; info('v15b fest', cq.importers.importStep(os.path.join(ROOT, 'cad/v15b_fest/reflektor_fest_ohne_block.step')).val())

@@ -1,7 +1,9 @@
 """Zwei Presswerkzeuge für den Blecheinleger (Alu weich 0,1 mm) samt Schlitten und Reflektor mit Blechsitz – Variante neben v15b.
-Werkzeug A (Schlitten): Rahmen mit Messern, Kern, Niederhalter, Stempel. Formen mit Kern auf 3-mm-Unterlagen, dann Unterlagen weg und Kern + Stempel durch den Rahmen drücken: Messer trennen.
-Werkzeug B (Außenteil): Matrize mit Schacht, Niederhalter, Stempel mit Schacht, Schneidstempel mit Messern: formen, dann Slot ausstanzen.
-Pressrichtung y. Aufruf: python3 step_build_pressblech.py [A] [B] [T]   (T = Lampenteile)
+Alles gedruckt, keine Messer. Getrennt wird durch Abreißen: Das Blech ist beidseits der Kante geklemmt, Kern + Stempel fahren HUB weiter als der Rahmen,
+das Blech muss sich über den schmalen Spalt um ein Vielfaches längen und reißt an der Kante.
+Werkzeug A (Schlitten): Rahmen, Kern, Niederhalter, Stempel. Werkzeug B (Außenteil): Matrize, Kern, Niederhalter, Stempel, Innenstempel.
+Formen mit Kern auf der Unterlage (HUB dick), dann das Werkzeug auf zwei Leisten umsetzen, bis der Kern frei hängt, und weiterdrücken. P = kleine ebene Trennprobe mit gleichem Spalt.
+Pressrichtung y. Aufruf: python3 step_build_pressblech.py [A] [B] [T] [P]   (T = Lampenteile)
 """
 import os, sys, json, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
@@ -13,15 +15,14 @@ from step_occ import *
 from config import *
 import blech_feld as BF
 
-OUT = os.environ.get('OUT', os.path.join(ROOT, 'cad/variante_blecheinleger/step')); DXF = os.path.join(os.path.dirname(OUT), 'dxf')
+OUT = os.environ.get('OUT', os.path.join(ROOT, 'cad/variante_blecheinleger/step'))
 T0 = time.time()
 def log(*a): print(f'[{time.time() - T0:5.1f} s]', *a, flush=True)
 
 RAND, KRAGEN = 12.0, 14.0                   # Ziehrand, Schraubkragen
-HUB = 3.0                                   # Trennhub
-MESSER = 0.5                                # Messerdicke (Federstahl oder Edelstahl, lasergeschnitten)
+HUB = 5.0                                   # Trennhub
 SCHNITT_A, SCHNITT_B = -0.05, 0.25          # Schnittlinie gegen die Schlittenkontur: Schlittenblech knapp innen, Slot im Außenteil wie der Schacht
-LUFT = 0.15                                 # Kern/Stempel gegen Messer, Schneidstempel im Schacht
+LUFT = 0.15                                 # Trennspalt je Seite zwischen Kern/Stempel und Rahmenkante
 SP_ST = 0.25                                # Stempel im Niederhalter
 NH, UEBER = 12.0, 20.0                      # Niederhalter über der Rahmenschulter, Stempelüberstand
 KAPPE_A, KAPPE_B = 34.0, 54.0
@@ -55,51 +56,37 @@ def ausgabe(parts):
         s = s.Solids()[0] if len(s.Solids()) == 1 else s; cq.exporters.export(cq.Workplane().add(s), f'{OUT}/{n}.step'); b = s.BoundingBox()
         log(f'{n:20s} Körper {len(s.Solids())} gültig {s.isValid()} Vol {s.Volume()/1000:6.1f} cm³  {b.xlen:.1f} x {b.ylen:.1f} x {b.zlen:.1f} mm')
 
-def messer_dxf(name, F, o, r, tief, zacken):
-    """Vier flache Messer an der Schlittenkontur + o; Oberkante folgt der Fläche (A) bzw. Unterkante mit Sägezähnen (B)."""
-    import ezdxf
-    os.makedirs(DXF, exist_ok=True); doc = ezdxf.new(units=4); m = doc.modelspace(); oy = 0.0; sp = F.spline(r)
-    for nm, a0, a1, f in (('links/rechts (2x)', Z0 - o, Z1 + o, lambda u: sp(X1 + o, u)[0]), ('unten', X0 - o, X1 + o, lambda u: sp(u, Z0 - o)[:, 0]), ('oben', X0 - o, X1 + o, lambda u: sp(u, Z1 + o)[:, 0])):
-        for k in range(2 if '2x' in nm else 1):
-            u = np.linspace(a0, a1, int((a1 - a0)/0.1) + 1); y = f(u)
-            if zacken: y = y + 0.75*(1 - np.abs(((u - a0)/3.0) % 1 - 0.5)*4); grund = y.max() + tief
-            else: grund = y.min() - tief
-            P = [(a - a0, b - min(grund, y.min()) + oy) for a, b in zip(u, y)]; gy = grund - min(grund, y.min()) + oy
-            m.add_lwpolyline(P + [(a1 - a0, gy), (0, gy)], close=True); oy += np.ptp(np.r_[y, grund]) + 5
-    doc.saveas(f'{DXF}/{name}.dxf')
-
 def bau_A():
     x, z, Y = BF.feld(d, g=g, ext=RAND + KRAGEN + 3, bereich='block'); F = Feld(x, z, Y); log('A: Feld')
     ax0, ax1, az0, az1 = X0 - RAND - KRAGEN, X1 + RAND + KRAGEN, Z0 - RAND - KRAGEN, Z1 + RAND + KRAGEN; yb = y_bk - HUB     # Rahmen steht unten HUB tiefer als der Kern
     pos = [(s*(ax1 - 7), q) for s in (-1, 1) for q in (az0 + 7, (az0 + az1)/2, az1 - 7)] + [(0, az0 + 7), (0, az1 - 7)]
     ganz = box(ax0, ax1, yb, 140, az0, az1); schl = lambda k: box(ax0, ax1, yb - 1, k, az0, az1); lo = loecher(pos, yb - 1, 150)
-    rahmen = teil(ganz, F.flaeche(SITZ, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, .6), False).intersect(schl(KAPPE_A)).cut(blk(SCHNITT_A + MESSER, yb - 1, 90)).cut(lo); log('A: Rahmen')
+    rahmen = teil(ganz, F.flaeche(SITZ, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, .6), False).intersect(schl(KAPPE_A)).cut(blk(SCHNITT_A, yb - 1, 90)).cut(lo); log('A: Rahmen')
     auf = teil(ganz, F.flaeche(STEMP, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, .6), False).intersect(schl(KAPPE_A + STEMP - SITZ)); yt = KAPPE_A + NH
     nh = box(ax0, ax1, yb, yt, az0, az1).cut(auf).cut(blk(SCHNITT_A - LUFT + SP_ST, yb - 1, 90)).cut(lo); log('A: Niederhalter')
     k = SCHNITT_A - LUFT; fl = lambda r: F.flaeche(r, X0 - 1, X1 + 1, Z0 - 1, Z1 + 1, .35)
     kern = teil(blk(k, y_bk, 60), fl(SITZ), False); st = teil(blk(k, y_bk, yt + UEBER), fl(STEMP), True)
     st = st.cut(fuse([ycyl(s*25, S.zc, yt + UEBER - INSERT_L, yt + UEBER + 1, INSERT_D) for s in (-1, 1)])); log('A: Kern, Stempel')
-    # Messer als Körper (für Ansicht und Prüfung)
-    ring = blk(SCHNITT_A + MESSER, y_bk, 60).cut(blk(SCHNITT_A, y_bk - 1, 61)); mes = teil(ring, F.flaeche(SITZ, X0 - 2, X1 + 2, Z0 - 2, Z1 + 2, .35), False)
-    messer_dxf('messer_A_0.5mm', F, SCHNITT_A, SITZ, 12.0, False)
-    ausgabe(dict(a_rahmen=rahmen, a_niederhalter=nh, a_kern=kern, a_stempel=st, a_messer=mes))
+    ausgabe(dict(a_rahmen=rahmen, a_niederhalter=nh, a_kern=kern, a_stempel=st))
 
 def bau_B():
     x, z, Y = BF.feld(d, g=g, ext=RAND + KRAGEN + 3); F = Feld(x, z, Y); log('B: Feld')
-    ax0, ax1, az0, az1 = -R - RAND - KRAGEN, R + RAND + KRAGEN, -RZ - RAND - KRAGEN, RAND + KRAGEN; yb = -36.0; h = .5
+    ax0, ax1, az0, az1 = -R - RAND - KRAGEN, R + RAND + KRAGEN, -RZ - RAND - KRAGEN, RAND + KRAGEN; yk = -35.0; yb = yk - HUB; h = .5
     pos = [(s*(ax1 - 7), q) for s in (-1, 1) for q in (-45, az1 - 7)] + [(s*62, az0 + 10) for s in (-1, 1)] + [(0, az0 + 7), (0, az1 - 7)]
     ganz = box(ax0, ax1, yb, 190, az0, az1); schl = lambda k: box(ax0, ax1, yb - 1, k, az0, az1); lo = loecher(pos, yb - 1, 200)
-    mat = teil(ganz, F.flaeche(SITZ, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False).intersect(schl(KAPPE_B)).cut(blk(SCHNITT_B + LUFT, yb - 1, 90)).cut(lo); log('B: Matrize')
+    mat = teil(ganz, F.flaeche(SITZ, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False).intersect(schl(KAPPE_B)).cut(blk(SCHNITT_B, yb - 1, 90)).cut(lo); log('B: Matrize')
     auf = teil(ganz, F.flaeche(STEMP, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False); yt = KAPPE_B + NH
     nh = box(ax0, ax1, yb, yt, az0, az1).cut(auf.intersect(schl(KAPPE_B + STEMP - SITZ))).cut(D_prisma(SP_ST, yb - 1, 90)).cut(lo); log('B: Niederhalter')
-    st = D_prisma(-0.1, yb, yt + UEBER).cut(auf).cut(blk(SCHNITT_B + LUFT, yb - 1, 150)).cut(box(X0 - SCHNITT_B - LUFT, X1 + SCHNITT_B + LUFT, yb - 1, 150, -10, 2))      # oben offen, sonst bliebe ein 0,6-mm-Steg
+    st = D_prisma(-0.1, yb, yt + UEBER).cut(auf).cut(blk(SCHNITT_B + .05, yb - 1, 150)).cut(box(X0 - SCHNITT_B - .05, X1 + SCHNITT_B + .05, yb - 1, 150, -10, 2))      # oben offen, sonst bliebe ein 0,6-mm-Steg
     st = max(st.Solids(), key=lambda s: s.Volume()); st = st.cut(fuse([ycyl(s*54, -12, yt + UEBER - INSERT_L, yt + UEBER + 1, INSERT_D) for s in (-1, 1)])); log('B: Stempel')
-    # Schneidstempel: glatter Klotz, Messer rundum außen bündig; endet geformt 1 mm über dem Blech, fährt dann HUB + 2 mm durch
-    P = F.spline(0.0); top = yt + UEBER + 15.0; klotz = blk(SCHNITT_B - MESSER, yb, top); sf = teil(klotz, F.flaeche(5.0, X0 - 2, X1 + 2, Z0 - 2, Z1 + 2, .6), True)
-    ring = blk(SCHNITT_B, yb, top).cut(blk(SCHNITT_B - MESSER, yb - 1, top + 1)); mes = teil(ring, F.flaeche(1.0, X0 - 2, X1 + 2, Z0 - 2, Z1 + 2, .35), True).intersect(box(-99, 99, yb, float(P(np.linspace(X0, X1, 50), np.linspace(Z0, Z1, 50)).max()) + 14, -99, 9))
-    kopf = blk(SCHNITT_B, float(P(np.linspace(X0, X1, 50), np.linspace(Z0, Z1, 50)).max()) + 14, top)
-    messer_dxf('messer_B_0.5mm', F, SCHNITT_B, 1.0, 12.0, True)
-    ausgabe(dict(b_matrize=mat, b_niederhalter=nh, b_stempel=st, b_schneidstempel=fuse([sf, kopf]), b_messer=mes))
+    k = SCHNITT_B - LUFT; fl = lambda r: F.flaeche(r, X0 - 1, X1 + 1, Z0 - 1, Z1 + 1, .35); top = yt + UEBER + 15.0
+    kern = teil(blk(k, yk, 60), fl(SITZ), False); inn = teil(blk(k, yk, top), fl(STEMP), True); log('B: Kern, Innenstempel')
+    ausgabe(dict(b_matrize=mat, b_kern=kern, b_niederhalter=nh, b_stempel=st, b_innenstempel=inn))
+
+def bau_P():
+    """Ebene Trennprobe 40 x 40 mm mit dem Spalt und Hub der großen Werkzeuge"""
+    q = lambda a, y0, y1: box(-a, a, y0, y1, -a, a); lo = loecher([(sx*31, sz*31) for sx in (-1, 1) for sz in (-1, 1)], -50, 50); u = BF.T_BLECH + BF.T_FOLIE
+    ausgabe(dict(p_rahmen=q(40, -15, 0).cut(q(20, -16, 1)).cut(lo), p_kern=q(20 - LUFT, -15 + HUB, 0), p_niederhalter=q(40, u, 10).cut(q(20 - LUFT + SP_ST, -1, 11)).cut(lo), p_stempel=q(20 - LUFT, u, 35), p_unterlage=q(19, -15, -15 + HUB), ab_unterlage=box(-42, 42, -40, -40 + HUB, -56, -2)))
 
 def bau_T():
     x, z, Y = BF.feld(d, g=g, ext=6.0); F = Feld(x, z, Y); log('Lampenteile: Feld')
@@ -121,4 +108,4 @@ def bau_T():
     ausgabe(parts)
 
 if __name__ == '__main__':
-    for k in (sys.argv[1:] or ['A', 'B', 'T']): {'A': bau_A, 'B': bau_B, 'T': bau_T}[k]()
+    for k in (sys.argv[1:] or ['A', 'B', 'T', 'P']): {'A': bau_A, 'B': bau_B, 'T': bau_T, 'P': bau_P}[k]()
