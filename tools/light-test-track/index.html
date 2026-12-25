@@ -74,7 +74,23 @@ h1,h2{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
 #panel.hide{transform:translateX(100%)}
 #tog{background:var(--acc);color:#04121f;border:0;border-radius:22px;height:44px;padding:0 18px;font:600 15px "Space Grotesk",sans-serif;cursor:pointer}
 #panel h2{font-size:13px;color:var(--mute);font-weight:500;margin:16px 0 6px;letter-spacing:.02em}
-#panel h2:first-child{margin-top:0}
+#panel section:first-of-type h2{margin-top:0}
+#reiter,#platz,#liste{display:none}
+/* Lampenauswahl für Finger: ersetzt die bildschirmfüllende Auswahlliste von Android */
+@media (pointer:coarse),(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape){
+#panel #ab,#panel #swap,#panel #hbSeg{display:none!important}
+#panel section[data-r=lampe].da{display:flex;flex-direction:column}#lampNote{order:9;margin-top:12px}
+#platz{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;top:0;z-index:2;background:#0c1118;padding:8px 0}
+#platz button,#liste button{display:grid;align-content:center;gap:1px;text-align:left;background:#141b24;color:var(--ink);border:1px solid var(--line);border-radius:9px;font:500 13.5px/1.2 Inter,sans-serif;white-space:nowrap;padding:5px 9px;min-height:46px;position:relative}
+#platz button{grid-template-columns:auto 1fr;column-gap:7px;align-items:center}
+#platz i{grid-row:1/3;font:600 17px Inter,sans-serif;color:var(--mute)}
+#platz small,#liste small{font-size:11px;font-weight:400;color:var(--mute)}
+#platz [aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:#14283a}#platz [aria-pressed=true] i{color:var(--acc)}
+#liste{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#liste h3{grid-column:1/-1;font:500 12px Inter,sans-serif;color:var(--mute);margin:8px 0 0}
+#liste [aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#04121f}#liste [aria-pressed=true] small{color:#04304f}
+#liste button[data-p]{padding-right:26px}#liste button[data-p]::after{content:attr(data-p);position:absolute;right:9px;top:50%;transform:translateY(-50%);font-weight:600;opacity:.75}
+}
 label.row{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:6px 0 10px;font-size:14px}
 label.row output{color:var(--acc);font-variant-numeric:tabular-nums}
 input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--acc);height:28px}
@@ -84,7 +100,7 @@ select{width:100%;font:15px Inter,sans-serif;background:#141b24;color:var(--ink)
 .seg button[aria-pressed=true]{background:var(--acc);color:#04121f;border-color:var(--acc)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .chk{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px;min-height:32px}
-.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.chk input{flex:none;width:20px;height:20px;accent-color:var(--acc)}
 .note{font-size:12.5px;color:var(--mute);margin:2px 0 6px}
 #ab{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center}
 #ab span{font:600 15px "Space Grotesk",sans-serif;color:var(--mute)}
@@ -98,24 +114,34 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 #view,#vig{inset:0 var(--pr) var(--pb) 0}
 #kn{right:calc(var(--pr) + 12px);bottom:calc(var(--pb) + 12px)}
 #kn button{height:42px;padding:0 14px;font-size:14px}
-#swap2{display:block;background:#141b24;color:var(--ink);border:1px solid var(--acc);border-radius:22px;font:600 14px "Space Grotesk",sans-serif}
+#swap2{display:block;background:#141b24;color:var(--ink);border:1px solid var(--acc);border-radius:22px;font:600 14px Inter,sans-serif}
 #hud{left:calc(var(--l) + 10px);top:calc(var(--o) + 6px);right:calc(var(--pr) + var(--r) + 10px);max-width:none}
-#hud h1{display:none}#lampName{margin:0;font-size:13.5px}
+#hud h1{display:none}#lampName{margin:0;font:600 13.5px Inter,sans-serif}
 #stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:5px}
-#stats div{padding:3px 6px;font-size:10.5px;line-height:1.2;display:flex;flex-direction:column;justify-content:space-between}#stats b{font-size:14.5px}
+#stats div{padding:3px 7px;font-size:11px;line-height:1.2;white-space:nowrap}#stats b{font:600 14.5px/1.2 Inter,sans-serif}
 #hint{left:calc(var(--l) + 10px);right:calc(var(--pr) + 235px);bottom:calc(var(--pb) + 10px);font-size:10.5px;line-height:1.25}
 #fcLeg{left:calc(var(--l) + 10px)!important;bottom:calc(var(--pb) + 62px)!important}
 #panel{padding:12px calc(var(--r) + 14px) calc(var(--u) + 20px) 14px}
 .seg button,.btn{min-height:42px;line-height:1.15}
 .chk{min-height:38px}input[type=range]{height:32px}
 .maus{display:none}
+#panel{padding-top:0!important}#panel h2{display:none}
+#panel section{display:none;padding-top:8px}#panel section.da{display:block}#panel section[data-r=lampe]{padding-top:0}
+#reiter{display:grid;grid-template-columns:repeat(5,1fr);position:sticky;top:0;z-index:3;margin:0 -14px;padding:0 6px;background:#0c1118;border-bottom:1px solid var(--line)}
+#reiter button{height:42px;padding:0 3px;background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:500 13.5px Inter,sans-serif}
+#reiter button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+#platz{top:43px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}#weather{grid-template-columns:repeat(4,1fr)}#aim{grid-template-columns:1fr 1fr}
+.seg button{font-size:13.5px;padding:4px 5px}
+body.offen #hint{display:none}
 }
 @media (max-width:700px) and (orientation:portrait){#panel{width:100%;top:auto;height:52%;border-left:0;border-top:1px solid var(--line)}#panel.hide{transform:translateY(100%)}body.offen{--pb:52%}}
 @media (max-height:500px) and (orientation:landscape){#panel{width:calc(310px + var(--r))}body.offen{--pr:calc(310px + var(--r))}body:not(.offen) #stats{grid-template-columns:repeat(6,1fr)}}
 </style>
 <div id="kn"><button id="swap2" aria-label="Lampe A/B wechseln">A ⇄ B</button><button id="tog" aria-controls="panel">Einstellungen</button></div>
 <aside id="panel" aria-label="Einstellungen">
-  <h2>Szene</h2>
+  <div id="reiter" role="tablist"><button data-r="lampe">Lampe</button><button data-r="szene">Szene</button><button data-r="montage">Montage</button><button data-r="ansicht">Ansicht</button><button data-r="licht">Licht</button></div>
+  <section data-r="szene"><h2>Szene</h2>
   <div class="seg" id="world">
     <button data-v="land" aria-pressed="true">Landstraße</button><button data-v="city" aria-pressed="false">Stadt</button><button data-v="trail" aria-pressed="false">Waldtrail</button>
   </div>
@@ -125,23 +151,25 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   </div>
   <label class="chk" id="streetRow"><input type="checkbox" id="street" checked> Straßenbeleuchtung (≈ 10 lx)</label>
 
-  <h2>Lampe</h2>
+  </section><section data-r="lampe"><h2>Lampe</h2>
+  <div id="platz"></div>
   <div id="ab">
     <span>A</span><select id="selA" aria-label="Lampe A"></select>
     <span>B</span><select id="selB" aria-label="Lampe B"></select>
   </div>
   <button class="btn" id="swap">A ⇄ B wechseln<span class="maus"> (Leertaste)</span></button>
-  <div class="seg" id="mountSeg"><button data-v="bike" aria-pressed="true">Fahrrad (1×)</button><button data-v="rally" aria-pressed="false">Pkw: 2× Mitte (Rallye)</button><button data-v="roof" aria-pressed="false">SUV: 2× Dach</button></div>
-  <div class="seg" id="hbSeg"><button data-v="own" aria-pressed="true">Eigenbau: Abblendlicht</button><button data-v="own_hb" aria-pressed="false">Eigenbau: Fernlicht (Block zurück)</button></div>
+  <div class="seg" id="hbSeg"><button data-v="own" aria-pressed="true"><span class="maus">Eigenbau: </span>Abblendlicht</button><button data-v="own_hb" aria-pressed="false"><span class="maus">Eigenbau: </span>Fernlicht<span class="maus"> (Block zurück)</span></button></div>
   <p class="note" id="lampNote"></p>
   <label class="row" id="fluxRow">Lichtstrom der LED <output id="fluxO"></output>
     <input type="range" id="flux" min="500" max="20000" step="100" value="3000"></label>
+  <div id="liste"></div>
 
-  <h2>Montage</h2>
+  </section><section data-r="montage"><h2>Montage</h2>
+  <div class="seg" id="mountSeg"><button data-v="bike" aria-pressed="true">Fahrrad (1×)</button><button data-v="rally" aria-pressed="false">Pkw: 2× Mitte (Rallye)</button><button data-v="roof" aria-pressed="false">SUV: 2× Dach</button></div>
   <label class="row">Montagehöhe <output id="hO"></output>
     <input type="range" id="h" min="0.3" max="1.6" step="0.01" value="1.0"></label>
   <div class="seg" id="aim">
-    <button data-v="cut" aria-pressed="true">Grenze: Boden in 100 m</button>
+    <button data-v="cut" aria-pressed="true">Grenze: Boden in 100&nbsp;m</button>
     <button data-v="stvzo" aria-pressed="false">StVZO: Mitte auf 10 m</button>
     <button data-v="hb" aria-pressed="false">Hochgekippt</button>
     <button data-v="man" aria-pressed="false">Manuell</button>
@@ -149,7 +177,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <label class="row">Neigung (negativ = nach unten) <output id="tO"></output>
     <input type="range" id="tilt" min="-8" max="10" step="0.05" value="-0.57"></label>
 
-  <h2>Ansicht</h2>
+  </section><section data-r="ansicht"><h2>Ansicht</h2>
   <div class="seg" id="cam">
     <button data-v="drv" aria-pressed="true">Fahrer</button>
     <button data-v="chase" aria-pressed="false">Verfolger</button>
@@ -164,12 +192,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   <label class="row">Geschwindigkeit <output id="vO"></output>
     <input type="range" id="speed" min="0" max="100" step="1" value="0"></label>
   <label class="chk"><input type="checkbox" id="iso"> Isolux (1/2/5/10/20/50 lx)</label>
-  <div class="seg" id="isoMode"><button data-v="0" aria-pressed="true">Boden (waagerecht)</button><button data-v="1" aria-pressed="false">Hindernis 0,5 m (senkrecht)</button><button data-v="2" aria-pressed="false">Falschfarben (Boden)</button></div>
+  <div class="seg" id="isoMode"><button data-v="0" aria-pressed="true">Boden (waagerecht)</button><button data-v="1" aria-pressed="false">Hindernis 0,5&nbsp;m (senkrecht)</button><button data-v="2" aria-pressed="false">Falschfarben (Boden)</button></div>
   <p class="note">Boden: Licht fällt streifend auf den Belag, E = I·h/d³ – wird kaum länger. Hindernis: senkrechte Fläche 0,5 m über dem Boden, E = I/d² – so wirkt die Keule auf Personen und Wild.</p>
   <label class="chk"><input type="checkbox" id="peds" checked> Personen und Gegenverkehr</label>
   <label class="chk"><input type="checkbox" id="shad" checked> Schatten</label>
 
-  <h2>Licht und Bild</h2>
+  </section><section data-r="licht"><h2>Licht und Bild</h2>
   <div class="seg" id="presets">
     <button data-e="-18">Nacht</button><button data-e="-4">Dämmerung</button><button data-e="35">Tag</button>
   </div>
@@ -184,7 +212,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <input type="range" id="hdr" min="0.4" max="1" step="0.01" value="0.75"></label>
   <label class="row">Bloom <output id="bloomO"></output>
     <input type="range" id="bloom" min="0" max="0.1" step="0.005" value="0.05"></label>
-  <p class="note">Eigenbau: Raytrace-Simulation des aktuellen Reflektors, leicht geglättet (σ 0,3° vertikal, 1,2° horizontal). Vergleichslampen: Näherungen aus Herstellerangaben (lx auf 10 m), Lichtbild-Fotos und typischen ECE-Werten, keine Messdaten. Rückstrahler und Schilder leuchten mit ihrer Rückstrahlwirkung aus der Beleuchtungsstärke der Lampe. Straßenbeleuchtung ist als gleichmäßige Grundhelligkeit genähert.</p>
+  <p class="note">Eigenbau: Raytrace-Simulation des aktuellen Reflektors, leicht geglättet (σ 0,3° vertikal, 1,2° horizontal). Vergleichslampen: Näherungen aus Herstellerangaben (lx auf 10 m), Lichtbild-Fotos und typischen ECE-Werten, keine Messdaten. Rückstrahler und Schilder leuchten mit ihrer Rückstrahlwirkung aus der Beleuchtungsstärke der Lampe. Straßenbeleuchtung ist als gleichmäßige Grundhelligkeit genähert.</p></section>
 </aside>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
@@ -198,6 +226,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 {
 const $ = id => document.getElementById(id);
+const HANDY = matchMedia('(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape)');
 const D2R = Math.PI/180, R2D = 180/Math.PI, DS = 0.5, CHUNK = 120;
 const CCT = { own: [1, 0.98, 1.0], led: [1, 0.97, 0.95], halogen: [1, 0.80, 0.58] };
 const VEHB = { bike: { eye: 1.68, lamp: 0.55, back: 0.15 }, moped: { eye: 1.45, lamp: 0.75, back: 0.2 }, car: { eye: 1.2, lamp: 2.1, back: -0.2, eyeX: -0.35 }, suv: { eye: 1.55, lamp: 1.05, back: -0.2, eyeX: -0.35 } };
@@ -677,7 +706,7 @@ function buildWorld(name) {
   scene.add(W.group);
   W.iso = new THREE.Mesh(W.isoGeo || flatIsoGeo, isoMat); W.iso.renderOrder = 2; W.iso.frustumCulled = false; W.iso.userData.follow = !W.isoGeo; W.group.add(W.iso);
   W.peds.visible = S.peds; oncoming.visible = S.peds && !W.noOnc;
-  $('start').innerHTML = W.starts.map(([t, s]) => `<button data-s="${s}">Start: ${t}</button>`).join(''); tastenNeu();
+  $('start').innerHTML = W.starts.map(([t, s]) => `<button data-s="${s}"><span class="maus">Start: </span>${t}</button>`).join(''); tastenNeu();
   $('streetRow').style.display = name === 'city' ? '' : 'none';
   S.s = W.starts[0][1]; onc.s = S.s + 400; applyWeather(); environment(); setCam(true);
 }
@@ -898,9 +927,9 @@ function stats() {
     if (E >= 1) r1 = d; if (E >= 3) r3 = d; }
   const glare = irr(pt(pose.sl + GLARE_D, W.onc, 1.1), pose), ped = irr(pt(pose.sl + 100, pose.ln, 1.0), pose);
   const n = pose.units.length;
-  const items = [['Lichtstärke max.', `${(I0/1000).toFixed(I0 < 10000 ? 1 : 0)} kcd${n > 1 ? ' ×2' : ''}`], ['auf 10 m (Wand)', `${Math.round(I0/100)} lx`],
-    ['Boden ≥ 3 lx bis', `${Math.round(r3)} m`], ['Boden ≥ 1 lx bis', `${Math.round(r1)} m`], ['Person in 100 m (1 m Höhe)', `${ped < 1 ? ped.toFixed(2) : ped.toFixed(1)} lx`],
-    [`Blendung Gegenverkehr ${GLARE_D} m`, `${glare < 0.1 ? glare.toFixed(3) : glare.toFixed(2)} lx`, glare > 0.28]];
+  const kurz = HANDY.matches, items = [[kurz ? 'Lichtstärke' : 'Lichtstärke max.', `${(I0/1000).toFixed(I0 < 10000 ? 1 : 0)} kcd${n > 1 ? ' ×2' : ''}`], [kurz ? 'auf 10 m' : 'auf 10 m (Wand)', `${Math.round(I0/100)} lx`],
+    [kurz ? '≥ 3 lx bis' : 'Boden ≥ 3 lx bis', `${Math.round(r3)} m`], [kurz ? '≥ 1 lx bis' : 'Boden ≥ 1 lx bis', `${Math.round(r1)} m`], [kurz ? 'Person 100 m' : 'Person in 100 m (1 m Höhe)', `${ped < 1 ? ped.toFixed(2) : ped.toFixed(1)} lx`],
+    [kurz ? `Blendung ${GLARE_D} m` : `Blendung Gegenverkehr ${GLARE_D} m`, `${glare < 0.1 ? glare.toFixed(3) : glare.toFixed(2)} lx`, glare > 0.28]];
   $('stats').innerHTML = items.map(([k, v, bad]) => `<div class="${bad ? 'bad' : ''}">${k}<b>${v}</b></div>`).join('');
 }
 
@@ -940,7 +969,7 @@ function applyLamp() {
   const L = cur(), d = L.d; const map = spotMap(L);
   spots.forEach((s, i) => { s.map = map; s.color.setRGB(...L.cct); s.userData.on = i < d.units.length; });
   LU.tbl.value = tableTex(L); LU.g0.value.set(d.h0, d.dh, d.v0, d.dv); LU.g1.value.set(d.nh, d.nv); LU.n.value = d.units.length;
-  $('lampName').textContent = `${S.active.toUpperCase()}: ${d.name}`; $('lampNote').textContent = d.note;
+  $('lampName').textContent = `${S.active.toUpperCase()}: ${HANDY.matches ? kurzname(d).join(' · ') : d.name}`; $('lampNote').textContent = d.note;
   $('fluxRow').style.display = d.cdPerKlm ? '' : 'none';
   if (S.aim !== 'man') aim(); syncUI(); stats();
 }
@@ -951,6 +980,19 @@ function setLampHeightPreset() { const d = cur().d; S.h = d.vehicle === 'bike' ?
 function fill(sel, val) { sel.innerHTML = ''; let g = null, og;
   for (const id of ORDER) { const d = LAMPS[id].d; if (d.group !== g) { og = document.createElement('optgroup'); og.label = g = d.group; sel.appendChild(og); }
     const o = document.createElement('option'); o.value = id; o.textContent = d.name; og.appendChild(o); } sel.value = val; }
+// Kurzer Name und Zusatz je Lampe für die Auswahl auf dem Handy
+const KURZ = { own: ['Eigenbau v14', 'Abblendlicht, alt'], own_hb: ['Eigenbau v14', 'Fernlicht, alt'], own15: ['Eigenbau v15b', 'Abblendlicht'], own15_hb: ['Eigenbau v15b', 'Fernlicht'],
+  m99mini: ['M99 Mini Pure', 'Abblendlicht, 150 lx'], m99pro_hb: ['M99 Mini Pro', 'Fernlicht, 270 lx'], iqxl: ['B&M IQ-XL', '300 lx'], iqx: ['B&M IQ-X E', '150 lx'], iqxs: ['B&M IQ-XS', '80 lx'], eyc: ['B&M Eyc', '50 lx'], dopp: ['B&M Dopp', '35 lx'],
+  stvzo_min: ['StVZO-Minimum', '10 lx'], torch: ['Akku-Rundstrahler', 'rund, ca. 1000 lm'], moped: ['Moped/Roller', 'Abblendlicht'], h7lb: ['H7-Halogen', 'Abblendlicht'], ledlb: ['LED', 'Abblendlicht'], h7hb: ['H7-Halogen', 'Fernlicht'] };
+const kurzname = d => KURZ[d.id] || [d.name, d.group];
+const zeilen = d => { const [n, z] = kurzname(d).map(t => t.replace('&', '&amp;')); return `<span>${n}</span><small>${z}</small>`; };
+function lampenwahl() {
+  if (!$('liste').firstChild) { let g = null, h = ''; const erst = id => id.startsWith('own15') ? 0 : 1;   // aktueller Stand zuerst
+    for (const id of [...ORDER].sort((a, b) => LAMPS[a].d.group === 'Eigenbau' && LAMPS[b].d.group === 'Eigenbau' ? erst(a) - erst(b) : 0)) { const d = LAMPS[id].d; if (d.group !== g) h += `<h3>${g = d.group}</h3>`; h += `<button data-v="${id}">${zeilen(d)}</button>`; }
+    $('liste').innerHTML = h; $('platz').innerHTML = '<button data-v="a"></button><button data-v="b"></button>'; tastenNeu(); }
+  $('platz').querySelectorAll('button').forEach(b => { const k = b.dataset.v, h = `<i>${k.toUpperCase()}</i>${zeilen(LAMPS[S[k]].d)}`; if (b.dataset.l !== S[k]) { b.innerHTML = h; b.dataset.l = S[k]; } b.setAttribute('aria-pressed', String(k === S.active)); });
+  $('liste').querySelectorAll('button').forEach(b => { const id = b.dataset.v, p = (id === S.a ? 'A' : '') + (id === S.b ? 'B' : ''); b.setAttribute('aria-pressed', String(id === S[S.active])); if (p) b.dataset.p = p; else delete b.dataset.p; });
+}
 const HINTS = { drv: 'Ziehen: umsehen · Mausrad: Zoom · Leertaste: Lampe A/B', chase: 'Verfolgerkamera · Leertaste: Lampe A/B', free: 'Ziehen: drehen · Rechtsklick/zwei Finger: verschieben · Mausrad: Zoom', top: 'Draufsicht ohne Baumkronen · Ziehen: entlang der Strecke · Mausrad: Höhe', side: 'Seitenansicht als Schnitt ±4 m um die Fahrspur, Höhe überhöht · Ziehen: verschieben · Mausrad: Ausschnitt' };
 if (matchMedia('(pointer:coarse)').matches) for (const k in HINTS) HINTS[k] = HINTS[k].replace(' · Leertaste: Lampe A/B', '').replace('Rechtsklick/zwei Finger: verschieben · Mausrad: Zoom', 'zwei Finger: Zoom, verschieben').replace('Mausrad', 'zwei Finger');
 function syncUI() {
@@ -963,7 +1005,7 @@ function syncUI() {
   $('isoMode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === S.isoMode)));
   $('iso').checked = S.iso; $('luxAir').checked = S.luxAir; $('fcLeg').style.display = (S.iso && S.isoMode === 2) || (S.luxAir && S.cam === 'side') ? 'block' : 'none'; $('hint').textContent = HINTS[S.cam]; $('lobe').checked = S.lobe;
   $('exag').value = S.exag; $('exagO').textContent = `×${f(S.exag, 1)}`; $('exagRow').style.display = S.cam === 'side' ? '' : 'none';
-  const ci = S[S.active]; $('hbSeg').style.display = ci.startsWith('own') ? '' : 'none'; $('mountSeg').style.display = ci.startsWith('own') ? '' : 'none';
+  lampenwahl(); const ci = S[S.active]; $('hbSeg').style.display = ci.startsWith('own') ? '' : 'none'; $('mountSeg').style.display = ci.startsWith('own') ? '' : 'none';
   $('mountSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === S.mount)));
   const base = ci.replace(/_hb$/, ''), hbB = $('hbSeg').querySelectorAll('button'); hbB[0].dataset.v = base; hbB[1].dataset.v = base + '_hb';
   hbB.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === ci)));
@@ -976,6 +1018,10 @@ on('selA', 'change', e => { S.a = e.target.value; if (S.active === 'a') { setLam
 on('selB', 'change', e => { S.b = e.target.value; if (S.active === 'b') { setLampHeightPreset(); applyLamp(); } });
 function swap() { S.active = S.active === 'a' ? 'b' : 'a'; setLampHeightPreset(); applyLamp(); }
 on('swap', 'click', swap); on('swap2', 'click', swap);
+segClick('platz', b => { if (b.dataset.v !== S.active) swap(); });
+segClick('liste', b => { if (S[S.active] === b.dataset.v) return; S[S.active] = b.dataset.v; fill($('selA'), S.a); fill($('selB'), S.b); setLampHeightPreset(); applyLamp(); });
+function reiter(r) { document.querySelectorAll('#panel section').forEach(x => x.classList.toggle('da', x.dataset.r === r)); document.querySelectorAll('#reiter button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.r === r))); $('panel').scrollTop = 0; }
+segClick('reiter', b => reiter(b.dataset.r)); reiter('lampe');
 addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|SELECT|BUTTON/.test(document.activeElement.tagName)) { e.preventDefault(); swap(); } });
 on('flux', 'input', e => { S.flux = +e.target.value; syncUI(); stats(); });
 on('h', 'input', e => { S.h = +e.target.value; if (cur().d.vehicle === 'bike') S.bikeH = S.h; if (S.aim !== 'man') aim(); syncUI(); stats(); });
@@ -1010,7 +1056,6 @@ on('speed', 'input', e => { S.speed = +e.target.value; syncUI(); });
 on('iso', 'change', e => { S.iso = e.target.checked; S.isoAuto = false; });
 on('peds', 'change', e => { S.peds = e.target.checked; W.peds.visible = S.peds; oncoming.visible = S.peds && !W.noOnc; });
 on('shad', 'change', e => { S.shad = e.target.checked; sun.castShadow = S.shad; });
-const HANDY = matchMedia('(max-width:700px) and (orientation:portrait),(max-height:500px) and (orientation:landscape)');
 function einstellungen(auf) { $('panel').classList.toggle('hide', !auf); document.body.classList.toggle('offen', auf); $('tog').textContent = auf ? 'Schließen' : 'Einstellungen'; }
 on('tog', 'click', () => { einstellungen($('panel').classList.contains('hide')); resize(); });
 einstellungen(!HANDY.matches);
@@ -1051,7 +1096,7 @@ function setCam(reset) {
 // ---------------- Schleife ----------------
 function resize() { const w = Math.max(1, $('view').clientWidth), h = Math.max(1, $('view').clientHeight); renderer.setSize(w, h, false); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h); camera.aspect = w/h; camera.updateProjectionMatrix();
   precipU.pxs.value = h*renderer.getPixelRatio()/Math.tan(camera.fov*D2R/2)/2; }
-addEventListener('resize', resize);
+addEventListener('resize', resize); HANDY.addEventListener('change', () => { if (W) applyLamp(); });
 let last = performance.now(), statT = 0, tAcc = 0;
 const tmp = V3(), _c2 = new THREE.Color();
 function frame(now) {

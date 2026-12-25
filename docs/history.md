@@ -579,3 +579,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Handy-Layout in den Seiten selbst: Reflektor-Simulation und Lichttest-Strecke teilen den Schirm zwischen Bild und Bedienfeld (hochkant unten, quer rechts, ausblendbar), der Soundgenerator hält Starttasten und Fahrpult immer in Reichweite. Lichttest-Strecke: Zoom mit zwei Fingern und A/B-Taste im Bild, beides ging bisher nur mit Maus und Tastatur.
 - Tasten: gleicher Block in allen drei Seiten (`tipp`, `tastenNeu`). Sofort sichtbare Reaktion, Vibration, Schrift wird bei Platzmangel kleiner. Der Soundgenerator zeigt „STARTET …“, bis der Ton läuft; Doppeltippen startet ihn nicht mehr zweimal.
 - Geprüft im Browser mit 360 × 780, 780 × 360 und vier weiteren Größen samt Kamera-Aussparung, nicht auf einem echten Gerät.
+
+### Nachtrag: Lichttest, eigene Lampenauswahl und Reiter (2026-12-25)
+- Nutzer (Screenshots vom S26): Die Lampenauswahl öffnet Androids eigene Liste, bildschirmfüllend mit umbrochenen Namen („schwieriges Layout“). `<select>` deshalb in den Apps vermeiden, am PC sieht man das Problem nicht.
+- Auf dem Handy wählt man jetzt über zwei Karten A und B den Platz und tippt darunter auf die Lampe, gruppiert und mit kurzen Namen (`KURZ`, neue Lampen dort eintragen). Das Lichtbild bleibt dabei sichtbar.
+- Einstellungen auf dem Handy in fünf Reitern (Lampe, Szene, Montage, Ansicht, Licht) statt einer langen Liste. Die Anbauart (Fahrrad, Pkw, SUV) steht jetzt überall unter „Montage“. Am PC bleibt sonst alles wie bisher.
