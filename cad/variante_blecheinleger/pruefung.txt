@@ -1,12 +1,19 @@
 matrize              Körper 1 gültig True Vol  1333.7 cm³  y -35.0..54.0
 niederhalter         Körper 1 gültig True Vol   508.0 cm³  y -26.5..66.0
-stempel              Körper 1 gültig True Vol   692.6 cm³  y -25.3..86.0
+stempel              Körper 1 gültig True Vol   672.0 cm³  y -25.3..86.0
 Werkzeug zu (mm³): Stempel/Matrize 0.0  Stempel/Niederhalter 0.0  Niederhalter/Matrize 0.0 | Stempel 40 mm offen gegen Niederhalter 0.0
 Formen, Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.168 / 0.180 / 0.199, kleinster 0.158 mm
 Einkleben, Stempel/Reflektor bei 0 / 20 / 60 mm Abstand (mm³): [0.0, 0.0, 0.0]
 Einkleben, Schlitten: Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.169 / 0.185 / 0.199, kleinster 0.161 mm
 Einkleben, Reflektor: Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.168 / 0.177 / 0.188, kleinster 0.158 mm
 Fuge: Sitztiefe Schlitten / Reflektor 0,1 mm neben der Kante, Mittel ± max. Abweichung [(0.142, 0.008), (0.142, 0.012)]
+Einteiler, Stempel/Reflektor bei 0 / 5 / 20 / 60 mm Abstand (mm³): [0.0, 0.0, 0.0, 0.0]
+Einteiler, Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % [0.169, 0.184, 0.199] kleinster 0.161 mm
+Einteiler, Blech ohne Auflage: 0.51 % der Fläche x 9.4..14.4 z -1.6..-1.6
+Einteiler, Blech/led_2833_200W: kleinster Abstand 1.48 mm bei x, z (12.4, -1.6)
+Einteiler, Blech/kuehlkoerper_alu: kleinster Abstand 4.20 mm bei x, z (-22.6, -1.6)
+Einteiler, Blech/frontscheibe_pc: kleinster Abstand 3.26 mm bei x, z (-9.9, -78.6)
+(Werkzeug und Stempelweg vor der Aussparung im Stempel gerechnet; der Stempel hat danach nur Material verloren.)
 
 schlitten_blech      Körper 1 gültig True Vol   106.6 cm³  y -31.9..20.9
 schlitten_lack       Körper 1 gültig True Vol   107.1 cm³  y -31.9..21.0

@@ -606,3 +606,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Nachtrag: ein Werkzeug, erst formen, dann schneiden (2026-12-25)
 
 - Nutzer: gestanztes Außenteil hält nicht (Steg an den Slot-Ecken nur 1,3 mm), besser alle Facetten in einem Arbeitsgang formen und danach schneiden. Stand 4: Matrize, Niederhalter, Stempel für ein durchgehendes Blech; Einkleben mit demselben Stempel über Reflektor und Schlitten, Schnitt erst danach in der 0,25-mm-Fuge. Werkzeuge A/B und Trennprobe entfallen. Ungetestet.
+
+### Nachtrag: erst der Einteiler (2026-12-25)
+
+- Nutzer: von Hand in der Fuge schneiden wird nichts. Entscheidung: zuerst der Einteiler ohne Umschaltung mit Blech am Stück, danach vielleicht eine verschiebbare Gesamtoptik (Raytrace: ganze Schale −6 mm gibt Fern-Spitze 17,6 statt 16,4 kcd/klm mit Schlitten).
+- Stempel hat jetzt eine Aussparung für LED-Anschluss und Kabel und dient als Schneidschablone. Vorher lag das Blech rechnerisch 0,2 mm neben dem LED-Anschluss.

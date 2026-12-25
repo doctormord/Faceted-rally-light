@@ -20,6 +20,7 @@ def log(*a): print(f'[{time.time() - T0:5.1f} s]', *a, flush=True)
 RAND, KRAGEN = 12.0, 14.0                   # Ziehrand, Schraubkragen
 SP_ST = 0.25                                # Stempel im Niederhalter
 NH, UEBER = 12.0, 20.0                      # Niederhalter über der Rahmenschulter, Stempelüberstand
+AUS = (-18.0, 9.0, -8.0)                    # Aussparung im Blech für LED-Anschluss und Kabel (x0, x1, Unterkante z); der Stempel ist die Schablone
 KAPPE = 54.0                                # flache Rahmenschulter
 FEDER = dict(x=20.0, z=-50.0, d=8.5, t=12.0); T_LACK, SCHR = 0.10, 5.5
 
@@ -60,6 +61,7 @@ def bau_W():
     auf = teil(ganz, F.flaeche(STEMP, ax0 - 1, ax1 + 1, az0 - 1, az1 + 1, h), False)
     nh = box(ax0, ax1, yb, yt, az0, az1).cut(auf.intersect(schl(KAPPE + STEMP - SITZ))).cut(D_prisma(SP_ST, yb - 1, 90)).cut(lo); log('Niederhalter')
     st = D_prisma(-0.1, yb, yt + UEBER).cut(auf); st = st.cut(box(-90, 90, yb - 1, 150, Z1, 1))       # oben 1 mm kürzer: im Reflektor liegt dort die Taschendecke
+    st = st.cut(box(AUS[0], AUS[1], yb - 1, 150, AUS[2], 1))
     st = st.cut(fuse([ycyl(s*40, -20, yt + UEBER - INSERT_L, yt + UEBER + 1, INSERT_D) for s in (-1, 1)])); log('Stempel')
     ausgabe(dict(matrize=mat, niederhalter=nh, stempel=st))
 
