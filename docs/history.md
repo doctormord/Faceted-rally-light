@@ -584,3 +584,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer (Screenshots vom S26): Die Lampenauswahl öffnet Androids eigene Liste, bildschirmfüllend mit umbrochenen Namen („schwieriges Layout“). `<select>` deshalb in den Apps vermeiden, am PC sieht man das Problem nicht.
 - Auf dem Handy wählt man jetzt über zwei Karten A und B den Platz und tippt darunter auf die Lampe, gruppiert und mit kurzen Namen (`KURZ`, neue Lampen dort eintragen). Das Lichtbild bleibt dabei sichtbar.
 - Einstellungen auf dem Handy in fünf Reitern (Lampe, Szene, Montage, Ansicht, Licht) statt einer langen Liste. Die Anbauart (Fahrrad, Pkw, SUV) steht jetzt überall unter „Montage“. Am PC bleibt sonst alles wie bisher.
+
+## Variante Blecheinleger (2026-12-25)
+
+- Nutzer: Idee, statt Chromlack ein 100–200 µm dünnes Alublech zwischen zwei Stempeln in Facettenform zu pressen, auch für den Schlitten; ausdrücklich aus einem Stück. Der direkt gedruckte und beschichtete Reflektor bleibt als zweiter Weg.
+- `cad/variante_blecheinleger/`: Schlitten als Matrizenkern, Rahmen, Niederhalter, Stempel, Zuschnitt, dazu derselbe Schlitten zum Beschichten. v15b unverändert.
+- Gerechnet: Dehnung im Einleger 95 % unter 4,8 %, örtlich bis 12 %. Facetten längs y verschoben (größte Stufe 2,09 → 1,31 mm), Rampen statt Wände. Raytrace gegen v15b: Fern-Spitze 19,5 → 17,2 kcd/klm, Abblend 13,7 → 12,2, Blendpunkt 0,04 → 0,31 kcd/klm (Streulicht der Kanten).
+- Empfindlichkeit: Welligkeit der Spiegelfläche 0,5° (Normale je Achse) kostet 13 % Fern-Spitze, 1° kostet 29 %, 2° kostet 55 %.

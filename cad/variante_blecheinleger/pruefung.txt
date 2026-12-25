@@ -1,0 +1,21 @@
+matrizenrahmen     Körper 1 gültig True Vol 424.2 cm³
+niederhalter       Körper 1 gültig True Vol 340.3 cm³
+schlitten_blech    Körper 1 gültig True Vol 111.3 cm³
+schlitten_lack     Körper 1 gültig True Vol 111.4 cm³
+stempel            Körper 1 gültig True Vol 363.7 cm³
+Werkzeug zu (mm³ Überschneidung): Schlitten/Rahmen 0.0  Stempel/Niederhalter 0.0  Stempel/Schlitten 0.0  Niederhalter/Rahmen 0.0  Stempel/Rahmen 0.0
+Stempel im Niederhalter geführt, 5/20/40 mm offen: [0.0, 0.0, 0.0]
+Sollfläche → Sitz senkrecht gemessen (soll 0,15) 1/50/99 %: 0.132 / 0.142 / 0.150 | Stempel → Sollfläche (soll 0,05): 0.031 / 0.039 / 0.049
+Spalt Stempel/Schlitten: 0.169 / 0.183 / 0.196  kleinster 0.163
+Schlitten im v15b-Reflektor bei 0 mm: Reflektor 0.0, Stangen 0.0, LED 0.0, Deckel 0.0 mm³
+Schlitten im v15b-Reflektor bei -6 mm: Reflektor 0.0, Stangen 0.0, LED 0.0, Deckel 0.0 mm³
+Einbau von vorn, größte Überschneidung: 0.0
+Dehnung im Einleger, frei nachfließend: 95 % 4.8 %, 99 % 5.5 %, max 12.3 %; Stauchung 5 % -2.4 %, max -3.3 %
+Gegenprobe geklemmt (Mittel über eine Facettenbreite): Median -0.1 %, 95 % 2.3 %, max 5.0 %
+Zuschnitt 132.1 x 103.5 mm
+v15b   Stufen im Block: Median 0.30, max 2.09 mm, über 0,5 mm: 30 %
+Blech  Stufen im Block: Median 0.39, max 1.31 mm, über 0,5 mm: 33 %
+v15b Soll                                    Abblend Spitze  13.7 kcd/klm, nutzbar 56.4 %, Blendpunkt  0.04 | Fern Spitze  19.5
+v15b, Kontrolle über Höhenfeld ohne Rampen   Abblend Spitze  13.5 kcd/klm, nutzbar 55.2 %, Blendpunkt  0.08 | Fern Spitze  19.1
+Blech (Rampen, Verrundung)                   Abblend Spitze  12.2 kcd/klm, nutzbar 53.2 %, Blendpunkt  0.31 | Fern Spitze  17.2
+Blech (Rampen, Verrundung) + Welligkeit 0,25° Abblend Spitze  11.8 kcd/klm, nutzbar 53.2 %, Blendpunkt  0.64 | Fern Spitze  16.5
