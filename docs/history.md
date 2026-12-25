@@ -560,3 +560,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Der Trabant ließ sich nicht mehr wählen. Die Fahrzeugwahl war hinter der Motorwahl versteckt, und durch einen Fehler wurde das Auto nicht getauscht. Sie steht jetzt oben im Reiter „Prüfung“, der Motorsound direkt darunter.
 - Nutzer: Der Motor muss immer mit umgeschaltet werden. Klang, Leistung und Modell wechseln gemeinsam, auch in der Pause; der letzte Motor des Rallyeautos bleibt gemerkt, ein neuer Motor ist heil. Vom Auto aufs Rad geht es nur über einen Neustart.
 - `WH` (Wiederholung): zeichnet die Fahrt mit 30 Bildern je Sekunde auf und zeigt sie aus Streckenkameras am Rand, tief am Boden, am Rad, von vorn und aus dem Hubschrauber. Zeitlupe bei Sprüngen, umgefahrene Hindernisse fallen im richtigen Moment, der Motor klingt nach Abstand und Tempo. Tippen oder C wechselt die Kamera.
+
+### Nachtrag: Schneewehen und Reifenspuren (2026-12-25)
+- Nutzer: Im Schnee soll statt des umgestürzten Baums, der halb auf der Straße liegt, eine Schneewehe liegen. Dazu Spuren in Schnee und Matsch.
+- `WEHE`: Bei Schnee verschwinden die umgestürzten Bäume auf WP 1, 2, 6, 8 und 9 samt Hindernis, dort liegt eine Wehe bis etwa 1,4 m Höhe. Das Auto wird weich gebremst (mitten hindurch aus 92 auf rund 72 km/h), ohne Schaden und Strafzeit, und zieht eine Schneise. Die Ansage heißt dann „Schneewehe“.
+- `SPUR`: Reifenspuren mit Rinne, Wulst und Profil in einem Zeichenaufruf, rund 5.200 Stücke, danach verschwinden die ältesten. Stark in Schnee und Matsch, schwach auf trockenem Schotter. Aus Matsch und Gelände zieht das Auto Dreck auf den Asphalt. Im Leuchtentest gibt es keine Spuren.
+- WebGPU geprüft: vorerst kein Umstieg, alle eigenen Shader müssten neu geschrieben werden.
