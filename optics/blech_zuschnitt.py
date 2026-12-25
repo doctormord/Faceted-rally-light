@@ -1,13 +1,12 @@
 """Zuschnitt und Membrandehnung des Blecheinlegers: Einschritt-Abwicklung (ARAP) der Sollfläche samt Ziehrand in die Ebene.
-Idealisiert: das Blech fließt reibungsfrei nach. Gegenprobe 'geklemmt': jede Stufe holt sich ihr Material nur aus einer Facettenbreite.
-Ausgabe: cad/variante_blecheinleger/dxf/zuschnitt_alu_0.1mm.dxf (1:1)."""
+Idealisiert: das Blech fließt reibungsfrei nach. Der freie Slot in Werkzeug B ist nicht abgezogen.
+Ausgabe: cad/variante_blecheinleger/dxf/zuschnitt_A/B_alu_0.1mm.dxf (1:1). Aufruf: python3 blech_zuschnitt.py [A] [B]"""
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); sys.path.insert(0, HERE)
 import numpy as np, scipy.sparse as sp, scipy.sparse.linalg as sl
 from scipy.interpolate import RectBivariateSpline
 import blech_feld as BF
-RAND, ECKE = 13.0, 12.0
-R_MAX = 77.5         # unten außen: Blech endet vor der flachen Rahmenschulter (y = 34 mm)
+RAND_A, ECKE, RAND_B = 11.0, 12.0, 10.0; R_MAX = 77.5      # A unten außen: Blech endet vor der flachen Rahmenschulter
 
 def netz(x, z, Y):
     nx, nz = len(x), len(z); X, Z = np.meshgrid(x, z, indexing='ij'); P = np.c_[X.ravel(), Y.ravel(), Z.ravel()]
@@ -25,26 +24,21 @@ def abwickeln(P, T, it=300):
         N = np.stack([F(M.T@(W@R[:, m].reshape(-1))) for m in (0, 1)], 1); d = np.abs((N - U) - (N - U).mean(0)).max(); U = N
         if d < 1e-4: break
     s = np.linalg.svd((M@U).reshape(-1, 2, 2).transpose(0, 2, 1), compute_uv=False); return U, 1/s[:, 1] - 1, 1/s[:, 0] - 1, A
+def werkzeug(k):
+    from shapely.geometry import Polygon, Point, box as sbox
+    from shapely import contains_xy, segmentize
+    import ezdxf
+    d = BF.design(); a = k == 'A'; x0, x1, z0, z1 = BF.grenzen(d) if a else (-d.R, d.R, -d.Rz, 0.0); rand = RAND_A if a else RAND_B; h = .5 if a else .7
+    x, z, Y = BF.feld(d, ext=16.0, bereich='block' if a else 'schale'); S = RectBivariateSpline(x, z, Y); n = lambda p, q, h: np.linspace(p, q, int(round((q - p)/h)) + 1)
+    if a: teil = sbox(x0, z0, x1, -1.0); um = teil.buffer(rand).intersection(Point(0, 0).buffer(R_MAX, 64)); kappe = 34.0
+    else:
+        t = np.linspace(np.pi, 2*np.pi, 181); teil = Polygon(np.c_[d.R*np.cos(t), d.Rz*np.sin(t)]); um = teil.buffer(rand); kappe = 54.0
+    K = np.array(segmentize(um, .5).exterior.coords); assert S(K[:, 0], K[:, 1], grid=False).max() < kappe - .1, 'Blech stößt an die Rahmenschulter'
+    b = um.bounds; xs, zs = n(b[0] - 1, b[2] + 1, h), n(b[1] - 1, b[3] + 1, h); P, T = netz(xs, zs, S(xs, zs)); T = T[contains_xy(um.buffer(1.0), P[:, 0], P[:, 2])[T].all(1)]; u, inv = np.unique(T, return_inverse=True); P, T = P[u], inv.reshape(-1, 3)
+    U, zug, stauch, A = abwickeln(P, T, 200); c = P[T].mean(1); im = contains_xy(teil, c[:, 0], c[:, 2]); q = lambda e, p: 100*np.percentile(e[im], p)
+    print(f'{k}: Dehnung im Teil bei freiem Nachfließen: Median {q(zug, 50):.1f} %, 95 % {q(zug, 95):.1f} %, 99 % {q(zug, 99):.1f} %, max {q(zug, 100):.1f} %; Stauchung 5 % {q(stauch, 5):.1f} %, max {q(stauch, 0):.1f} %')
+    from scipy.interpolate import LinearNDInterpolator; W = LinearNDInterpolator(P[:, [0, 2]], U)(K); assert np.isfinite(W).all(); W -= (W.max(0) + W.min(0))/2
+    if np.ptp(W[:, 0]) < np.ptp(W[:, 1]): W = W[:, ::-1]
+    o = os.path.join(ROOT, 'cad/variante_blecheinleger/dxf'); os.makedirs(o, exist_ok=True); doc = ezdxf.new(units=4); doc.modelspace().add_lwpolyline(W[:-1].tolist(), close=True); doc.saveas(f'{o}/zuschnitt_{k}_alu_0.1mm.dxf'); print(f'{k}: Zuschnitt {np.ptp(W[:, 0]):.1f} x {np.ptp(W[:, 1]):.1f} mm')
 if __name__ == '__main__':
-    d = BF.design(); x0, x1, z0, z1 = BF.grenzen(d); x, z, Y = BF.feld(d, ext=16.0, y_kappe=None); S = RectBivariateSpline(x, z, Y)
-    n = lambda a, b, h: np.linspace(a, b, int(round((b - a)/h)) + 1); xs, zs = n(x0 - RAND, x1 + RAND, .5), n(z0 - RAND, z1 + RAND - 1, .5)
-    P, T = netz(xs, zs, S(xs, zs)); U, zug, stauch, A = abwickeln(P, T); c = P[T].mean(1); im = (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 2] > z0) & (c[:, 2] < z1)
-    q = lambda e, m, p: 100*np.percentile(e[m], p); print(f'Dehnung im Einleger, frei nachfließend: 95 % {q(zug, im, 95):.1f} %, 99 % {q(zug, im, 99):.1f} %, max {q(zug, im, 100):.1f} %; Stauchung 5 % {q(stauch, im, 5):.1f} %, max {q(stauch, im, 0):.1f} %')
-    # geklemmt: Bogenlänge über eine Facettenbreite (Mitte zu Mitte) gegen die glatte Grundfläche
-    B = lambda X, Z: (X**2 + np.minimum(Z, 0)**2)/(4*d.f) - d.f; e = []
-    for iz in BF.IZ:
-        for t in (.1, .3, .5, .7, .9):
-            for ix in BF.IX[:-1]: xx = n(-d.R + (ix + .5)*d.dx, -d.R + (ix + 1.5)*d.dx, .02); zz = -d.Rz + (iz + t)*d.dz; L = lambda y: np.hypot(np.diff(xx), np.diff(y)).sum(); e.append(L(S(xx, zz)[:, 0])/L(B(xx, zz)) - 1)
-    for ix in BF.IX:
-        for t in (.1, .3, .5, .7, .9):
-            for iz in BF.IZ[:-1]: zz = n(-d.Rz + (iz + .5)*d.dz, -d.Rz + (iz + 1.5)*d.dz, .02); xx = -d.R + (ix + t)*d.dx; L = lambda y: np.hypot(np.diff(zz), np.diff(y)).sum(); e.append(L(S(xx, zz)[0])/L(B(xx, zz)) - 1)
-    e = np.array(e)*100; print(f'Gegenprobe geklemmt (Mittel über eine Facettenbreite): Median {np.median(e):.1f} %, 95 % {np.percentile(e, 95):.1f} %, max {e.max():.1f} %')
-    # Umriss mit gerundeten Ecken
-    ux, uz = (RectBivariateSpline(xs, zs, U[:, k].reshape(len(xs), len(zs))) for k in (0, 1)); a0, a1, b0, b1 = xs[0], xs[-1], zs[0], zs[-1]; pts = []
-    for cx, cz, w0 in ((a1 - ECKE, b1 - ECKE, 0), (a0 + ECKE, b1 - ECKE, 90), (a0 + ECKE, b0 + ECKE, 180), (a1 - ECKE, b0 + ECKE, 270)): pts += [(cx + ECKE*np.cos(t), cz + ECKE*np.sin(t)) for t in np.radians(np.linspace(w0, w0 + 90, 13))]
-    from shapely.geometry import Polygon, Point
-    pts = list(Polygon(pts).intersection(Point(0, 0).buffer(R_MAX, 64)).exterior.coords)
-    assert max(float(S(a, b)[0, 0]) for a, b in pts) < 33.9, 'Blech stößt an die Rahmenschulter'
-    K = np.concatenate([np.linspace(p, r_, 12, endpoint=False) for p, r_ in zip(pts[:-1], pts[1:])]); K = np.array([(float(ux(a, b)[0, 0]), float(uz(a, b)[0, 0])) for a, b in K]); K -= (K.max(0) + K.min(0))/2
-    if np.ptp(K[:, 0]) < np.ptp(K[:, 1]): K = K[:, ::-1]
-    import ezdxf; o = os.path.join(ROOT, 'cad/variante_blecheinleger/dxf'); os.makedirs(o, exist_ok=True); doc = ezdxf.new(units=4); doc.modelspace().add_lwpolyline(K.tolist(), close=True); doc.saveas(f'{o}/zuschnitt_alu_0.1mm.dxf'); print(f'Zuschnitt {np.ptp(K[:, 0]):.1f} x {np.ptp(K[:, 1]):.1f} mm')
+    for k in (sys.argv[1:] or ['A', 'B']): werkzeug(k)

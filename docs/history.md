@@ -591,3 +591,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - `cad/variante_blecheinleger/`: Schlitten als Matrizenkern, Rahmen, Niederhalter, Stempel, Zuschnitt, dazu derselbe Schlitten zum Beschichten. v15b unverändert.
 - Gerechnet: Dehnung im Einleger 95 % unter 4,8 %, örtlich bis 12 %. Facetten längs y verschoben (größte Stufe 2,09 → 1,31 mm), Rampen statt Wände. Raytrace gegen v15b: Fern-Spitze 19,5 → 17,2 kcd/klm, Abblend 13,7 → 12,2, Blendpunkt 0,04 → 0,31 kcd/klm (Streulicht der Kanten).
 - Empfindlichkeit: Welligkeit der Spiegelfläche 0,5° (Normale je Achse) kostet 13 % Fern-Spitze, 1° kostet 29 %, 2° kostet 55 %.
+
+### Nachtrag: zwei Werkzeuge, die formen und trennen (2026-12-25)
+
+- Nutzer: Nur den Schlitten zu pressen ergibt keinen Sinn; Mitte aus einem Gesamtblech herausschneiden ist ein Problem. Besser zwei Werkzeuge: das eine drückt das Schlittenblech gleich durch, das andere stanzt den eckigen Slot ins Außenteil.
+- Umgesetzt als Werkzeug A und B in `cad/variante_blecheinleger/` (Stand 2). Schnitt an flachen 0,5-mm-Stahlmessern, weil gedruckte Kanten 0,1 mm Alu nicht sauber trennen.
+- Außenfacetten auf 60 % Neigung und verschoben: größte Stufe der Schale 4,84 → 1,67 mm. Raytrace gegen v15b: Fern-Spitze 19,5 → 16,4 kcd/klm, Abblend 13,7 → 12,0, Seite ±30° 0,29 → 0,11, Blendpunkt 0,04 → 0,55 kcd/klm.
+- Dehnung bei freiem Nachfließen: 95 % unter 4,1 % (A) und 4,9 % (B), örtlich bis 10 und 12 %.

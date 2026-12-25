@@ -54,10 +54,12 @@ static inline double Ysurf(int c, double x, double z){
   if (CX[c] != 0 || CZ[c] != 0) { double ddx = x - XC[c], ddz = z - ZC[c]; y += CX[c]*ddx*ddx + CZ[c]*ddz*ddz; }
   return y + DY[c];          /* Verschiebung einzelner Facetten längs der Achse (beweglicher Block) */
 }
+static double GB[3]={-1e9,1e9,-1e9};   /* GBLK: Bereich, der mit GDY verschoben wird (x0 x1 z0) */
 static double SL=0,GAP=0,GS=0,GX0,GZ0,GX1,GZ1; static int GNX,GNZ; static float *GR=0; static double GDY=0;
 static inline int ingrid(double x,double z){return GR && x>GX0&&x<GX1&&z>GZ0&&z<GZ1;}
 static inline double gy(double x,double z){double u=(x-GX0)/GS,v=(z-GZ0)/GS;int i=(int)u,j=(int)v; if(i>GNX-2)i=GNX-2; if(j>GNZ-2)j=GNZ-2; if(i<0)i=0; if(j<0)j=0; u-=i;v-=j;
- float *p=GR+(size_t)i*GNZ+j; return (p[0]*(1-u)+p[GNZ]*u)*(1-v)+(p[1]*(1-u)+p[GNZ+1]*u)*v+GDY;}
+ float *p=GR+(size_t)i*GNZ+j; return (p[0]*(1-u)+p[GNZ]*u)*(1-v)+(p[1]*(1-u)+p[GNZ+1]*u)*v+((GDY!=0 && x>GB[0]&&x<GB[1]&&z>GB[2])?GDY:0);}
+static inline int inblk(double x,double z){return x>GB[0]&&x<GB[1]&&z>GB[2];}
 static double gauss(void){double a=rnd(),b=rnd();return sqrt(-2*log(a+1e-300))*cos(2*M_PI*b);}
 static inline int inside(double x, double y, double z, int *cc){
   int c = cellX(x,y,z); *cc = c;
@@ -68,7 +70,7 @@ static inline int inside(double x, double y, double z, int *cc){
 
 int main(int argc, char **argv){
   FILE *fp = fopen(argv[1],"r");
-  if(getenv("SLOPE"))SL=atof(getenv("SLOPE"))*M_PI/180; if(getenv("GAP"))GAP=atof(getenv("GAP")); if(getenv("GDY"))GDY=atof(getenv("GDY"));
+  if(getenv("SLOPE"))SL=atof(getenv("SLOPE"))*M_PI/180; if(getenv("GAP"))GAP=atof(getenv("GAP")); if(getenv("GDY"))GDY=atof(getenv("GDY")); if(getenv("GBLK"))sscanf(getenv("GBLK"),"%lf %lf %lf",GB,GB+1,GB+2);
   if(getenv("GRID")){FILE*g=fopen(getenv("GRID"),"rb");double hd[5];if(fread(hd,8,5,g)!=5)return 9;GX0=hd[0];GZ0=hd[1];GS=hd[2];GNX=hd[3];GNZ=hd[4];GX1=GX0+(GNX-1)*GS;GZ1=GZ0+(GNZ-1)*GS;GR=malloc((size_t)GNX*GNZ*4);if(fread(GR,4,(size_t)GNX*GNZ,g)!=(size_t)GNX*GNZ)return 9;fclose(g);}
   double srcoff, rho; long nrays; long seed; int dies; double die, pitch; int nbox=0; double BX[8][5];
   if (fscanf(fp, "%lf %lf %lf %d %d %lf %lf %ld %ld %d %lf %lf", &f0,&R,&yfront,&nx,&nz,&srcoff,&rho,&nrays,&seed,&dies,&die,&pitch) != 12) return 3;
@@ -110,7 +112,7 @@ int main(int argc, char **argv){
           for (int it=0; it<30; it++){ double m=0.5*(a+b); int c2; if (inside(x+ux*m,y+uy*m,z+uz*m,&c2)) b=m; else a=m; }
           px = x+ux*a; py = y+uy*a; pz = z+uz*a;
           int ca = cellX(px, py, pz), cb = cellX(x+ux*b, y+uy*b, z+uz*b);
-          if (ca != cb && !(ingrid(px,pz) && ingrid(x+ux*b,z+uz*b))) {                                                // Stufenwand: verchromt -> spiegelt
+          if (ca != cb && !(ingrid(px,pz) && ingrid(x+ux*b,z+uz*b) && (GDY==0 || inblk(px,pz)==inblk(x+ux*b,z+uz*b)))) {                                                // Stufenwand: verchromt -> spiegelt
             if (ca < 0 || cb < 0 || radial || !wallref) { e_wall += w; dead=1; break; }
             int ixa = ca % nx, iza = ca / nx, ixb = cb % nx, izb = cb / nx;
             if (ixa != ixb) ux = -ux; else uz = -uz;

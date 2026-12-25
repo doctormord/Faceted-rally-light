@@ -1,21 +1,71 @@
-matrizenrahmen     Körper 1 gültig True Vol 424.2 cm³
-niederhalter       Körper 1 gültig True Vol 340.3 cm³
-schlitten_blech    Körper 1 gültig True Vol 111.3 cm³
-schlitten_lack     Körper 1 gültig True Vol 111.4 cm³
-stempel            Körper 1 gültig True Vol 363.7 cm³
-Werkzeug zu (mm³ Überschneidung): Schlitten/Rahmen 0.0  Stempel/Niederhalter 0.0  Stempel/Schlitten 0.0  Niederhalter/Rahmen 0.0  Stempel/Rahmen 0.0
-Stempel im Niederhalter geführt, 5/20/40 mm offen: [0.0, 0.0, 0.0]
-Sollfläche → Sitz senkrecht gemessen (soll 0,15) 1/50/99 %: 0.132 / 0.142 / 0.150 | Stempel → Sollfläche (soll 0,05): 0.031 / 0.039 / 0.049
-Spalt Stempel/Schlitten: 0.169 / 0.183 / 0.196  kleinster 0.163
-Schlitten im v15b-Reflektor bei 0 mm: Reflektor 0.0, Stangen 0.0, LED 0.0, Deckel 0.0 mm³
-Schlitten im v15b-Reflektor bei -6 mm: Reflektor 0.0, Stangen 0.0, LED 0.0, Deckel 0.0 mm³
-Einbau von vorn, größte Überschneidung: 0.0
-Dehnung im Einleger, frei nachfließend: 95 % 4.8 %, 99 % 5.5 %, max 12.3 %; Stauchung 5 % -2.4 %, max -3.3 %
-Gegenprobe geklemmt (Mittel über eine Facettenbreite): Median -0.1 %, 95 % 2.3 %, max 5.0 %
-Zuschnitt 132.1 x 103.5 mm
-v15b   Stufen im Block: Median 0.30, max 2.09 mm, über 0,5 mm: 30 %
-Blech  Stufen im Block: Median 0.39, max 1.31 mm, über 0,5 mm: 33 %
-v15b Soll                                    Abblend Spitze  13.7 kcd/klm, nutzbar 56.4 %, Blendpunkt  0.04 | Fern Spitze  19.5
-v15b, Kontrolle über Höhenfeld ohne Rampen   Abblend Spitze  13.5 kcd/klm, nutzbar 55.2 %, Blendpunkt  0.08 | Fern Spitze  19.1
-Blech (Rampen, Verrundung)                   Abblend Spitze  12.2 kcd/klm, nutzbar 53.2 %, Blendpunkt  0.31 | Fern Spitze  17.2
-Blech (Rampen, Verrundung) + Welligkeit 0,25° Abblend Spitze  11.8 kcd/klm, nutzbar 53.2 %, Blendpunkt  0.64 | Fern Spitze  16.5
+a_rahmen             Körper 1 gültig True Vol   442.1 cm³  y -34.9..34.0
+a_niederhalter       Körper 1 gültig True Vol   354.2 cm³  y -26.5..46.0
+a_kern               Körper 1 gültig True Vol   106.7 cm³  y -31.9..21.0
+a_stempel            Körper 1 gültig True Vol   363.9 cm³  y -25.3..66.0
+a_messer             Körper 1 gültig True Vol     4.2 cm³  y -31.9..22.3
+A Kontur Kern, Stempel: [(-43.13, 43.13, -56.94, -1.2), (-43.13, 43.13, -56.94, -1.2)]
+A freier Durchlauf Kern + Stempel (mm³ im Weg): Rahmen 0.0  Messer 0.0  Niederhalter 0.0
+A Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.169 / 0.184 / 0.199, kleinster 0.162 mm
+A Niederhalter/Rahmen am Ziehrand: Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.170 / 0.177 / 0.187, kleinster 0.163 mm
+b_matrize            Körper 1 gültig True Vol  1223.2 cm³  y -36.0..54.0
+b_niederhalter       Körper 1 gültig True Vol   511.5 cm³  y -26.5..66.0
+b_stempel            Körper 1 gültig True Vol   233.1 cm³  y -8.6..86.0
+b_schneidstempel     Körper 1 gültig True Vol   508.6 cm³  y -20.4..101.0
+b_messer             Körper 1 gültig True Vol     6.0 cm³  y -24.4..35.1
+B geschlossen (mm³): Stempel/Matrize 0.0  Stempel/Niederhalter 0.0  Niederhalter/Matrize 0.0  Schneidstempel/Stempel 0.0  Messer/Stempel 0.0  Messer/Schneidstempel 0.0
+B Stanzhub 3 / 5 mm: Schneidstempel+Messer gegen Matrize, Stempel [(0.0, 0.0, 0.0), (0.0, 0.0, 0.0)] | Stempel 40 mm offen 0.0
+B Spalt für Blech 0,10 + Folie 0,05: 1/50/99 % 0.167 / 0.177 / 0.187, kleinster 0.158 mm
+schlitten_blech      Körper 1 gültig True Vol   106.6 cm³  y -31.9..20.9
+schlitten_lack       Körper 1 gültig True Vol   107.1 cm³  y -31.9..21.0
+reflektor_blech      Körper 1 gültig True Vol   271.7 cm³  y -51.0..41.5
+reflektor_fest_blech Körper 1 gültig True Vol   224.1 cm³  y -41.5..75.3
+v15b Reflektor       Körper 1 gültig True Vol   284.0 cm³  y -51.0..41.5
+v15b fest            Körper 1 gültig True Vol   238.3 cm³  y -41.5..41.5
+Reflektor gegen Anbauteile (mm³): {'led_2833_200W': 0.0, 'kuehlkoerper_alu': 0.0, 'deckel_H0': 0.0, 'frontscheibe_pc': 0.0, 'klemmrahmen_alu': 0.0}  Einteiler: {'led_2833_200W': 0.0, 'kuehlkoerper_alu': 0.0, 'frontscheibe_pc': 0.0, 'klemmrahmen_alu': 0.0}
+Schacht im Reflektor frei (mm³ Material im Weg): 0.0
+schlitten_blech: Kontur x -43.33..43.33 z -57.14..-1.00; bei 0 / -6 mm gegen Stangen, LED, Deckel [(0.0, 0.0, 0.0), (0.0, 0.0, 0.0)]
+schlitten_lack: Kontur x -43.33..43.33 z -57.14..-1.00; bei 0 / -6 mm gegen Stangen, LED, Deckel [(0.0, 0.0, 0.0), (0.0, 0.0, 0.0)]
+Einteiler: Material vor der Frontebene y > 41,6 (soll 0): 0.0
+Sitz des Einteilers unter Sollfläche (soll 0,15): [0.132 0.144 0.151]  Restwand in y, 1 % / kleinste: [3.99 2.32]
+
+Reflektor mit Tasche
+  ok     gültig, ein Körper, eine Hülle: 1 (Soll 1)
+  ok     Dichtnut frei: 0.0 (Soll 0)
+  ok     Nutwand innen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutwand außen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutgrund 1,45 mm: 1.0 (Soll 1)
+  ok     Frontlippe geschlossen (kein Spalt zur Scheibennut): 1.0 (Soll 1)
+  ok     Lichtöffnung frei: 0.0 (Soll 0)
+  ok     Membranflächen in der Öffnung: 0 (Soll 0)
+  ok     Block Abblend ohne Überschneidung [mm³]: 0.0 (Soll 0)
+  ok     Kabelweg Ø3,8 Abblend frei [mm³]: 0.0 (Soll 0)
+  ok     Block Fern ohne Überschneidung [mm³]: 0.0 (Soll 0)
+  ok     Kabelweg Ø3,8 Fern frei [mm³]: 0.0 (Soll 0)
+Einteiler
+  ok     gültig, ein Körper, eine Hülle: 1 (Soll 1)
+  ok     Dichtnut frei: 0.0 (Soll 0)
+  ok     Nutwand innen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutwand außen 1,2 mm: 1.0 (Soll 1)
+  ok     Nutgrund 1,45 mm: 1.0 (Soll 1)
+  ok     Frontlippe geschlossen (kein Spalt zur Scheibennut): 1.0 (Soll 1)
+  ok     Lichtöffnung frei: 0.0 (Soll 0)
+  ok     Membranflächen in der Öffnung: 0 (Soll 0)
+  ok     Rückseite: tiefster Punkt minus Ebene Kühlkörper-Rückseite [mm]: -0.0 (Soll 0)
+  ok     Rückwand plan geschlossen bis auf M8-Bohrung: 1.0 (Soll 1)
+  ok     Kabelweg Ø4 von hinten bis vor die Facetten frei: 0.0 (Soll 0)
+Kühlkörper
+  ok     Unterseite über der Schnur plan: 1.0 (Soll 1)
+  ok     ebene Unterseiten (Anzahl Flächen): 1 (Soll 1)
+Ergebnis: alles in Ordnung
+
+A: Dehnung im Teil bei freiem Nachfließen: Median 2.5 %, 95 % 4.1 %, 99 % 4.7 %, max 10.2 %; Stauchung 5 % -2.0 %, max -3.1 %
+A: Zuschnitt 125.7 x 99.5 mm
+B: Dehnung im Teil bei freiem Nachfließen: Median 2.7 %, 95 % 4.9 %, 99 % 5.4 %, max 11.6 %; Stauchung 5 % -3.2 %, max -6.0 %
+B: Zuschnitt 189.8 x 131.0 mm
+v15b   Stufen der ganzen Schale: Median 0.53, max 4.84 mm, über 0,5 mm: 53 %
+Blech  Stufen der ganzen Schale: Median 0.54, max 1.67 mm, über 0,5 mm: 56 %
+Raytrace (85 % Reflexion angenommen), blech_feld.py licht:
+v15b Soll                                    Abblend Spitze 13,7 kcd/klm, nutzbar 56,4 %, Blendpunkt 0,04, Seite ±30° 0,29 | Fern Spitze 19,5
+v15b, Kontrolle über Höhenfeld ohne Rampen   Abblend Spitze 13,3 kcd/klm, nutzbar 54,7 %, Blendpunkt 0,08, Seite ±30° 0,25 | Fern Spitze 18,8
+Blech (Rampen, Verrundung)                   Abblend Spitze 12,0 kcd/klm, nutzbar 52,9 %, Blendpunkt 0,55, Seite ±30° 0,11 | Fern Spitze 16,4
+Blech + Welligkeit 0,25°                     Abblend Spitze 11,8 kcd/klm, nutzbar 52,7 %, Blendpunkt 0,90, Seite ±30° 0,11 | Fern Spitze 15,6

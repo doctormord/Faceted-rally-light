@@ -1,6 +1,6 @@
-"""Spiegelfläche des Blocks als pressbares Höhenfeld für einen durchgehenden Blecheinleger (0,1 mm Alu).
+"""Spiegelfläche der ganzen Schale als pressbares Höhenfeld für einen durchgehenden Blecheinleger (0,1 mm Alu).
 Gegenüber v15b: Facetten längs y verschoben (Brennpunkt und Achse bleiben), damit die Stufen klein sind; Stufen als Rampen statt senkrechter Wände;
-Kanten verrundet; außerhalb des Blocks glatter Auslauf als Ziehrand.
+Kanten verrundet; außerhalb der Lichtöffnung glatter Auslauf als Ziehrand.
 Aufruf: python3 blech_feld.py stufen | licht | dehnung
 """
 import os, sys, json, subprocess
@@ -25,19 +25,20 @@ class BlechDesign(Design):
         return a, (np.linalg.norm(P, axis=-1) - (P*a).sum(-1))/2
 
 def design(delta=None):
-    d = evaluate.load(DES); d.__class__ = BlechDesign
+    d = evaluate.load(DES if delta is None else os.path.join(HERE, "design_v15b.json")); d.__class__ = BlechDesign
     d.delta = np.array(json.load(open(DES))['blech']['dy_m']) if delta is None else np.full((d.nz, d.nx), float(delta))
     return d
 
 def grenzen(d): return -d.R + IX[0]*d.dx, -d.R + (IX[-1] + 1)*d.dx, -d.Rz + IZ[0]*d.dz, 0.0
 
-def feld(d, rampe=RAMPE, sig=SIG, g=0.1, ext=26.0, y_kappe=34.0):
-    """Sollfläche y(x, z) der Spiegelseite über Block + Ziehrand; Rampen je zur Hälfte aufgetragen/abgetragen."""
-    x0, x1, z0, z1 = grenzen(d); nx = int(round((x1 - x0 + 2*ext)/g)); nz = int(round((z1 - z0 + 2*ext)/g))
+def feld(d, rampe=RAMPE, sig=SIG, g=0.1, ext=26.0, y_kappe=None, bereich='schale'):
+    """Sollfläche y(x, z) der Spiegelseite über Lichtöffnung + Ziehrand; Rampen je zur Hälfte aufgetragen/abgetragen."""
+    x0, x1, z0, z1 = (-d.R, d.R, -d.Rz, 0.0) if bereich == 'schale' else grenzen(d); nx = int(round((x1 - x0 + 2*ext)/g)); nz = int(round((z1 - z0 + 2*ext)/g))
     x = np.linspace(x0 - ext, x1 + ext, nx + 1); z = np.linspace(z0 - ext, z1 + ext, nz + 1); X, Z = np.meshgrid(x, z, indexing='ij')
-    Xc, Zc = np.clip(X, x0 + EPS, x1 - EPS), np.clip(Z, z0 + EPS, z1 - EPS)
+    if bereich == 'block': Xc, Zc = np.clip(X, x0 + EPS, x1 - EPS), np.clip(Z, z0 + EPS, z1 - EPS)      # Auslauf schon ab der Schlittenkante
+    else: Zc = np.minimum(Z, -EPS); q = np.maximum(np.hypot(X/d.R, Zc/d.Rz)/0.9995, 1.0); Xc, Zc = X/q, np.minimum(Zc/q, -EPS)
     B = lambda X, Z: (X**2 + np.minimum(Z, 0)**2)/(4*d.f) - d.f
-    r = np.hypot(X - Xc, Z - Zc); w = np.exp(-(r/5)**2); m = float(np.mean(d.delta[2:7, 2:10]))
+    r = np.hypot(X - Xc, Z - Zc); w = np.exp(-(r/5)**2); m = float(np.mean(d.delta[d.act]))
     Y = d.Y(Xc, Zc); Y = np.where(r > 0, w*(Y + B(X, Z) - B(Xc, Zc)) + (1 - w)*(B(X, Z) + m), Y)
     if rampe:
         k = np.tan(np.radians(rampe)); n = int(np.ceil(2.4/k/g)) + 2; u = np.arange(-n, n + 1)*g
@@ -54,18 +55,19 @@ def versatz(Y, g, r):
     return grey_dilation(Y, footprint=fp, structure=S, mode='nearest') if r > 0 else grey_erosion(Y, footprint=fp, structure=S, mode='nearest')
 
 def stufen(d):
-    s = []
-    t = np.linspace(0, 1, 5)
-    for iz in IZ:
-        for ix in IX[1:]: x = np.full(5, -d.R + ix*d.dx); z = -d.Rz + (iz + t)*d.dz; s.append(np.abs(d.Yc(iz, ix, x, z) - d.Yc(iz, ix - 1, x, z)).max())
-    for iz in IZ[1:]:
-        for ix in IX: z = np.full(5, -d.Rz + iz*d.dz); x = -d.R + (ix + t)*d.dx; s.append(np.abs(d.Yc(iz, ix, x, z) - d.Yc(iz - 1, ix, x, z)).max())
+    s = []; t = np.linspace(0, 1, 9)
+    for iz in range(d.nz):
+        for ix in range(d.nx):
+            for jz, jx in ((iz, ix + 1), (iz + 1, ix)):
+                if jz >= d.nz or jx >= d.nx or not (d.act[iz, ix] and d.act[jz, jx]): continue
+                x, z = (np.full(9, -d.R + jx*d.dx), -d.Rz + (iz + t)*d.dz) if jx > ix else (-d.R + (ix + t)*d.dx, np.full(9, -d.Rz + jz*d.dz)); m = d.inell(x, z)
+                if m.sum() > 1: s.append(np.abs(d.Yc(iz, ix, x, z) - d.Yc(jz, jx, x, z))[m].max())
     return np.array(s)
 
 # ---------------- Raytrace mit trace_feld.c ----------------
 OM = np.radians(.5)*np.radians(.25)*np.cos(np.radians(V))[:, None]
 def gridfile(d, x, z, Y, fn):
-    x0, x1, z0, z1 = grenzen(d); i = (x >= x0 - 1e-6) & (x <= x1 + 1e-6); j = (z >= z0 - 1e-6) & (z <= -EPS)
+    x0, x1, z0, z1 = grenzen(d); x0, x1, z0 = -d.R - 0.5, d.R + 0.5, -d.Rz - 0.5; i = (x >= x0) & (x <= x1); j = (z >= z0) & (z <= 0.3)
     with open(fn, 'wb') as f: np.array([x[i][0], z[j][0], x[1] - x[0], i.sum(), j.sum()], float).tofile(f); Y[np.ix_(i, j)].astype(np.float32).tofile(f)
     return fn
 def trace(d, dy, env, n=1_500_000, seed=11):
@@ -77,7 +79,7 @@ def trace(d, dy, env, n=1_500_000, seed=11):
         for iz in range(d.nz):
             for ix in range(d.nx): fh.write(f"{int(d.act[iz, ix])} {a[iz, ix, 0]:.12f} {a[iz, ix, 1]:.12f} {a[iz, ix, 2]:.12f} {fi[iz, ix]:.12f} {d.cx[iz, ix]:.8f} {d.cz[iz, ix]:.8f} {cen[iz, ix, 0]:.6f} {cen[iz, ix, 1]:.6f}\n")
         fh.write('DY 1\n' + ' '.join(str(dy if iz in IZ and ix in IX else 0.0) for iz in range(d.nz) for ix in range(d.nx)) + '\n')
-    subprocess.run([exe, fn + '.txt', fn + '.bin'], check=True, capture_output=True, env={**os.environ, **{k: str(v) for k, v in env.items()}, 'GDY': str(dy)})
+    subprocess.run([exe, fn + '.txt', fn + '.bin'], check=True, capture_output=True, env={**os.environ, **{k: str(v) for k, v in env.items()}, 'GDY': str(dy), 'GBLK': '%f %f %f' % grenzen(d)[:3]})
     h = np.fromfile(fn + '.bin', np.float32).reshape(-1, len(V), len(H)).sum(0)/n; os.remove(fn + '.txt'); os.remove(fn + '.bin')
     return h*1000/OM
 def kennzahlen(name, d, env):
@@ -85,14 +87,14 @@ def kennzahlen(name, d, env):
     with ThreadPoolExecutor(2) as ex: lo, hi = ex.map(lambda y: trace(d, y, env), (0.0, -6.0))
     HH, VV = np.meshgrid(H, V); sm = lambda c: uniform_filter(c, size=(3, 5)); L = sm(lo)
     use = (lo/1000*OM)[(VV > -12) & (VV < 1) & (abs(HH) < 40)].sum(); bl = L[np.argmin(abs(V - .68)), np.argmin(abs(H + 4.4))]
-    print(f'{name:44s} Abblend Spitze {L.max()/1000:5.1f} kcd/klm, nutzbar {100*use:4.1f} %, Blendpunkt {bl/1000:5.2f} | Fern Spitze {sm(hi).max()/1000:5.1f}', flush=True)
+    print(f'{name:44s} Abblend Spitze {L.max()/1000:5.1f} kcd/klm, nutzbar {100*use:4.1f} %, Blendpunkt {bl/1000:5.2f}, Seite ±30° {(L[np.argmin(abs(V + 5)), np.argmin(abs(H - 30))] + L[np.argmin(abs(V + 5)), np.argmin(abs(H + 30))])/2000:4.2f} | Fern Spitze {sm(hi).max()/1000:5.1f}', flush=True)
     return lo, hi
 
 if __name__ == '__main__':
     d, d0 = design(), design(0.0)
     was = sys.argv[1] if len(sys.argv) > 1 else 'stufen'
     if was == 'stufen':
-        for n, q in (('v15b', d0), ('Blech', d)): s = stufen(q); print(f'{n:6s} Stufen im Block: Median {np.median(s):.2f}, max {s.max():.2f} mm, über 0,5 mm: {100*(s > .5).mean():.0f} %')
+        for n, q in (('v15b', d0), ('Blech', d)): s = stufen(q); print(f'{n:6s} Stufen der ganzen Schale: Median {np.median(s):.2f}, max {s.max():.2f} mm, über 0,5 mm: {100*(s > .5).mean():.0f} %')
     if was == 'licht':
         kennzahlen('v15b Soll', d0, {})
         for n, q, r, s in (('v15b, Kontrolle über Höhenfeld ohne Rampen', d0, 0, 0), ('Blech (Rampen, Verrundung)', d, RAMPE, SIG)):
