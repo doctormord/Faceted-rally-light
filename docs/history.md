@@ -599,3 +599,12 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Der Subaru ist nachts sehr dunkel. Steht der Mond vor dem Auto, liegt das Heck fast ohne Licht.
 - `NL` (Restlicht): Nur die Autos (Subaru, Trabant, Gegner) bekommen nachts etwas weiches Himmelslicht, je dunkler die Umgebung, desto mehr. Straße und Landschaft gemessen gleich (Bildmittel außerhalb des Autos auf 0,01 % gleich).
 - Nutzer: Am Mac ist das Bild in der höchsten Stufe unscharf, bei rund 46 Bildern je Sekunde (WP 9 am Tag). Ursache: Die automatische Auflösung ging am Rechner bis auf 0,75 herunter. Untergrenze jetzt je Stufe 0,75 / 1 / 1,5. Am Handy unverändert.
+
+### Nachtrag: Nachbearbeitung am Rechner, Boden und Spiegelung (2026-12-27)
+- Nutzer: Prüfen, ob die HTML-Fassung über die Nachbearbeitung noch schöner wird.
+- `VOR` (nur „Hoch“ am Rechner): Vordurchgang in halber Auflösung mit Dunst im Lichtkegel und Umgebungsschatten in zwei Größen (0,6 m für Fugen und Halme, 2,6 m für Mauern, Büsche und Auto), geglättet und kantengenau hochgerechnet. Grell beleuchtete Flächen bekommen kaum Schatten.
+- Falle: In halber Auflösung liegt die Mitte eines Bildpunkts genau zwischen vier vollen. Ohne Versatz um einen halben Bildpunkt rundet die Tiefe unterschiedlich, die Normale kippt, und es entstehen dunkle Streifen.
+- Spiegelung auf nasser Straße: Strahlen, die hinter einem Baum vorbeilaufen, gelten jetzt als verdeckt statt als Himmel. Vorher standen dort helle Fetzen. Gilt auch auf dem Handy in „Mittel“ und „Hoch“.
+- Bodenrelief: Es liegt von oben auf dem Gelände und zog sich am Hang zu Strichen, am stärksten bei Schnee. An steilen Stellen und unter Schnee jetzt schwächer, ebenso auf Felsbrocken.
+- Halbe Farbstufe Streuung am Ende gegen Streifen im Nachthimmel.
+- Gemessen ohne Grafikkarte, alt gegen neu an sechs Stellen: Bildzeit 10 bis 25 % kürzer. Beleuchtete Straße an zwei Stellen: höchstens 1,7 % Abweichung. Auf Mac und Handy nicht gemessen.
