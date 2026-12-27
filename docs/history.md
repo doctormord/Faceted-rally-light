@@ -617,3 +617,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Fehler gefunden: Im Küstenort fehlten die Hauswände, sobald man etwas weiter weg war, nur Fenster und Balkone schwebten. Das Vorabrechnen der Verdeckung kann zerteilte Netze nicht zählen und hielt sie für nie sichtbar. Sie werden jetzt immer gezeichnet.
 - WP 9: drei Buchen, Ahorn in gebrochenem Weinrot und Gelb, Kirsche und Sträucher aus Zweigkarten statt der eckigen Papierblätter (`pflanzen_pass_bundle.js`). Buchen halten 4,2 m Abstand, weil die Kronen breiter sind. An zwei Stellen 26 und 31 % weniger Dreiecke als vorher.
 - Jede Landschaft lädt nur ihr eigenes Pflanzenbündel, beim Wechsel wird das alte freigegeben.
+
+### Nachtrag: Kamerastil „Kino“ und Staub auf dem Lack (2026-12-27)
+- Nutzer: Der künstliche Plastiklook soll über die Nachbearbeitung noch weiter weg, etwa mit chromatischer Aberration, starkem Bloom, Überbelichtung oder Glänzen.
+- Fünfter Kamerastil „Kino“ (`KINO`): Lichter und Glanzstellen strahlen weit und außen rötlich über, etwas mehr Belichtung (Tag 27 %, Nacht 10 %, fest, ohne Sprünge), Farbsaum nur zum Bildrand, Filmkurve, gröberes Korn, leicht dunklerer Rand. Grün und Blau sind weniger satt, denn die reinen Rechnerfarben tragen viel zum Plastikeindruck bei.
+- Der Stil verändert bewusst Helligkeit und Farbe der Straße. Die anderen vier Stile bleiben, wie sie waren (geprüft an zwei Stellen: Fahrbahn auf 0,2 % gleich), und im Lichttest ist er immer aus.
+- Er nutzt den vorhandenen Bloom-Durchgang mit eigener Schwelle. Zeichenzeit ohne Grafikkarte an vier Stellen gleich. Auf Mac und Handy nicht gemessen.
+- Lack in allen Stilen: Die neuen Autos glänzten überall gleich. Jetzt liegt unten und an den Rädern Staub, der über die Prüfung zunimmt, und der Glanz ist wolkig ungleichmäßig. Heller Staub auf blauem Lack wirkte erst fliederfarben, darum ist er dunkel und braun.
