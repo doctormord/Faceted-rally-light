@@ -653,3 +653,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Subaru: Armaturenbrett mit Hutze über dunklen Instrumenten, vier Düsen, Schaltertafel mit Kippschaltern, Wegmesser, Schalthebel, lange Handbremse, Käfig entlang der Säulen, Türkreuz.
 - Trabant: Blechtafel mit gepolsterter Kante, offene Ablage, Rundinstrument ohne Anzeige, Radio, Ascher, Krückstockschaltung, Fensterkurbel. Tafel, Lenkrad und Innenhaut des Modells werden innen ausgeblendet.
 - Innenlicht gerechnet: kein Sonnenlicht unter dem Dach, wenig Himmelslicht, eigenes Auto nachts nicht mehr aufgehellt. Straße mit und ohne Cockpit: nachts höchstens 0,1 %, am Tag höchstens 0,8 % Unterschied. Auf dem Handy nicht gemessen.
+
+### Nachtrag: engerer Blick und Hände am Lenkrad (2026-12-27)
+- Nutzer: „bischen viel weitwinkel im auto“, dazu die Perspektive und die Hände der Unreal-Fassung als Vorlage. Bildwinkel innen von 66° auf 52° in der Höhe (auf sehr breiten Handys höchstens 88° in der Breite, hochkant 72°), Kopf 3,5 bis 6,5 cm weiter vorn. Scheibe und Straße füllen jetzt den größten Teil des Bildes.
+- Hände (`INNEN.hand`): Kapseln für Mittelhand, Ballen und Fingerglieder, weich vereinigt, beim Laden mit Surface Nets vernetzt, Rillen und Eigenschatten eingerechnet. Rennhandschuhe im Subaru, Lederhandschuhe im Trabant, Ärmel mit Falten. Sie lenken mit; bei viel Einschlag rutscht der Kranz durch, damit kein Arm vor der Straße steht.
+- Fuge am Fuß der A-Säule geschlossen, durch die nachts heller Schnee zu sehen war.
+- Straße mit und ohne Cockpit: höchstens 0,15 % Unterschied. Auf dem Handy nicht gemessen.
