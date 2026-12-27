@@ -664,3 +664,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Die Motorhaubenkamera fehlte, Cockpit soll zusätzlich sein. Die Kamerataste schaltet jetzt: hinter dem Auto, Cockpit, Motorhaube, danach die übrigen. Der Schalter „Cockpit in der Fahrersicht“ entfällt, die Wahl wird gemerkt. Auf der Motorhaube klingt der Motor auch nach Motorhaube.
 - Nutzer: Im Cockpit sah man Teile von draußen, etwa Bäume. Cockpit und eigene Karosserie liegen im Tiefenpuffer jetzt immer vor der Welt (`INNEN.VORN`), Äste und Bänder im Wagen sieht man nur noch durch die Fenster. Der genaue Fall ließ sich nicht nachstellen. Fugen: beide Autos, sieben Kopfhaltungen, quer und hochkant, kein Bildpunkt außerhalb der Fenster.
 - Helle Punktreihen an Käfig, Spiegel und Instrumenten kamen von besonnten Rückseiten. Es werden nur noch Vorderseiten gezeichnet (`INNEN.richte`), Sonnenlicht läuft auf Kanten unter Bildpunktgröße aus.
+
+### Nachtrag: Sonnenuntergang ausgeblendet (2026-12-27)
+- Nutzer: Die hellste Tageszeit soll weg, je heller, desto künstlicher wirkt das Bild. „Sonnenuntergang“ steht nicht mehr in der Auswahl. WP 4 war die einzige Strecke mit dieser Vorgabe und startet jetzt im Abendrot, eine gespeicherte Wahl wird ebenso umgestellt.
+- Mittlere Bildhelligkeit auf WP 4 (0 bis 255): Sonnenuntergang 162, Abendrot 137, Blaue Stunde 119, Nacht 46. Das direkte Sonnenlicht ist im Abendrot gut fünfmal schwächer.
+- Die Werte bleiben im Code. Zurück geht es mit `localStorage['nachtrally:sonne'] = 'true'`.

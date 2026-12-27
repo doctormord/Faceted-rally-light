@@ -3283,10 +3283,12 @@ function buildWorld(tr) { BR.neu(); WEHE.plan(tr);
 // =================== Bedingungen: Tageszeit, Wetter, Nebelbänke, Gewitter ===================
 let GRIP = 1;
 const TOD = { auto: { name: 'Automatisch' }, nacht: { name: 'Nacht' }, blau: { name: 'Blaue Stunde' }, abend: { name: 'Spätabend' }, abendrot: { name: 'Abendrot' }, sonne: { name: 'Sonnenuntergang' } };
+// Sonnenuntergang ist ausgeblendet: je heller, desto künstlicher wirkt das Bild. Werte bleiben, zurück mit localStorage 'nachtrally:sonne' = true; sonst gilt überall Abendrot
+if (!store.get('sonne', false)) delete TOD.sonne;
 const WX = { clear: { name: 'Trocken' }, wet: { name: 'Nass' }, rain: { name: 'Regen' }, snow: { name: 'Schnee' }, wechsel: { name: 'Wechselhaft' }, gewitter: { name: 'Gewitter' } };
 const WZUST = ['wet', 'clear', 'rain', 'snow'];
 // Himmelswerte je Tageszeit (Werte der Unreal-Fassung mal 2^Belichtung) – Nacht wird vom Regler „Grundlicht“ bestimmt
-const zeitKey = () => { const k = OPT.tod === 'auto' ? (TK.tr?.T?.zeit || 'nacht') : OPT.tod; return SZ.J?.zeiten[k] || k === 'nacht' ? k : 'nacht'; };
+const zeitKey = () => { const k = OPT.tod === 'auto' ? (TK.tr?.T?.zeit || 'nacht') : OPT.tod; if (k === 'sonne' && !TOD.sonne) return 'abendrot'; return SZ.J?.zeiten[k] || k === 'nacht' ? k : 'nacht'; };
 const LAMPK = { nacht: 1, blau: 0.6, abend: 0.42, abendrot: 0.3, sonne: 0.14 }; let KLIMA = null, KZ = null;
 // Helligkeit der Umgebung: Schnee hat einen eigenen Wert (Standard 0,3 lx, echter Vollmond), sonst gilt 1,3 lx. Bei Dämmerung wirkt derselbe Regler als Faktor aufs Himmelslicht
 const AMB_STD = { amb: 50, ambS: 20 }, ambArt = () => OPT.wx === 'snow' ? 'ambS' : 'amb', ambLux = v => Math.pow(v/100, 1.6)*4, ambFaktor = () => { const a = ambArt(), v = OPT[a], s = AMB_STD[a]; return v <= s ? 0.25 + 0.75*v/s : 1 + 1.5*(v - s)/(100 - s); }, schneeDaempf = () => OPT.wx === 'snow' ? 0.4 : 1;   // helle Schneeflächen im Dämmerlicht nicht überstrahlen
@@ -4068,7 +4070,7 @@ function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
 function say(txt) { if (!OPT.voice || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = LANG === 'en' ? 'en-GB' : 'de-DE'; u.rate = 1.25; u.pitch = 0.9; speechSynthesis.speak(u); MUS.rede = performance.now(); } catch {} }
 
 // =================== Spielzustand ===================
-const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, gfx: store.get('gfx', matchMedia('(pointer: coarse)').matches ? 1 : 2), hq: true, schaden: store.get('schaden', 'leicht'), arcade: store.get('arcade', true), gegner: store.get('gegner', 'pass'), tod: store.get('tod2', 'auto'), wx: store.get('wx2', 'wet'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), ambS: store.get('ambS', 20), kam: store.get('kam', 5.8), woelb: store.get('woelb', 12), film: store.get('film', 50), kino: store.get('kino', false), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
+const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, gfx: store.get('gfx', matchMedia('(pointer: coarse)').matches ? 1 : 2), hq: true, schaden: store.get('schaden', 'leicht'), arcade: store.get('arcade', true), gegner: store.get('gegner', 'pass'), tod: TOD[store.get('tod2', 'auto')] ? store.get('tod2', 'auto') : 'abendrot', wx: store.get('wx2', 'wet'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), ambS: store.get('ambS', 20), kam: store.get('kam', 5.8), woelb: store.get('woelb', 12), film: store.get('film', 50), kino: store.get('kino', false), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
 const keys = {}; addEventListener('keydown', e => { keys[e.code] = true; onKey(e); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); }); addEventListener('keyup', e => { keys[e.code] = false; });
 let LAMPS = {}; const car = { obj: null };
 const GS = { mode: 'menu', t: 0, started: false, cnt: 0, score: 0, combo: 1, comboT: 0, driftT: 0, air: 0, maxAir: 0, hits: 0, deerHits: 0, deerDodged: 0, cpi: 0, splits: [], hb: false, cam: 0, noteIdx: 0, penalty: 0, cleanSince: 0, ghost: [], ghostRec: [], maxV: 0, driftTotal: 0, spotDist: [] };
