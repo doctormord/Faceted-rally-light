@@ -594,3 +594,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Gemessen mit Handyeinstellungen ohne Grafikkarte, alt gegen neu an drei Stellen: 13 bis 36 % weniger Dreiecke, Zeichenzeit 6 bis 15 % kürzer. Auf dem Handy nicht gemessen.
 - Gas und Bremse wahlweise auf einem Feld (Mitte = 0, oben Gas, unten Bremse), Kurven für Lenkung und Pedal. Voreinstellung bleibt wie bisher.
 - Menü in sechs Reitern mit Streckenumriss, Bilder je Sekunde 30/60/120, vier Kamerastile.
+
+### Nachtrag: Autos bei Nacht, Schärfe am Rechner, App Version 4 (2026-12-27)
+- Nutzer: Der Subaru ist nachts sehr dunkel. Steht der Mond vor dem Auto, liegt das Heck fast ohne Licht.
+- `NL` (Restlicht): Nur die Autos (Subaru, Trabant, Gegner) bekommen nachts etwas weiches Himmelslicht, je dunkler die Umgebung, desto mehr. Straße und Landschaft gemessen gleich (Bildmittel außerhalb des Autos auf 0,01 % gleich).
+- Nutzer: Am Mac ist das Bild in der höchsten Stufe unscharf, bei rund 46 Bildern je Sekunde (WP 9 am Tag). Ursache: Die automatische Auflösung ging am Rechner bis auf 0,75 herunter. Untergrenze jetzt je Stufe 0,75 / 1 / 1,5. Am Handy unverändert.
