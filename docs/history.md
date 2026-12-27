@@ -659,3 +659,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Hände (`INNEN.hand`): Kapseln für Mittelhand, Ballen und Fingerglieder, weich vereinigt, beim Laden mit Surface Nets vernetzt, Rillen und Eigenschatten eingerechnet. Rennhandschuhe im Subaru, Lederhandschuhe im Trabant, Ärmel mit Falten. Sie lenken mit; bei viel Einschlag rutscht der Kranz durch, damit kein Arm vor der Straße steht.
 - Fuge am Fuß der A-Säule geschlossen, durch die nachts heller Schnee zu sehen war.
 - Straße mit und ohne Cockpit: höchstens 0,15 % Unterschied. Auf dem Handy nicht gemessen.
+
+### Nachtrag: Haubenkamera, Cockpit vor der Außenwelt (2026-12-27)
+- Nutzer: Die Motorhaubenkamera fehlte, Cockpit soll zusätzlich sein. Die Kamerataste schaltet jetzt: hinter dem Auto, Cockpit, Motorhaube, danach die übrigen. Der Schalter „Cockpit in der Fahrersicht“ entfällt, die Wahl wird gemerkt. Auf der Motorhaube klingt der Motor auch nach Motorhaube.
+- Nutzer: Im Cockpit sah man Teile von draußen, etwa Bäume. Cockpit und eigene Karosserie liegen im Tiefenpuffer jetzt immer vor der Welt (`INNEN.VORN`), Äste und Bänder im Wagen sieht man nur noch durch die Fenster. Der genaue Fall ließ sich nicht nachstellen. Fugen: beide Autos, sieben Kopfhaltungen, quer und hochkant, kein Bildpunkt außerhalb der Fenster.
+- Helle Punktreihen an Käfig, Spiegel und Instrumenten kamen von besonnten Rückseiten. Es werden nur noch Vorderseiten gezeichnet (`INNEN.richte`), Sonnenlicht läuft auf Kanten unter Bildpunktgröße aus.
