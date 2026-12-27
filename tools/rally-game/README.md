@@ -11,6 +11,7 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 - `verdeckt_bundle.js`: welche Baumgruppen vom Fahrbild aus nie zu sehen sind (`src/verdeckt_backen.cjs`, `src/verdeckt_packen.py`); nach Änderungen an Strecke oder Bäumen neu erzeugen
 - `szene_bundle.js` (Strecken, Bauten; gebaut mit `src/szene_bauen.py`) und `klang_bundle.js` (Geräusche, Besatzung; `src/klang_bauen.py`). Die Quelldaten stammen aus der Unreal-Fassung und liegen nicht im Repo.
 - `pflanzen_bundle.js`, `pflanzen_pass_bundle.js`: Pflanzen von WP 7 und WP 9 (gebaut mit `src/pflanzen_bauen.py <Ordner> kueste|pass` aus den Zweigkarten der Unreal-Fassung, selbst erzeugt)
+- `musik_dsp.js`: mitgehende Musik und Spannungswert, reines Rechnen ohne Browser; Eingangswerte stehen am Anfang der Datei
 
 `src/rally_dsp.js` (Motor-DSP aus dem Soundgenerator) und `src/engine_sim.js` (Demo-Fahrlogik fürs Sound-Menü) sind in `index.html` eingebettet; bei Änderungen beide Stellen pflegen.
 
