@@ -584,3 +584,13 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer (Screenshots vom S26): Die Lampenauswahl öffnet Androids eigene Liste, bildschirmfüllend mit umbrochenen Namen („schwieriges Layout“). `<select>` deshalb in den Apps vermeiden, am PC sieht man das Problem nicht.
 - Auf dem Handy wählt man jetzt über zwei Karten A und B den Platz und tippt darunter auf die Lampe, gruppiert und mit kurzen Namen (`KURZ`, neue Lampen dort eintragen). Das Lichtbild bleibt dabei sichtbar.
 - Einstellungen auf dem Handy in fünf Reitern (Lampe, Szene, Montage, Ansicht, Licht) statt einer langen Liste. Die Anbauart (Fahrrad, Pkw, SUV) steht jetzt überall unter „Montage“. Am PC bleibt sonst alles wie bisher.
+
+### Nachtrag: Pflanzen aus Zweigkarten auf WP 7, Pedal und Menü (2026-12-27)
+- Nutzer: Aus der Unreal-Fassung übernehmen, was besser aussieht oder schneller ist. Zuerst nur WP 7, die anderen Prüfungen nach seinem Urteil. Dazu Gaspedal und Menü der Unreal-Fassung ansehen, danach App Version 3.
+- `PF` und `pflanzen_bundle.js` (gebaut mit `src/pflanzen_bauen.py`, alles selbst erzeugt): Pinie, Zypresse, Olive, Macchia, Oleander und Weinreben aus Zweigkarten, eine Zeichnung je Art. Die Karten schrumpfen mit dem Abstand einzeln, dahinter blendet ein Fernbild aus 32 Ansichten ein, bevor das Netz ausblendet. So springt keine Form.
+- Weitere Formen (a, b, c) nimmt das Bauskript von selbst mit, sobald sie in den Quelldaten liegen.
+- Bäume stehen in Hainen statt gleichmäßig verteilt, trockenes Gestrüpp in mehreren Farben an den Hängen.
+- Falle: Glanz auf Blattkarten, deren Normale vom Betrachter weg zeigt, ergibt helle Flecken in der Krone. Deshalb `specularF90 = 0` und fast kein Glanz.
+- Gemessen mit Handyeinstellungen ohne Grafikkarte, alt gegen neu an drei Stellen: 13 bis 36 % weniger Dreiecke, Zeichenzeit 6 bis 15 % kürzer. Auf dem Handy nicht gemessen.
+- Gas und Bremse wahlweise auf einem Feld (Mitte = 0, oben Gas, unten Bremse), Kurven für Lenkung und Pedal. Voreinstellung bleibt wie bisher.
+- Menü in sechs Reitern mit Streckenumriss, Bilder je Sekunde 30/60/120, vier Kamerastile.
