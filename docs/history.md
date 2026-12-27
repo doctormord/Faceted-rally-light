@@ -608,3 +608,12 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Bodenrelief: Es liegt von oben auf dem Gelände und zog sich am Hang zu Strichen, am stärksten bei Schnee. An steilen Stellen und unter Schnee jetzt schwächer, ebenso auf Felsbrocken.
 - Halbe Farbstufe Streuung am Ende gegen Streifen im Nachthimmel.
 - Gemessen ohne Grafikkarte, alt gegen neu an sechs Stellen: Bildzeit 10 bis 25 % kürzer. Beleuchtete Straße an zwei Stellen: höchstens 1,7 % Abweichung. Auf Mac und Handy nicht gemessen.
+
+### Nachtrag: WP 7 schneller, Hauswände im Küstenort, neue Pflanzen auf WP 9 (2026-12-27)
+- Nutzer: Am Start von WP 7 nur noch 27 Bilder je Sekunde (Mac). Einzeln gemessen (ohne Grafikkarte): Die neuen Pflanzen waren mit 2,1 von 4,1 Millionen Dreiecken der größte Posten, mehr als die Hälfte davon für ihre Schatten.
+- Sonnen- und Mondschatten: gezeichnet werden nur Pflanzen, die quer zum Licht im Feld der Schattenkarte stehen. Gezeichnet wird von nah nach fern, damit vordere Kronen die hinteren verdecken. Das Fernbild übernimmt in „Hoch“ zwischen 100 und 138 m statt 150 und 200 m. Bei Tageslicht wird der Scheinwerferschatten nur jedes zweite Bild erneuert.
+- Pflanzen am Start danach 0,9 Millionen Dreiecke, Zeichenzeit insgesamt rund 11 % kürzer. Bilder alt gegen neu ohne sichtbaren Unterschied, auf 800 m kein zusätzliches Aufploppen. Auf Mac und Handy nicht gemessen.
+- Auflösung in „Hoch“ am Rechner: Unter 42 Bildern je Sekunde geht es bis zum Ende der Fahrt von 1,5 auf 1,25 herunter, tiefer nie.
+- Fehler gefunden: Im Küstenort fehlten die Hauswände, sobald man etwas weiter weg war, nur Fenster und Balkone schwebten. Das Vorabrechnen der Verdeckung kann zerteilte Netze nicht zählen und hielt sie für nie sichtbar. Sie werden jetzt immer gezeichnet.
+- WP 9: drei Buchen, Ahorn in gebrochenem Weinrot und Gelb, Kirsche und Sträucher aus Zweigkarten statt der eckigen Papierblätter (`pflanzen_pass_bundle.js`). Buchen halten 4,2 m Abstand, weil die Kronen breiter sind. An zwei Stellen 26 und 31 % weniger Dreiecke als vorher.
+- Jede Landschaft lädt nur ihr eigenes Pflanzenbündel, beim Wechsel wird das alte freigegeben.
