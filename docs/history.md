@@ -646,3 +646,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Bäume: Die Fichten verloren am Handy ab etwa 40 m einzelne Zweige und wurden schief, der Umriss änderte sich je Schritt um bis zu 20 %. `BB` rechnet beim Laden aus den nahen Netzen Fernbilder (32 Ansichten, Farbe und Normale), der Schnee kommt mit derselben Formel dazu. Jeder Baum wechselt an seiner eigenen Entfernung (±22 %) über einige Meter. Ebenso die Laubbäume auf WP 5, 6 und 8.
 - Gemessen an sechs Fichten und drei Laubbäumen von 20 bis 220 m: Helligkeit je Baum auf rund 10 % gleich (vorher bis 55 % dunkler), kein Ausdünnen mehr. Dreiecke auf WP 1 und WP 3 bei „Mittel“ rund 18 % weniger. Auf dem Handy nicht gemessen.
 - Kranke Fichten hatten einen zu kurzen Stamm, darüber schwebten Zweige. Der Stamm reicht jetzt bis in die Spitze.
+
+### Nachtrag: Cockpit nach echtem Vorbild (2026-12-27)
+- Nutzer: „sieht so ein auto von innen aus?“ Nein. Der erste Stand war eine Wanne mit Lenkrad, ohne Tür, Scheibenrahmen, Haube und Spiegel. Die Fahrersicht der Unreal-Fassung geht in die richtige Richtung, ist aber noch zu grob, vor allem beim Trabant.
+- Die Karosserie bleibt jetzt in der Fahrersicht stehen: Haube, Lufthutze, Kotflügel und Türspiegel sind die echten Teile des Modells. Fensterränder am Modell gemessen (`INNEN.FORM`), darauf glatte Dichtungen, gepolsterte Säulen und Dachhimmel, damit die groben Ecken des Modells verschwinden.
+- Subaru: Armaturenbrett mit Hutze über dunklen Instrumenten, vier Düsen, Schaltertafel mit Kippschaltern, Wegmesser, Schalthebel, lange Handbremse, Käfig entlang der Säulen, Türkreuz.
+- Trabant: Blechtafel mit gepolsterter Kante, offene Ablage, Rundinstrument ohne Anzeige, Radio, Ascher, Krückstockschaltung, Fensterkurbel. Tafel, Lenkrad und Innenhaut des Modells werden innen ausgeblendet.
+- Innenlicht gerechnet: kein Sonnenlicht unter dem Dach, wenig Himmelslicht, eigenes Auto nachts nicht mehr aufgehellt. Straße mit und ohne Cockpit: nachts höchstens 0,1 %, am Tag höchstens 0,8 % Unterschied. Auf dem Handy nicht gemessen.
