@@ -762,3 +762,7 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Die Wahl fiel nach Hörproben auf „Berta“ (Supertonic 3, Stimme 4) und „Emil“ (Stimme 6), für Deutsch und Englisch. Betonung soll zur Lage passen, ohne hysterisch zu werden, dazu ein Intercom-Klang mit leichtem Lichtmaschinenpfeifen.
 - Jede Ansage gibt es ruhig, angespannt und dringend, direkt so gesprochen (Punkt, Ausrufezeichen, Tempo 1,0 bis 1,22), nicht nachträglich verstellt. Welche Aufnahme dringend ist, entscheidet die gemessene Tonhöhe und Kürze. `VO.lage` wählt nach Tempo, nötiger Bremsung (über 2 und 5 m/s²) und Art des Hinweises; unter 47 km/h bleibt alles ruhig.
 - `sprechanlage()` in `index.html` macht den Klang live: 300 bis 3400 Hz, Betonung bei 1,5 kHz, Verdichtung, leichte Übersteuerung, Knacken beim Öffnen und Schließen, leises Rauschen und ein Pfeifen, das der Drehzahl folgt. Regler „Funkklang“ im Menü „Ton“, ab Werk 80 %.
+
+### Nachtrag: Sprechanlage immer offen (2026-12-28)
+
+- Nutzer: Das Ein- und Ausschalten vor und nach jeder Ansage soll viel weicher sein, eine Sprechtaste gibt es im Rallyeauto nicht. Das Knacken ist weg. Die Leitung bleibt während der Fahrt offen: Rauschen und Pfeifen laufen sehr leise durch (rund 35 dB unter der Stimme), schwellen mit der Stimme über etwa eine Viertelsekunde an und klingen langsamer ab. Auch Musik und Motor weichen sanfter aus (0,12 s hin, 0,4 bis 0,5 s zurück).
