@@ -679,3 +679,12 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Der Synth klingt in spannenden Momenten wie ein schlechtes Kinderinstrument. Dort lagen eine helle Melodie, ein hohes Arpeggio, Glocken und eine Folge mit Durakkorden übereinander.
 - Ab der vierten Schicht gilt jetzt eine dunklere Akkordfolge (`DUNKEL`). Statt der Melodie kommen lange, tiefe Bläsertöne mit langsam öffnendem Filter (`HORN`), statt des hohen Arpeggios eine tiefe, angezerrte Figur (`TRIEB`), keine Glocken mehr. Flächen und Arpeggio sind auch darunter weniger hell, die Zielfanfare liegt tiefer.
 - Anteil zwischen 500 und 8000 Hz in der höchsten Schicht 4 bis 6 dB geringer, Lautheit und Rechenlast fast gleich. Eingänge der Klassen unverändert. Von keinem Menschen gehört.
+
+### Nachtrag: Straße und Gelände auf demselben Untergrund (2026-12-28)
+- Nutzer: Die Verblendung passt nicht, Relief und Farbe der Straße unterscheiden sich zu hart vom Boden daneben, das wirkt künstlich.
+- Neu (`KORN`, `korn`, `grund`): ein gerechnetes Bild mit gut 10 000 einzelnen Steinen und eines mit Sand. Straße und Gelände lesen beide in Weltlage, das Relief läuft ohne Bruch durch. Die Straße unterscheidet sich nur durch mehr Steine, feste Fahrspuren und losen Schotter am Rand; ins Gelände werden die Steine über 3 bis 11 m lockerer. Der Ausschnitt springt und dreht sich nach einer Zufallskarte, damit nichts wiederkehrt.
+- Das alte Schuppenrelief im Gelände und die gleichmäßigen Kiesel auf der Straße sind weg. Im Leuchtentest gilt weiter der alte, gleichmäßige Belag.
+
+### Nachtrag: Drum and Bass statt Synthwave (2026-12-28)
+- Nutzer: Statt der Synth-Musik lieber Drum and Bass mit Dubstep. `musik_dsp.js` neu komponiert: f-Moll, 174 Schläge je Minute, Eingänge der Klassen unverändert.
+- Fünf Stufen nach Spannung: Flächen mit Tiefbass, Schlagzeug im halben Tempo, Zweischritt, gebrochener Beat mit Reese-Bass, zuletzt Knurrbass im Wechsel mit Dubstep-Takten im halben Tempo. Übergänge mit Trommelwirbel, Rauschanstieg und fallendem Tiefton. Rechenlast wie vorher.
