@@ -6,8 +6,9 @@ Zum Nachbauen in einer anderen Engine. Code: `sprechanlage()` und `VO` in `index
 
 ## In den Aufnahmen (`ansage/<sprache>_<stimme>.json`)
 
-- `{Schlüssel: [[ruhig], [angespannt], [dringend]]}`, je Lage mehrere Fassungen, Ogg Opus mono 24 kbit/s in Base64. Vorsätze der Schlüssel: `> ` „in“, `~ ` „folgt“, `! ` Zuruf.
-- Schon enthalten: Betonung und Sprechtempo je Lage, Hochpass 130 Hz, +4 dB bei 3 kHz, −2 dB bei 300 Hz, Verdichtung 2,5:1 ab −24 dB, gleiche Lautheit (−15 dBFS der gesprochenen Teile), Stille abgeschnitten.
+- `{Schlüssel: [[ruhig], [angespannt], [gerufen]]}`, je Lage mehrere Fassungen, Ogg Opus mono 24 kbit/s in Base64. Vorsätze der Schlüssel: `> ` „in“, `~ ` „folgt“, `! ` Zuruf (`wild`, `schnell`, `baum`, `wdh` „Ich wiederhole“, `knapp` „Das war knapp“).
+- Auswahl: je Schlüssel und Lage alle Fassungen in zufälliger Folge durchspielen, erst dann neu mischen, nie zweimal hintereinander dieselbe. Bei weniger als drei Fassungen die Nachbarlage dazunehmen. Abspieltempo zufällig ±2,5 %.
+- Schon enthalten: Betonung, Rufen und Sprechtempo je Lage, Gerufenes knapp 3 dB lauter, Hochpass 130 Hz, +4 dB bei 3 kHz, −2 dB bei 300 Hz, Verdichtung 2,5:1 ab −24 dB, gleiche Lautheit (−15 dBFS der gesprochenen Teile), Stille abgeschnitten.
 - Nicht enthalten: alles aus dem nächsten Abschnitt.
 
 ## Live im Spiel

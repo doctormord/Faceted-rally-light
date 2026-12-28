@@ -4137,7 +4137,7 @@ function crackle() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
   env(og, t, 0.001, 0.09 + Math.random()*0.06, (big ? 1.1 : 0.7)*Math.min(1.3, vol*(0.7 + Math.random()*0.6))*1.1); o.connect(og); og.connect(AU.sfx); o.start(t); o.stop(t + 0.2); }
 function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime; const n = ctx.createBufferSource(); n.buffer = AU.noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3500; f.Q.value = 4; const g = ctx.createGain(); env(g, t, 0.001, 0.05, 0.6); n.connect(f); f.connect(g); g.connect(AU.sfx); n.start(t, Math.random()); n.stop(t + 0.08); blip(2400, 0.04, 0.1, 'triangle'); }
 // Beifahrer: aufgenommene Ansagen je Sprache und Stimme (ansage/de_frau.json usw.: Schlüssel -> je Lage (ruhig, angespannt, dringend) mehrere Fassungen als Ogg). Eine Sprachausgabe des Geräts gibt es in der App nicht
-// Schlüssel: Text der Ansage, davor „> “ für „in ...“ (schließt an) und „~ “ für „folgt ...“ (etwas Abstand), englisch beides „into“; „! wild“, „! schnell“ und „! baum“ sind Zurufe
+// Schlüssel: Text der Ansage, davor „> “ für „in ...“ (schließt an) und „~ “ für „folgt ...“ (etwas Abstand), englisch beides „into“; „! wild“, „! schnell“, „! baum“, „! wdh“ (Ich wiederhole) und „! knapp“ sind Zurufe
 // Bordsprechanlage: nur 300 bis 3400 Hz, um 1,5 kHz betont (das Nasale), kräftig verdichtet, etwas übersteuert. Die Leitung ist während der Fahrt immer offen, ohne Sprechtaste: Sie rauscht ganz leise und die Lichtmaschine pfeift mit der Drehzahl, unter der Stimme schwillt beides sanft an
 // Das Mikrofon hört das Auto mit (wagen: Knoten mit Motor und Fahrgeräusch). Die Stimme wird erst für sich verdichtet (vorn), dann geschüttelt, dann mit dem Wagen zusammen noch einmal verdichtet (komp). Dabei drückt die Stimme das Geräusch weg, in den Pausen kommt es wieder hoch
 // Zittern: Stöße der Straße schütteln den Brustkorb. Eine bandbegrenzte Zufallsschwingung (3 bis 11 Hz) verstellt Tonhöhe (über eine kurze Verzögerung) und Lautstärke der Stimme, harte Schläge kommen einzeln dazu
@@ -4161,15 +4161,15 @@ const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'fra
   async lade() { const k = LANG + '_' + this.wer; if (!AU.ctx) return null; if (!this.g) { this.g = AU.ctx.createGain(); this.g.connect(AU.out); this.ein = AU.ctx.createGain(); this.anlage = sprechanlage(AU.ctx, this.ein, this.g, AU.noiseBuf, this.funk/100, AU.sfx); this.pegel(); }
     if (!this.puffer[k]) { this.rest = {}; this.puffer = { [k]: fetch(`ansage/${k}.json`).then(r => { if (!r.ok) throw new Error(k + ' fehlt'); return r.json(); }) }; this.puffer[k].catch(e => { console.info('Ansage nicht geladen', e.message); this.puffer = {}; }); }
     return this.puffer[k]; },
-  // Reihum in zufälliger Folge, nie zweimal hintereinander dieselbe Aufnahme
+  // Reihum in zufälliger Folge, nie zweimal hintereinander dieselbe Aufnahme. Unter drei Aufnahmen hilft die Nachbarlage aus
   waehle(k, n) { let R = this.rest[k]; if (!R?.length) { const alt = R?.alt; R = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [R[i], R[j]] = [R[j], R[i]]; } if (n > 1 && R[n - 1] === alt) R.unshift(R.pop()); this.rest[k] = R; } const i = R.pop(); R.alt = i; return i; },
   // Mehrere Ansagen hintereinander, jede ein Text oder [Text, Lage 0 bis 2]. Eine neue bricht die alte ab
   async sag(...T) { if (!OPT.voice || !AU.ctx || !T.length) return; const nr = this.nr = (this.nr || 0) + 1, c = AU.ctx; try { const L = await this.lade(); if (nr !== this.nr || !L) return;
       const K = T.map(e => { const [x, lage] = Array.isArray(e) ? e : [e, 0], vor = /^[>~] /.test(x) ? x.slice(0, 2) : '', t = this.stell(x.slice(vor.length)), k = [vor + t, '> ' + t, t].find((k, i) => L[k] && (vor || i !== 1)); if (!k) return null; const st = [lage, lage - 1, lage - 2, lage + 1, lage + 2].find(i => L[k][i]?.length); return [k, st]; }).filter(Boolean); this.zuletzt = K;
-      const B = await Promise.all(K.map(([k, st]) => { const F = L[k][st], b = atob(F[this.waehle(k + st, F.length)]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return c.decodeAudioData(u.buffer); })); if (nr !== this.nr) return;
+      const B = await Promise.all(K.map(([k, st]) => { const F = L[k][st].length < 3 ? [...L[k][st], ...(L[k][st ? st - 1 : 1] || [])] : L[k][st], b = atob(F[this.waehle(k + st, F.length)]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return c.decodeAudioData(u.buffer); })); if (nr !== this.nr) return;
       let t = c.currentTime + 0.02; for (const q of this.q) try { q.stop(); } catch {} this.q = [];
       const a = t;
-      for (const [i, b] of B.entries()) { const n = c.createBufferSource(), v = 0.985 + Math.random()*0.03; n.buffer = b; n.playbackRate.value = v; n.connect(this.ein); n.start(t); this.q.push(n); t += b.duration/v + 0.04; } this.bis = t; this.anlage.dreh(V.rpm || 900); this.anlage.auf(a, t - 0.04); } catch (e) { console.info('Ansage', e.message); } },
+      for (const [i, b] of B.entries()) { const n = c.createBufferSource(), v = 0.975 + Math.random()*0.05; n.buffer = b; n.playbackRate.value = v; n.connect(this.ein); n.start(t); this.q.push(n); t += b.duration/v + 0.04; } this.bis = t; this.anlage.dreh(V.rpm || 900); this.anlage.auf(a, t - 0.04); } catch (e) { console.info('Ansage', e.message); } },
   // Wie stark es den Beifahrer schüttelt (0 bis 1): Grundrütteln aus Tempo und Belag, dazu die Stöße aus der Federung. In der Luft ist es still
   ruetteln() { if (V.air || GS.mode !== 'run') return 0; return clamp(clamp(Math.abs(V.u)/30, 0, 1)*(V.bel === 1 ? 0.22 : 0.5) + clamp(((V.ruett || 0) - 0.8)/9, 0, 0.6), 0, 1); },
   get redet() { return !!AU.ctx && AU.ctx.currentTime < this.bis; },
@@ -4179,15 +4179,24 @@ const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'fra
     for (; k < N.length; k++) { const m = N[k], g = m.s - ende(a), frei = spr(a); if (g > (frei ? 150 : 70) || m.s - N[p].s > 260 || L.length > (frei && m.dir ? 3 : 2)) break; L.push((g <= 35 ? '> ' : '~ ') + m.txt); a = m; } return [L, k]; },
   hinweis() { const tr = TK.tr, N = tr.notes, v = Math.hypot(V.u, V.v); let p = GS.sagIdx || 0; while (N[p] && N[p].s < V.s + 3) p++; GS.sagIdx = p; const n = N[p]; if (!n || n.s - V.s > this.sicht(v) + v*1.4 || this.redet && n.s - V.s > v*1.6) return; const [L, k] = this.kette(tr, p);
     if (n.s - V.s > this.sicht(v) && !L.some((x, i) => i && /(Sprung|Kuppe)/.test(L[i - 1]) && tr.notes[p + i].dir)) return;   // Kurve hinter einem Sprung: gut eine Sekunde früher
-    GS.sagIdx = k; this.sag(...L.map((x, i) => [x, Math.max(this.lage(tr, tr.notes[p + i], v), i && v > 25 && /Sprung/.test(L[i - 1]) ? 1 : 0)])); },
-  // Wie dringend ist der Hinweis? 0 ruhig, 1 angespannt, 2 dringend: nach Tempo, nötigem Bremsen und verbleibender Zeit
-  lage(tr, n, v) { const d = Math.max(8, n.s - V.s), zeit = d/Math.max(v, 1); if (v < 13) return 0; if (/^Sprung/.test(n.txt)) return v > 42 ? 2 : 1; if (/^Achtung/.test(n.txt)) return zeit < 2 ? 2 : 1; if (!n.dir) return v > 36 ? 1 : 0;
+    GS.sagIdx = k; this.letzte = N.slice(p, k).find(m => m.dir) || null; this.sag(...L.map((x, i) => [x, Math.max(this.lage(tr, tr.notes[p + i], v), i && v > 25 && /Sprung/.test(L[i - 1]) ? 1 : 0)])); },
+  // Wie dringend ist der Hinweis? 0 ruhig, 1 angespannt, 2 gerufen: nach Tempo, nötigem Bremsen und verbleibender Zeit
+  lage(tr, n, v) { const d = Math.max(8, n.s - V.s), zeit = d/Math.max(v, 1); if (v < 13) return 0; if (/^Sprung/.test(n.txt)) return v > 50 ? 2 : 1; if (/^Achtung/.test(n.txt)) return zeit < 2 ? 2 : 1; if (!n.dir) return v > 36 ? 1 : 0;
     const c = tr.corners.find(c => Math.abs(c.s - n.s) < 12), vk = Math.sqrt(0.95*GRIP*G*(c?.rad || 120)), brems = (v*v - vk*vk)/(2*d); return brems > 5 ? 2 : brems > 2 ? 1 : 0; },
   // Zurufe: Wild kurz voraus, viel zu schnell für die nächste Kurve oder ein Baum genau vor dem Auto. Nie, wenn gerade eine Ansage läuft oder gleich kommt
   zuruf(dt) { this.ruhe -= dt; if (!OPT.voice || !AU.ctx || GS.mode !== 'run' || GS.paused || V.air || V.u < 9 || this.redet) { this.eng = 0; return; } const tr = TK.tr, v = V.u, n = tr.notes[GS.sagIdx || 0];
     for (const d of deer) { const ab = d.s - V.s; if (!d.sagt && !d.done && ab > v*0.8 && ab < Math.max(80, v*3)) { d.sagt = true; this.sag(['! wild', v > 38 || ab < v*1.8 ? 2 : 1]); return; } }
     if (this.ruhe > 0 || (n && n.s - V.s < this.sicht(v) + v*1.2)) { this.eng = 0; return; }
-    const baum = this.baum(v), eng = baum || this.zuSchnell(tr, v); this.eng = eng ? this.eng + dt : 0; if (this.eng < (baum ? 0.05 : 0.2)) return; this.eng = 0; this.ruhe = 11 + Math.random()*9; this.sag(baum ? ['! baum', v > 17 ? 2 : 1] : ['! schnell', this.zuSchnell(tr, v, 1.4) ? 2 : 1]); },
+    const baum = this.baum(v), eng = baum || this.zuSchnell(tr, v); this.eng = eng ? this.eng + dt : 0; if (this.eng < (baum ? 0.05 : 0.2)) return; this.eng = 0; this.ruhe = 11 + Math.random()*9; if (baum) { this.sag(['! baum', v > 17 ? 2 : 1]); this.gefahr = { t: 0, h: GS.hits }; return; }
+    const l = this.zuSchnell(tr, v, 1.4) ? 2 : 1, w = this.letzte; if (w && w.s - V.s > v*1.3 && w.s - V.s < v*3.2 && Math.random() < 0.5) this.sag(['! wdh', l], [w.txt, l]); else this.sag(['! schnell', l]); },
+  // Gerade noch gut gegangen: Reh knapp verfehlt, am Baum vorbei zurück auf die Straße oder einen heftigen Quersteher gefangen. Kommt erst, wenn es vorbei ist, und höchstens alle 25 s
+  knapp(dt) { this.pause = Math.max(0, (this.pause || 0) - dt); if (GS.mode !== 'run' || GS.paused) { this.gefahr = null; if (GS.mode !== 'run') this.letzte = null; return; }
+    const v = Math.hypot(V.u, V.v), quer = Math.abs(Math.atan2(V.v, Math.max(1, Math.abs(V.u))));
+    for (const d of deer) { if (d.done && !d.hit && !d.vorbei) { d.vorbei = true; if (d.nah < 3.2 && v > 13) this.gefahr = { t: 9, h: GS.hits }; } else if (!d.done && Math.abs(d.s - V.s) < 12) d.nah = Math.min(d.nah ?? 99, Math.hypot(d.g.position.x - V.x, d.g.position.z - V.z)); }
+    if (quer > 0.75 && v > 17 && !V.air) this.gefahr = { t: 0, h: GS.hits };
+    const g = this.gefahr; if (!g) return; g.t += dt; if (GS.hits !== g.h || g.t > 14 || g.t > 5 && g.t < 9) { this.gefahr = null; return; }
+    if (g.t < 1 || v < 7 || V.air || quer > 0.2 || Math.abs(V.lat) > TK.tr.W/2 || this.redet || this.pause > 0) return; const n = TK.tr.notes[GS.sagIdx || 0]; if (n && n.s - V.s < this.sicht(v) + v*1.6) return;
+    this.gefahr = null; this.pause = 25; this.sag(['! knapp', v > 24 && Math.random() < 0.5 ? 2 : 1]); },
   zuSchnell(tr, v, mal = 1.16) { const si = V.si || 0, mu = 0.95*GRIP*(V.belF ?? 1)*G; for (let i = si + 12; i < Math.min(tr.N - 4, si + v*3); i += 4) { const k = Math.abs(tr.K[i - 2] + tr.K[i] + tr.K[i + 2])/3/(tr.DS || 1); if (k > 0.012 && v > mal*Math.sqrt(mu/k + 2*7.5*(i - si)*(tr.DS || 1))) return true; } return false; },
   baum(v) { if (!LEB?.K || Math.abs(V.lat) < TK.tr.W/2) return false; const sp = Math.sin(V.psi), cp = -Math.cos(V.psi); for (let d = 6; d < Math.min(32, v*1.5); d += 4) { const x = V.x + sp*d, z = V.z + cp*d, a = Math.floor(x/5), b = Math.floor(z/5); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of LEB.K.get((a + i)*4096 + b + j) || []) if (o[3] > 3*o[2] && Math.hypot(o[0] - x, o[1] - z) < o[2] + 1.6) return true; } return false; },
   pegel() { if (this.g) this.g.gain.setTargetAtTime(2.2*Math.pow(this.laut/100, 1.5), AU.ctx.currentTime, 0.02); },
@@ -5482,7 +5491,7 @@ function frame(now) {
     if (!GS.lastRec || GS.t - GS.lastRec >= 0.1) { GS.lastRec = GS.t; GS.ghostRec.push(+V.x.toFixed(2), +V.y.toFixed(2), +V.z.toFixed(2), +V.psi.toFixed(3)); }
     if (GS.ghost.length && !RV.an) { const f = GS.t/0.1, i = Math.floor(f)*4, a = f - Math.floor(f); const G0 = GS.ghost;
       if (i + 7 < G0.length) { ghost.visible = true; ghost.position.set(lerp(G0[i], G0[i + 4], a), lerp(G0[i + 1], G0[i + 5], a) + (OPT.veh === 'bike' ? 0.8 : 0.6), lerp(G0[i + 2], G0[i + 6], a)); ghost.rotation.set(0, -lerp(G0[i + 3], G0[i + 7], a), 0); GS.gpos = [ghost.position.x, ghost.position.z]; } else ghost.visible = false; }
-    notes(); VO.zuruf(dt);
+    notes(); VO.zuruf(dt); VO.knapp(dt);
   }
   // Fahrzeug-Darstellung
   const o = car.obj, tr = TK.tr; o.position.set(V.x, V.y + 0.03*clamp((tr.W/2 + 0.6 - Math.abs(V.lat))/0.5, 0, 1), V.z);   // Die gezeichnete Decke liegt 2,5 cm über der gerechneten Straße. Ohne das steckten die Reifen darin
