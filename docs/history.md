@@ -722,3 +722,11 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Der gemeinsame Regler für Gas und Bremse ist zu lang, zwei Drittel reichen. Die Handbremse soll genauso hoch danebenstehen, damit der Daumen aus jeder Lage nur kurz nach links muss. Die Fahrersicht darf etwas weiter sein.
 - Regler `min(44vh, 200px)` statt `min(66vh, 300px)`, Handbremse gleich hoch. Der Daumen kann ohne Absetzen hinüberrutschen: Die Handbremse zieht, Gas oder Bremse halten den letzten Wert, zurück löst sie. Auch umgekehrt ansetzen geht, und ein zweiter Finger ebenso.
 - Fahrersicht: am Rechner 58 statt 52 Grad, am Handy quer rund 56 statt 48, hochkant 80 statt 72.
+
+### 2026-12-28, Beifahrer mit eigener Stimme
+
+- Die Ansagen kamen bisher aus der Sprachausgabe des Browsers. In der App gibt es die nicht zuverlässig, im Browser war sie nicht gegen Motor und Musik abzumischen. Jetzt liegen fertige Aufnahmen bei: Deutsch und Englisch, je eine Frauen- und eine Männerstimme, 80 Ansagen pro Stimme, rund 0,6 MB je Datei (`tools/rally-game/ansage/`). Geladen wird nur die gewählte.
+- Die Stimmen sind mit Supertonic 3 erzeugt (Modell unter OpenRAIL-M). `src/ansage_bauen.py` schneidet, verdichtet und bringt alle auf dieselbe Lautheit. Objekt `VO` in `index.html` spielt sie ab; eine zweite Kurve kurz dahinter wird mit „dann“ angehängt.
+- Während einer Ansage gehen Musik (auf 35 %) und Motor (auf 65 %) zurück. Gemessen bei voller Fahrt: Stimme −13,6 dB, Motor −25,2 dB, Musik −34,2 dB.
+- Menü „Ton“: eigener Regler für die Ansagelautstärke, Auswahl Frau oder Mann mit Hörprobe, alles wird gemerkt.
+- Zur Kontrolle hat eine Spracherkennung mitgeschrieben. „Vier“ klang wie „wir“, „Kuppe“ und „Senke“ allein waren kaum zu verstehen; gesprochen wird deshalb „über Kuppe“ und „durch Senke“.

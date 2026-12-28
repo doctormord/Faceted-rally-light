@@ -281,7 +281,9 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
       </section>
       <section data-s="ton">
         <div class="regs"><label class="sw"><span>Beifahrer-Ansagen</span><input type="checkbox" id="oVoice" checked></label>
-        <label class="sw"><span>Musik</span><input type="checkbox" id="oMusic" checked></label>
+        <label class="reg"><span>Ansagelautstärke</span><output id="oVoLO"></output><input type="range" id="oVoL" min="0" max="100"></label></div>
+        <div class="lbl">Stimme</div><div class="opts zwei" id="oVoW"></div>
+        <div class="regs"><label class="sw"><span>Musik</span><input type="checkbox" id="oMusic" checked></label>
         <label class="reg"><span>Musiklautstärke</span><output id="oMusVO"></output><input type="range" id="oMusV" min="0" max="100"></label>
         <label class="reg"><span>Umgebung</span><output id="oUmgO"></output><input type="range" id="oUmg" min="0" max="100" value="70"></label></div>
       </section>
@@ -311,7 +313,7 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
         <label class="reg"><span>Bloom</span><output id="oBloomO"></output><input type="range" id="oBloom" min="0" max="100" value="4"></label></div>
         <div class="lbl">Extras</div>
         <div class="btns eng"><button class="go alt klein" id="autoBtn">AUTOPILOT</button><button class="go alt klein" id="menuProt">BILDRATE</button></div>
-        <div class="dank">3D: <a href="https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124" target="_blank" rel="noopener">Trabant</a> · <a href="https://sketchfab.com/DeclanMcCulloch" target="_blank" rel="noopener">Declan McCulloch</a>, <a href="https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d" target="_blank" rel="noopener">Subaru Impreza 22B Super Drift Style</a> · <a href="https://sketchfab.com/Adam_Bross" target="_blank" rel="noopener">Goss_Bross</a>. <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span>Texturen bearbeitet</span><br><span>Musik</span>: <a href="https://thodd.itch.io/argent" target="_blank" rel="noopener">Argent</a> · thodd</div>
+        <div class="dank">3D: <a href="https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124" target="_blank" rel="noopener">Trabant</a> · <a href="https://sketchfab.com/DeclanMcCulloch" target="_blank" rel="noopener">Declan McCulloch</a>, <a href="https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d" target="_blank" rel="noopener">Subaru Impreza 22B Super Drift Style</a> · <a href="https://sketchfab.com/Adam_Bross" target="_blank" rel="noopener">Goss_Bross</a>. <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span>Texturen bearbeitet</span><br><span>Musik</span>: <a href="https://thodd.itch.io/argent" target="_blank" rel="noopener">Argent</a> · thodd<br><span>Computerstimmen</span>: <a href="https://github.com/supertone-inc/supertonic" target="_blank" rel="noopener">Supertonic 3</a></div>
       </section>
     </main>
     <footer class="mf"><div class="best" id="bestTxt"></div><div class="btns"><button class="go hidden" id="resume">WEITER</button><button class="go" id="go">START</button></div></footer>
@@ -1767,7 +1769,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('nachtrally:' +
 const EN = {
   // Menü
   'Laden …': 'Loading …', 'Prüfung': 'Stage', 'Wetter': 'Weather', 'Licht': 'Lights', 'Optionen': 'Options', 'Fahrzeug': 'Vehicle', 'Duell': 'Duel', 'Tageszeit': 'Time of day', 'Nebel': 'Fog', 'Mondlicht': 'Moonlight', 'Himmelslicht': 'Sky light',
-  'Scheinwerfer': 'Headlights', 'Lichtstrom je LED': 'Lumens per LED', 'Neigung': 'Tilt', 'LICHTTEST': 'LIGHT TEST', 'Lichttest': 'Light test', 'Fahren': 'Driving', 'Kopfbewegung': 'Head movement', 'Steuerung': 'Controls', 'Logarithmisch': 'Logarithmic', 'Ein Regler': 'One slider', 'Regler und Taste': 'Slider and button', 'Musiklautstärke': 'Music volume', 'LOS': 'GO', 'Arcade-Fahrverhalten': 'Arcade handling', 'Handschaltung': 'Manual gearbox', 'Bild': 'Picture', 'Lenkung': 'Steering', 'Empfindlichkeit': 'Sensitivity', 'Linear': 'Linear', 'Sanft': 'Soft', 'Quadratisch': 'Quadratic', 'Kubisch': 'Cubic', 'Gas und Bremse': 'Throttle and brake', 'Einzeln': 'Separate', 'Pedalkurve': 'Pedal curve', 'Kombiniert': 'Combined', 'Mitte = 0': 'Centre = 0', 'Bilder je Sekunde': 'Frames per second', 'Kamerastil': 'Camera style', 'Klar': 'Clear', 'Rallye': 'Rally', 'Bodycam': 'Bodycam', 'Kino': 'Cinema', 'Neigungssteuerung': 'Tilt steering', 'Wildwechsel': 'Wildlife',
+  'Scheinwerfer': 'Headlights', 'Lichtstrom je LED': 'Lumens per LED', 'Neigung': 'Tilt', 'LICHTTEST': 'LIGHT TEST', 'Lichttest': 'Light test', 'Fahren': 'Driving', 'Kopfbewegung': 'Head movement', 'Steuerung': 'Controls', 'Logarithmisch': 'Logarithmic', 'Ein Regler': 'One slider', 'Regler und Taste': 'Slider and button', 'Musiklautstärke': 'Music volume', 'Ansagelautstärke': 'Pace note volume', 'Stimme': 'Voice', 'Frau': 'Female', 'Mann': 'Male', 'Computerstimmen': 'Synthetic voices', 'LOS': 'GO', 'Arcade-Fahrverhalten': 'Arcade handling', 'Handschaltung': 'Manual gearbox', 'Bild': 'Picture', 'Lenkung': 'Steering', 'Empfindlichkeit': 'Sensitivity', 'Linear': 'Linear', 'Sanft': 'Soft', 'Quadratisch': 'Quadratic', 'Kubisch': 'Cubic', 'Gas und Bremse': 'Throttle and brake', 'Einzeln': 'Separate', 'Pedalkurve': 'Pedal curve', 'Kombiniert': 'Combined', 'Mitte = 0': 'Centre = 0', 'Bilder je Sekunde': 'Frames per second', 'Kamerastil': 'Camera style', 'Klar': 'Clear', 'Rallye': 'Rally', 'Bodycam': 'Bodycam', 'Kino': 'Cinema', 'Neigungssteuerung': 'Tilt steering', 'Wildwechsel': 'Wildlife',
   'Schaden': 'Damage', 'Grafik': 'Graphics', 'Bildrate anzeigen': 'Show frame rate', 'Kameraabstand': 'Camera distance', 'Kamerafilter': 'Camera filter', 'Objektivwölbung': 'Lens distortion', 'Ton': 'Sound', 'Beifahrer-Ansagen': 'Co-driver calls', 'Musik': 'Music', 'Umgebung': 'Ambience', 'MOTORSOUND': 'ENGINE SOUND', 'Tastatur': 'Keyboard', 'Texturen bearbeitet': 'textures modified',
   'WEITER': 'RESUME', 'NEUSTART': 'RESTART', 'BILDRATE': 'FRAME RATE', 'Bildrate': 'Frame rate', 'Sprache': 'Language', 'Keine Bestzeit': 'No best time', 'Bestzeit': 'Best', 'Punkte': 'Score', 'fest': 'fixed', 'aus': 'off',
   // Auswahl
@@ -4066,11 +4068,11 @@ function audioInit() {
   const mk = (type, f, q) => { const n = noiseSrc(), fl = ctx.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const ga = ctx.createGain(); ga.gain.value = 0; n.connect(fl); fl.connect(ga); ga.connect(AU.sfx); return { fl, ga }; };
   AU.gravel = mk('lowpass', 1400, 0.7); AU.skid = mk('bandpass', 1800, 2.5); AU.wind = mk('bandpass', 600, 0.5); AU.regen = mk('highpass', 1900, 0.4); AU.fall = mk('bandpass', 850, 0.35);
   { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(); AU.prop = ctx.createGain(); AU.prop.gain.value = 0; o.type = o2.type = 'sawtooth'; o.frequency.value = 88; o2.frequency.value = 90.5; f.type = 'lowpass'; f.frequency.value = 620; o.connect(f); o2.connect(f); f.connect(AU.prop); AU.prop.connect(AU.sfx); o.start(); o2.start(); }
-  MUS.init(ctx);
+  MUS.init(ctx); VO.lade()?.catch(() => {});
 }
 // Musik: „Argent“ von thodd (https://thodd.itch.io/argent), fünf Stücke als musik/argent_1.mp3 bis argent_5.mp3. Die Dateien liegen nicht im Repo, ohne sie bleibt die Musik still
 // Tempo und Risiko öffnen einen Tiefpass und heben die Lautstärke. Jede Prüfung beginnt mit dem nächsten Stück, am Ende eines Stücks blendet das nächste ein
-const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), sp: null, hits: 0, rede: 0, nr: store.get('musikNr', 0), n: 5, daten: {}, jetzt: null, laedt: false, zahl: false, knall: 0, S: 0,
+const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), sp: null, hits: 0, nr: store.get('musikNr', 0), n: 5, daten: {}, jetzt: null, laedt: false, zahl: false, knall: 0, S: 0,
   async init(ctx) { try { this.sp = new ((await loadScript('musik_dsp.js', 'NR_MUSIK'))().Spannung)(); this.tp = ctx.createBiquadFilter(); this.tp.type = 'lowpass'; this.tp.Q.value = 0.5; this.tp.frequency.value = 900; this.pg = ctx.createGain(); this.pg.gain.value = 0; this.tp.connect(this.pg); this.pg.connect(AU.music);
     this.pegel(); this.t = performance.now(); await this.spiele(this.nr, 0.8); setInterval(() => this.schritt(), 50); } catch (e) { console.info('Musik nicht geladen', e.message); } },
   // Ganze Datei holen: So klappt Vorspulen und Schleifen auch in der App, die keine Teilabrufe kennt
@@ -4091,8 +4093,8 @@ const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), 
     if (zahl && !this.zahl && !GS.paused) this.weiter(1.2, true); else if (J.el.ended || J.el.duration - J.el.currentTime < 4) this.weiter(J.el.ended ? 0.3 : 3.5); this.zahl = zahl || !!(GS.paused && this.zahl);
     if (treffer) this.knall = 1; this.knall = Math.max(0, this.knall - dt/1.4);
     // Ruhig: leiser und dumpf wie von weiter weg. Schnell und riskant: ganz offen
-    const S = lauf ? this.sp.wert : GS.mode === 'fin' ? 0.7 : 0.3, k = Math.min(1, this.knall*1.6), reden = OPT.voice && 'speechSynthesis' in window && speechSynthesis.speaking && t - this.rede < 5000; this.S += (S - this.S)*(1 - Math.exp(-dt/(S > this.S ? 0.7 : 1.8)));
-    const x = Math.min(1, this.S/0.75), f = 750*Math.pow(18000/750, Math.pow(x, 0.8))*Math.pow(0.12, k); this.tp.frequency.setTargetAtTime(Math.max(300, f), c, treffer ? 0.02 : 0.08); this.pg.gain.setTargetAtTime((0.55 + 0.45*x)*(1 - 0.55*k)*(reden ? 0.5 : 1), c, treffer ? 0.02 : 0.1); },
+    const S = lauf ? this.sp.wert : GS.mode === 'fin' ? 0.7 : 0.3, k = Math.min(1, this.knall*1.6), reden = VO.redet; this.S += (S - this.S)*(1 - Math.exp(-dt/(S > this.S ? 0.7 : 1.8)));
+    const x = Math.min(1, this.S/0.75), f = 750*Math.pow(18000/750, Math.pow(x, 0.8))*Math.pow(0.12, k); this.tp.frequency.setTargetAtTime(Math.max(300, f), c, treffer ? 0.02 : 0.08); this.pg.gain.setTargetAtTime((0.55 + 0.45*x)*(1 - 0.55*k)*(reden ? 0.35 : 1), c, treffer ? 0.02 : reden ? 0.05 : 0.15); },
   schalte(an) { OPT.music = this.on = an; $('oMusic').checked = an; store.set('musikAn', an); if (an) audioInit(); } };
 function env(g, t, a, d, peak, end = 0.0001) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(end, t + a + d); }
 // Impulsantwort je Umgebung: Wald = dicht, kurz, dunkel; Steppe = trocken mit späten Echos von Hügeln/Bergen; Schnee = Höhen geschluckt
@@ -4125,7 +4127,19 @@ function crackle() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
   const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; const f0 = 55 + Math.random()*45; o.frequency.setValueAtTime(f0*1.8, t); o.frequency.exponentialRampToValueAtTime(f0, t + 0.06);
   env(og, t, 0.001, 0.09 + Math.random()*0.06, (big ? 1.1 : 0.7)*Math.min(1.3, vol*(0.7 + Math.random()*0.6))*1.1); o.connect(og); og.connect(AU.sfx); o.start(t); o.stop(t + 0.2); }
 function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime; const n = ctx.createBufferSource(); n.buffer = AU.noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3500; f.Q.value = 4; const g = ctx.createGain(); env(g, t, 0.001, 0.05, 0.6); n.connect(f); f.connect(g); g.connect(AU.sfx); n.start(t, Math.random()); n.stop(t + 0.08); blip(2400, 0.04, 0.1, 'triangle'); }
-function say(txt) { if (!OPT.voice || !('speechSynthesis' in window)) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = LANG === 'en' ? 'en-GB' : 'de-DE'; u.rate = 1.25; u.pitch = 0.9; speechSynthesis.speak(u); MUS.rede = performance.now(); } catch {} }
+// Beifahrer: fertig aufgenommene Ansagen je Sprache und Stimme (ansage/de_frau.mp3 usw., Schnittliste in ansage/ansage.json). Eine Sprachausgabe des Geräts gibt es in der App nicht
+const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'frau'), bis: 0, puffer: {}, liste: null, q: null,
+  async lade() { const k = LANG + '_' + this.wer; if (!AU.ctx) return null; if (!this.g) { const c = AU.ctx; this.g = c.createGain(); this.g.connect(AU.out); this.pegel(); }
+    if (!this.puffer[k]) { this.puffer = { [k]: (async () => { this.liste ||= await fetch('ansage/ansage.json').then(r => r.json()); return AU.ctx.decodeAudioData(await fetch(`ansage/${k}.mp3`).then(r => { if (!r.ok) throw new Error(k + ' fehlt'); return r.arrayBuffer(); })); })() }; this.puffer[k].catch(e => { console.info('Ansage nicht geladen', e.message); this.puffer = {}; }); }
+    return { b: await this.puffer[k], L: this.liste[k] }; },
+  // Mehrere Texte hintereinander; ein zweiter beginnt mit „dann“ („> “ in der Schnittliste). Eine neue Ansage bricht die alte ab
+  async sag(...T) { if (!OPT.voice || !AU.ctx) return; const nr = this.nr = (this.nr || 0) + 1; try { const d = await this.lade(); if (nr !== this.nr || !d) return; const c = AU.ctx; let t = c.currentTime + 0.02; for (const q of this.q || []) try { q.stop(); } catch {}
+      this.q = []; T.forEach((x, i) => { const e = d.L[(i ? '> ' : '') + x]; if (!e) return; const n = c.createBufferSource(); n.buffer = d.b; n.connect(this.g); n.start(t, e[0], e[1] + 0.05); this.q.push(n); t += e[1] + 0.03; }); this.bis = t; } catch {} },
+  get redet() { return !!AU.ctx && AU.ctx.currentTime < this.bis; },
+  pegel() { if (this.g) this.g.gain.setTargetAtTime(2.2*Math.pow(this.laut/100, 1.5), AU.ctx.currentTime, 0.02); },
+  probe() { audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); this.sag('Links 3', 'Kuppe'); } };
+setInterval(() => { if (AU.sfx && VO.duck !== VO.redet) { VO.duck = VO.redet; AU.sfx.gain.setTargetAtTime(VO.duck ? 0.40 : 0.62, AU.ctx.currentTime, VO.duck ? 0.05 : 0.25); } }, 50);
+const say = (...T) => VO.sag(...T);
 
 // =================== Spielzustand ===================
 const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, gfx: store.get('gfx', matchMedia('(pointer: coarse)').matches ? 1 : 2), hq: true, schaden: store.get('schaden', 'leicht'), arcade: store.get('arcade', true), gegner: store.get('gegner', 'pass'), tod: TOD[store.get('tod2', 'auto')] ? store.get('tod2', 'auto') : 'abendrot', wx: store.get('wx2', 'wet'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), ambS: store.get('ambS', 20), kam: store.get('kam', 5.8), woelb: store.get('woelb', 12), film: store.get('film', 50), kino: store.get('kino', false), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
@@ -4506,7 +4520,7 @@ function notes() {
   const tr = TK.tr, look = Math.max(OPT.veh === 'bike' ? 35 : 70, Math.hypot(V.u, V.v)*3.2); let n = tr.notes[GS.noteIdx];
   while (n && n.s < V.s - 5) { GS.noteIdx++; n = tr.notes[GS.noteIdx]; }
   const el = $('note');
-  if (n && n.s - V.s < look) { if (GS.lastNote !== GS.noteIdx) { GS.lastNote = GS.noteIdx; let txt = ansage(n.txt); const n2 = tr.notes[GS.noteIdx + 1]; if (n2 && n2.s - n.s < 40) txt += (LANG === 'en' ? ', into ' : ', dann ') + ansage(n2.txt); say(txt); }
+  if (n && n.s - V.s < look) { if (GS.lastNote !== GS.noteIdx) { GS.lastNote = GS.noteIdx; const n2 = tr.notes[GS.noteIdx + 1]; say(...(n2 && n2.s - n.s < 40 ? [n.txt, n2.txt] : [n.txt])); }
     const ic = n.dir < 0 ? ARW.L : n.dir > 0 ? ARW.R : ARW[n.g] || ARW.A; const w = Math.max(0, n.s - V.s); if (el.nr !== GS.noteIdx || !el.lastChild) { el.nr = GS.noteIdx; el.innerHTML = `${ic}<span>${ansage(n.txt)}</span><span class="d"></span><i></i>`; el.style.setProperty('--von', n.dir < 0 ? '-70px' : n.dir > 0 ? '70px' : '0px'); el.weit = w; stoss(el); } el.children[2].textContent = Math.round(w) + ' m'; el.children[3].style.transform = `scaleX(${clamp(w/Math.max(1, el.weit), 0, 1).toFixed(3)})`; el.style.opacity = 1; }
   else { el.style.opacity = 0; el.nr = -1; }
 }
@@ -4757,7 +4771,7 @@ const WEHE = { L: [], nieder: [], O: [], m: null, NQ: 23, NS: 41, t: 0, tief: 0,
 // ---- Falsche Richtung: Schnauze und Bewegung zeigen gegen den Streckenverlauf, oder das Auto rollt mehr als 25 m rückwärts ----
 const FR_ = { t: 0, weg: 0, an: false, ruf: 0 };
 function richtung(dt) { const f = FR_, tr = TK.tr, H = tr.H[V.si], s = Math.sin(V.psi), c = Math.cos(V.psi), vor = (s*V.u + c*V.v)*Math.sin(H) + (c*V.u - s*V.v)*Math.cos(H), nase = Math.cos(V.psi - H); if (GS.mode !== 'run' || AF.an || GS.testAlt) { f.t = f.weg = 0; f.an = false; } else { if (vor < -1.5) { f.weg -= vor*dt; if (nase < -0.3) f.t += dt; } else if (nase > 0.2 && vor > -0.5) { f.t = f.weg = 0; f.an = false; } if (f.t > 0.7 || f.weg > 25) f.an = true; }
-  f.ruf -= dt; if (f.an && f.ruf <= 0) { f.ruf = 8; say(tx('Falsche Richtung')); } if (!f.an) f.ruf = Math.min(f.ruf, 0); $('falsch').classList.toggle('an', f.an); $('note').style.visibility = f.an ? 'hidden' : ''; }
+  f.ruf -= dt; if (f.an && f.ruf <= 0) { f.ruf = 8; say('Falsche Richtung'); } if (!f.an) f.ruf = Math.min(f.ruf, 0); $('falsch').classList.toggle('an', f.an); $('note').style.visibility = f.an ? 'hidden' : ''; }
 // ---- Schwaden: ein Vorrat an weichen Teilchen für Rauch, Dampf, Gischt, Flammen und Funken; vom Scheinwerfer angestrahlt ----
 const QN = 620, qP = new Float32Array(QN*3), qC = new Float32Array(QN*3), qA = new Float32Array(QN*4), QT = Array.from({ length: QN }, () => null); let qI = 0;
 //        Dauer, Größe von/bis, Deckung, Steigen (m/s, negativ: fällt), glüht
@@ -5376,7 +5390,7 @@ function frame(now) {
   if (TILT === null && !keys.ArrowLeft && !keys.ArrowRight && !keys.KeyA && !keys.KeyD && (TS.held || TS.steer !== 0)) inp.steer = TS.steer;
   if (TS.thrHeld) { inp.thr = Math.max(inp.thr, TS.thr); PED.thr = inp.thr; if (TS.brk) { inp.brk = Math.max(inp.brk, TS.brk); PED.brk = inp.brk; } }
   if (GS.mode === 'count') { const before = Math.ceil(GS.cnt); GS.cnt -= dt; const now2 = Math.ceil(GS.cnt);
-    if (now2 !== before && now2 > 0 && now2 <= 3) { blip(440, 0.15, 0.35); ampel(now2); } if (GS.cnt <= 0) { GS.mode = 'run'; blip(880, 0.35, 0.4); ampel(0); say(tx('Los!')); }
+    if (now2 !== before && now2 > 0 && now2 <= 3) { blip(440, 0.15, 0.35); ampel(now2); } if (GS.cnt <= 0) { GS.mode = 'run'; blip(880, 0.35, 0.4); ampel(0); say('Los!'); }
     inp.thr = 0; inp.steer = 0; inp.hb = 1; }
   if (GS.mode === 'fin' || GS.mode === 'menu' || GS.mode === 'test') { inp.thr = 0; inp.brk = 1; inp.steer = 0; inp.hb = false; }
   if (GS.mode === 'fin' && OPT.veh === 'car') auslauf(inp);
@@ -5529,7 +5543,7 @@ function finish() {
     [tx('Crashs'), GS.hits], [tx('Ausgewichen'), `${GS.deerDodged} / ${deer.length}`], [tx('Wildunfälle'), GS.deerHits], [tx('Wild erkannt'), sd]];
   $('finStats').innerHTML = stats.map(([a, b], i) => `<div class="stat" style="--i:${i}"><b>${b}</b><span>${a}</span></div>`).join('');
   if (AF.an) { AF.zu(); return; }
-  setTimeout(() => { if (GS.mode === 'fin') zielbild(tt); }, 900); say(med[0] === 'GOLD' ? tx('Gold!') : tx('Ziel!'));
+  setTimeout(() => { if (GS.mode === 'fin') zielbild(tt); }, 900); say(med[0] === 'GOLD' ? 'Gold!' : 'Ziel!');
 }
 // Zielbild: Zeit läuft hoch, Medaille schlägt ein, Werte folgen nacheinander (Reihenfolge im Stil). Tasten gehen sofort
 function zielbild(tt) { const f = $('fin'), z = $('finTime'), d = 900; f.classList.remove('hidden'); if (RUHIG.matches) return; const t0 = performance.now(); let k = 0; const lauf = t => { const q = clamp((t - t0)/d, 0, 1); z.textContent = fmt(tt*(1 - (1 - q)**3)); if (q < 1 && !f.classList.contains('hidden')) { if (++k % 5 === 0) blip(1500 + 900*q, 0.025, 0.05, 'sine'); requestAnimationFrame(lauf); } else { z.textContent = fmt(tt); if (!f.classList.contains('hidden')) thump(0.5); } }; requestAnimationFrame(lauf); }
@@ -5604,7 +5618,7 @@ function showMenu() {
   opts('oGegner', [['pass', { name: 'WP 7 & 9' }], ['alle', { name: 'Alle' }], ['aus', { name: 'Aus' }]], OPT.gegner, k => { OPT.gegner = k; store.set('gegner', k); showMenu(); });
   opts('oSchaden', Object.entries(SCHADEN), OPT.schaden, k => { OPT.schaden = k; store.set('schaden', k); showMenu(); });
   const wahl = (id, L, k, dann) => opts(id, L.map(([v, name, sub]) => [v, { name, sub }]), OPT[k], v => { OPT[k] = v; store.set(k, v); dann?.(v); showMenu(); }), KURVE = [[1, 'Linear'], [2, 'Quadratisch'], [3, 'Kubisch'], [9, 'Logarithmisch']];
-  wahl('oLenk', [KURVE[0], [0, 'Sanft'], ...KURVE.slice(1)], 'lenk'); wahl('oPedal', [['eins', 'Kombiniert', 'Ein Regler'], ['zwei', 'Einzeln', 'Regler und Taste']], 'pedal'); wahl('oPedK', KURVE, 'pedK'); PEDBILD.forEach((v, i) => $('oPedal').children[i].insertAdjacentHTML('beforeend', v)); KB.gas?.zeige(OPT.pedK, OPT.pedal === 'eins'); KB.lenk?.zeige(OPT.lenk, true); wahl('oTakt', [[30, '30'], [60, '60'], [120, '120']], 'takt', v => { OPT.hz120 = v === 120; DYN.ruhig = false; });
+  wahl('oLenk', [KURVE[0], [0, 'Sanft'], ...KURVE.slice(1)], 'lenk'); wahl('oPedal', [['eins', 'Kombiniert', 'Ein Regler'], ['zwei', 'Einzeln', 'Regler und Taste']], 'pedal'); wahl('oPedK', KURVE, 'pedK'); opts('oVoW', [['frau', { name: 'Frau' }], ['mann', { name: 'Mann' }]], VO.wer, v => { VO.wer = v; store.set('ansageWer', v); showMenu(); VO.probe(); }); PEDBILD.forEach((v, i) => $('oPedal').children[i].insertAdjacentHTML('beforeend', v)); KB.gas?.zeige(OPT.pedK, OPT.pedal === 'eins'); KB.lenk?.zeige(OPT.lenk, true); wahl('oTakt', [[30, '30'], [60, '60'], [120, '120']], 'takt', v => { OPT.hz120 = v === 120; DYN.ruhig = false; });
   $('oWeg').value = OPT.weg; $('oWegO').textContent = OPT.weg + ' %'; document.body.classList.toggle('einzug', OPT.pedal === 'eins');
   opts('oStil', STILE.map(s => [s[0], { name: s[0] }]), STILE.find(s => s[1] === OPT.film && s[2] === OPT.woelb && !!s[3] === OPT.kino)?.[0], k => { const s = STILE.find(s => s[0] === k); OPT.kino = !!s[3]; store.set('kino', OPT.kino); for (const [id, v] of [['oFilm', s[1]], ['oWoelb', s[2]]]) { $(id).value = v; $(id).dispatchEvent(new Event('input')); } showMenu(); });
   [...$('oTrack').children].forEach((b, i) => { const v = tl[i].daten && streckenBild(tl[i].id); if (v) b.insertAdjacentHTML('beforeend', v); });
@@ -5637,6 +5651,7 @@ $('go').onclick = () => { testEnde(); closeSnd(); GS.paused = null; OPT.voice = 
 for (const b of $('mNav').children) b.onclick = () => reiter(b.dataset.s); for (const b of $('spr').children) b.onclick = () => { store.set('lang', b.dataset.l); sprache(b.dataset.l); };
 $('again').onclick = () => LADE.los(startStage); $('finWdh').onclick = () => WH.start(); $('wdhZu').onclick = () => WH.ende(); renderer.domElement.addEventListener('pointerdown', () => { if (WH.an) WH.schuss(); }); $('toMenu').onclick = () => { $('fin').classList.add('hidden'); GS.mode = 'menu'; showMenu(); };
 $('oMusic').checked = MUS.on; $('oMusic').onchange = e => MUS.schalte(e.target.checked);
+$('oVoice').checked = OPT.voice = store.get('ansageAn', true); $('oVoice').onchange = e => { OPT.voice = e.target.checked; store.set('ansageAn', OPT.voice); if (OPT.voice) VO.probe(); }; $('oVoL').value = VO.laut; $('oVoLO').textContent = VO.laut + ' %'; $('oVoL').oninput = e => { VO.laut = +e.target.value; $('oVoLO').textContent = VO.laut + ' %'; store.set('ansageLaut', VO.laut); VO.pegel(); }; $('oVoL').onchange = () => VO.probe();
 $('oMusV').value = MUS.laut; $('oMusVO').textContent = MUS.laut + ' %'; $('oMusV').oninput = e => { MUS.laut = +e.target.value; $('oMusVO').textContent = MUS.laut + ' %'; store.set('musikLaut', MUS.laut); MUS.pegel(); };
 // Browser erlauben Ton erst nach dem ersten Tippen. Im Hintergrund bleibt alles stumm
 addEventListener('click', () => { if (MUS.on && !AU.ctx) audioInit(); }, { once: true });
@@ -5703,7 +5718,7 @@ loadScript('klang_bundle.js', 'NACHTRALLY_KLANG').then(() => { if (car.obj && OP
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
 loadCarModels();
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
-window.__game = { BB, INNEN, sicht, ampel, notes, finish, pop, kennlinie, KB, MUS, KINO, VOR, feldAus, NL, ENG, rebuildCar, PF, TS, LADE, PASST, WEHE, SPUR, WH, LACK, BR, FR_, richtung, nearest, FEHLT, sprache, reiter, FERNLICHT, gehwegY, get LAMPS() { return LAMPS; }, RV, PUB, BM, FW, BAN, FILM, VD, DACHP, dachY, LERN, store, get deer() { return deer; }, AFD, ORT, AF, SK, KL, AU, beule, besatzungSchritt, MASS, FREI, sicht, leuchtentest, testEnde, onKey, foto, gerade, schalte, PL, DYN, SZ, SD, WETTER, KLIMA: () => KLIMA, LEB: () => LEB, lebenSchritt, stelleGrafik, groundAt, roadY, hazePass, updateWeather, stelleKlima, klima, streu, moon, hemi, DYN, loftBody, RALLY_BODY, TRABI_BODY, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
+window.__game = { BB, INNEN, sicht, ampel, notes, finish, pop, kennlinie, KB, MUS, VO, KINO, VOR, feldAus, NL, ENG, rebuildCar, PF, TS, LADE, PASST, WEHE, SPUR, WH, LACK, BR, FR_, richtung, nearest, FEHLT, sprache, reiter, FERNLICHT, gehwegY, get LAMPS() { return LAMPS; }, RV, PUB, BM, FW, BAN, FILM, VD, DACHP, dachY, LERN, store, get deer() { return deer; }, AFD, ORT, AF, SK, KL, AU, beule, besatzungSchritt, MASS, FREI, sicht, leuchtentest, testEnde, onKey, foto, gerade, schalte, PL, DYN, SZ, SD, WETTER, KLIMA: () => KLIMA, LEB: () => LEB, lebenSchritt, stelleGrafik, groundAt, roadY, hazePass, updateWeather, stelleKlima, klima, streu, moon, hemi, DYN, loftBody, RALLY_BODY, TRABI_BODY, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
 </script>
 </body>
