@@ -756,3 +756,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Nach einem Sprung muss man wissen, was folgt; auf WP 4 fliegt er nach dem zweiten Sprung immer ab. Ursache: Eine Ansage kam erst, wenn der vorige Hinweis vorbei war, die Linkskurve 72 m hinter der Kuppe also beim Abheben. Jetzt läuft das Vorlesen der Anzeige voraus (`VO.hinweis`, `VO.kette`): „Sprung, folgt Sprung, folgt links sechs“ kommt vor dem ersten Sprung. „in“ schließt direkt an (bis 35 m), „folgt“ steht bei etwas Abstand (bis 70 m, nach Sprung, Kuppe und Senke bis 150 m), englisch beides „into“.
 - Nachgerechnet mit schneller Fahrt auf allen neun Strecken: Kein Hinweis fehlt. Jede Kurve bis 160 m hinter einem Sprung oder einer Kuppe ist 1,3 bis 3,5 s vor dem Absprung fertig angesagt (fünf Stellen auf WP 2, 4 und 7).
 - „Achtung, Wild“ kommt gut drei Sekunden vor einem Reh, das gleich die Straße kreuzt. Kurvenansagen haben Vorrang.
+
+### Nachtrag: Neue Stimmen, drei Tonlagen, Bordsprechanlage (2026-12-28)
+
+- Nutzer: Die Wahl fiel nach Hörproben auf „Berta“ (Supertonic 3, Stimme 4) und „Emil“ (Stimme 6), für Deutsch und Englisch. Betonung soll zur Lage passen, ohne hysterisch zu werden, dazu ein Intercom-Klang mit leichtem Lichtmaschinenpfeifen.
+- Jede Ansage gibt es ruhig, angespannt und dringend, direkt so gesprochen (Punkt, Ausrufezeichen, Tempo 1,0 bis 1,22), nicht nachträglich verstellt. Welche Aufnahme dringend ist, entscheidet die gemessene Tonhöhe und Kürze. `VO.lage` wählt nach Tempo, nötiger Bremsung (über 2 und 5 m/s²) und Art des Hinweises; unter 47 km/h bleibt alles ruhig.
+- `sprechanlage()` in `index.html` macht den Klang live: 300 bis 3400 Hz, Betonung bei 1,5 kHz, Verdichtung, leichte Übersteuerung, Knacken beim Öffnen und Schließen, leises Rauschen und ein Pfeifen, das der Drehzahl folgt. Regler „Funkklang“ im Menü „Ton“, ab Werk 80 %.

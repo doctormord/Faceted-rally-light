@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Baut aus einzelnen Aufnahmen die Ansagen des Beifahrers: je Stimme eine JSON-Datei {Schlüssel: [Fassung, ...]}, jede Fassung als Ogg Opus (mono, 24 kbit/s) in Base64.
+"""Baut aus einzelnen Aufnahmen die Ansagen des Beifahrers: je Stimme eine JSON-Datei {Schlüssel: [[ruhig ...], [angespannt ...], [dringend ...]]}, jede Fassung als Ogg Opus (mono, 24 kbit/s) in Base64.
 ansage_bauen.py <aufnahmen.json> <ausgabeordner>
-aufnahmen.json: {"de_frau": [["Links 3", "datei.wav"], ...], ...}, gleiche Schlüssel sind weitere Fassungen. Vorsätze: „> “ dann ..., „! “ Zuruf. Wortlaute: ansage_texte.py
+aufnahmen.json: {"de_frau": [["Links 3", Lage 0 bis 2, "datei.wav"], ...], ...}, gleiche Schlüssel sind weitere Fassungen. Wortlaute und Vorsätze: ansage_texte.py. Den Funkklang macht erst das Spiel
 Jede Ansage: Stille ab, Tiefen unter 130 Hz weg, Präsenz um 3 kHz etwas angehoben, verdichtet, alle auf dieselbe Lautheit gebracht. Die Stimmen sind mit Supertonic 3 (OpenRAIL-M) erzeugt."""
 import base64, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -31,7 +31,7 @@ def main(ein, aus):
     for name, eintraege in json.load(open(ein)).items():
         L, s = {}, 0
         with ThreadPoolExecutor(os.cpu_count()) as p:
-            for (key, _), (b, d) in zip(eintraege, p.map(lambda e: eine(e[1]), eintraege)): L.setdefault(key, []).append(b); s += d
+            for (key, lage, _), (b, d) in zip(eintraege, p.map(lambda e: eine(e[2]), eintraege)): L.setdefault(key, [[], [], []])[lage].append(b); s += d
         json.dump(L, open(f'{aus}/{name}.json', 'w'), ensure_ascii=False, separators=(',', ':')); print(name, len(L), 'Ansagen,', len(eintraege), 'Fassungen,', round(s), 's,', os.path.getsize(f'{aus}/{name}.json')//1024, 'KB')
 
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2])
