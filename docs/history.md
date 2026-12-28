@@ -744,3 +744,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Zurufe (`VO.zuruf`): bei deutlich zu hohem Tempo vor einer Kurve (Tempo über dem 1,16-Fachen dessen, was sich noch herunterbremsen lässt) und neben der Straße mit einem Baum genau vor dem Auto. Höchstens alle 11 bis 20 s, nie während oder kurz vor einer Kurvenansage.
 - Dateien: `ansage/<sprache>_<stimme>.json`, jede Fassung als kleines Ogg Opus, entpackt wird nur, was gerade gesprochen wird. Eine Spracherkennung hat alle Fassungen gegengehört, schlecht verstandene fallen weg.
 - Musik im Menü: Die ersten 20 bis 30 s aller fünf Stücke liegen bei −30 dB, dazu kam der Tiefpass. Im Menü läuft jetzt „Poolside“ ab dem Beat. Die App startet den Ton sofort, der Browser erst nach dem ersten Tippen.
+
+### Nachtrag: Beifahrer trocken und knapp (2026-12-28)
+
+- Nutzer: nichts Aufgesetztes, keine Erklärungen, ernst bleiben. Alle Ansagen sind deshalb auf den nackten Hinweis gekürzt („Links drei“, „dann rechts vier“, „über Kuppe“, „Achtung, Baum links“, „Langsam“). „Noch ein Sprung“, „Festhalten“, „Nicht so schnell“, „Und los“ und Ähnliches sind weg. Abwechslung kommt nur noch aus mehreren ruhig gesprochenen Aufnahmen desselben Wortlauts. Die ganze Liste steht in `src/ansage_texte.py`.
+- Spieltexte: „Kehrenhatz“ heißt „Kehren“, „Gipfelsturm“ heißt „Gipfelstraße“, dazu keine Emojis im Motorsound und kürzere Hinweise.

@@ -314,7 +314,7 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
         <label class="reg"><span>Bloom</span><output id="oBloomO"></output><input type="range" id="oBloom" min="0" max="100" value="4"></label></div>
         <div class="lbl">Extras</div>
         <div class="btns eng"><button class="go alt klein" id="autoBtn">AUTOPILOT</button><button class="go alt klein" id="menuProt">BILDRATE</button></div>
-        <div class="dank">3D: <a href="https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124" target="_blank" rel="noopener">Trabant</a> · <a href="https://sketchfab.com/DeclanMcCulloch" target="_blank" rel="noopener">Declan McCulloch</a>, <a href="https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d" target="_blank" rel="noopener">Subaru Impreza 22B Super Drift Style</a> · <a href="https://sketchfab.com/Adam_Bross" target="_blank" rel="noopener">Goss_Bross</a>. <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span>Texturen bearbeitet</span><br><span>Musik</span>: <a href="https://thodd.itch.io/argent" target="_blank" rel="noopener">Argent</a> · thodd<br><span>Computerstimmen</span>: <a href="https://github.com/supertone-inc/supertonic" target="_blank" rel="noopener">Supertonic 3</a></div>
+        <div class="dank">3D: <a href="https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124" target="_blank" rel="noopener">Trabant</a> · <a href="https://sketchfab.com/DeclanMcCulloch" target="_blank" rel="noopener">Declan McCulloch</a>, <a href="https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d" target="_blank" rel="noopener">Subaru Impreza 22B Super Drift Style</a> · <a href="https://sketchfab.com/Adam_Bross" target="_blank" rel="noopener">Goss_Bross</a>. <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span>Texturen bearbeitet</span><br><span>Musik</span>: <a href="https://thodd.itch.io/argent" target="_blank" rel="noopener">Argent</a> · thodd<br><span>Stimmen</span>: <a href="https://github.com/supertone-inc/supertonic" target="_blank" rel="noopener">Supertonic 3</a></div>
       </section>
     </main>
     <footer class="mf"><div class="best" id="bestTxt"></div><div class="btns"><button class="go hidden" id="resume">WEITER</button><button class="go" id="go">START</button></div></footer>
@@ -335,7 +335,7 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
         <label class="reg"><span>Fehlzündungen</span><output id="sAlsO"></output><input type="range" id="sAls" min="0" max="100" value="75"></label>
         <label class="reg"><span>Schotter</span><output id="sGravO"></output><input type="range" id="sGrav" min="0" max="100" value="65"></label>
         <label class="reg"><span>Lautstärke</span><output id="sMasterO"></output><input type="range" id="sMaster" min="0" max="120" value="85"></label>
-        <div class="simb"><button id="simDemo">▶ PROBELAUF</button><button id="simFlat">⚡ FLAT SHIFT</button><button id="simGas">GAS</button></div>
+        <div class="simb"><button id="simDemo">▶ PROBELAUF</button><button id="simFlat">FLAT SHIFT</button><button id="simGas">GAS</button></div>
         <div id="simTele"></div>
       </div>
     </div>
@@ -1770,26 +1770,26 @@ const store = { get(k, d) { try { const v = localStorage.getItem('nachtrally:' +
 const EN = {
   // Menü
   'Laden …': 'Loading …', 'Prüfung': 'Stage', 'Wetter': 'Weather', 'Licht': 'Lights', 'Optionen': 'Options', 'Fahrzeug': 'Vehicle', 'Duell': 'Duel', 'Tageszeit': 'Time of day', 'Nebel': 'Fog', 'Mondlicht': 'Moonlight', 'Himmelslicht': 'Sky light',
-  'Scheinwerfer': 'Headlights', 'Lichtstrom je LED': 'Lumens per LED', 'Neigung': 'Tilt', 'LICHTTEST': 'LIGHT TEST', 'Lichttest': 'Light test', 'Fahren': 'Driving', 'Kopfbewegung': 'Head movement', 'Steuerung': 'Controls', 'Logarithmisch': 'Logarithmic', 'Ein Regler': 'One slider', 'Regler und Taste': 'Slider and button', 'Musiklautstärke': 'Music volume', 'Ansagelautstärke': 'Pace note volume', 'Stimme': 'Voice', 'Reihenfolge': 'Order', 'Links 6': 'Left 6', '6 links': '6 left', 'Frau': 'Female', 'Mann': 'Male', 'Computerstimmen': 'Synthetic voices', 'LOS': 'GO', 'Arcade-Fahrverhalten': 'Arcade handling', 'Handschaltung': 'Manual gearbox', 'Bild': 'Picture', 'Lenkung': 'Steering', 'Empfindlichkeit': 'Sensitivity', 'Linear': 'Linear', 'Sanft': 'Soft', 'Quadratisch': 'Quadratic', 'Kubisch': 'Cubic', 'Gas und Bremse': 'Throttle and brake', 'Einzeln': 'Separate', 'Pedalkurve': 'Pedal curve', 'Kombiniert': 'Combined', 'Mitte = 0': 'Centre = 0', 'Bilder je Sekunde': 'Frames per second', 'Kamerastil': 'Camera style', 'Klar': 'Clear', 'Rallye': 'Rally', 'Bodycam': 'Bodycam', 'Kino': 'Cinema', 'Neigungssteuerung': 'Tilt steering', 'Wildwechsel': 'Wildlife',
+  'Scheinwerfer': 'Headlights', 'Lichtstrom je LED': 'Lumens per LED', 'Neigung': 'Tilt', 'LICHTTEST': 'LIGHT TEST', 'Lichttest': 'Light test', 'Fahren': 'Driving', 'Kopfbewegung': 'Head movement', 'Steuerung': 'Controls', 'Logarithmisch': 'Logarithmic', 'Ein Regler': 'One slider', 'Regler und Taste': 'Slider and button', 'Musiklautstärke': 'Music volume', 'Ansagelautstärke': 'Pace note volume', 'Stimme': 'Voice', 'Reihenfolge': 'Order', 'Links 6': 'Left 6', '6 links': '6 left', 'Frau': 'Female', 'Mann': 'Male', 'Stimmen': 'Voices', 'LOS': 'GO', 'Arcade-Fahrverhalten': 'Arcade handling', 'Handschaltung': 'Manual gearbox', 'Bild': 'Picture', 'Lenkung': 'Steering', 'Empfindlichkeit': 'Sensitivity', 'Linear': 'Linear', 'Sanft': 'Soft', 'Quadratisch': 'Quadratic', 'Kubisch': 'Cubic', 'Gas und Bremse': 'Throttle and brake', 'Einzeln': 'Separate', 'Pedalkurve': 'Pedal curve', 'Kombiniert': 'Combined', 'Mitte = 0': 'Centre = 0', 'Bilder je Sekunde': 'Frames per second', 'Kamerastil': 'Camera style', 'Klar': 'Clear', 'Rallye': 'Rally', 'Bodycam': 'Bodycam', 'Kino': 'Cinema', 'Neigungssteuerung': 'Tilt steering', 'Wildwechsel': 'Wildlife',
   'Schaden': 'Damage', 'Grafik': 'Graphics', 'Bildrate anzeigen': 'Show frame rate', 'Kameraabstand': 'Camera distance', 'Kamerafilter': 'Camera filter', 'Objektivwölbung': 'Lens distortion', 'Ton': 'Sound', 'Beifahrer-Ansagen': 'Co-driver calls', 'Musik': 'Music', 'Umgebung': 'Ambience', 'MOTORSOUND': 'ENGINE SOUND', 'Tastatur': 'Keyboard', 'Texturen bearbeitet': 'textures modified',
   'WEITER': 'RESUME', 'NEUSTART': 'RESTART', 'BILDRATE': 'FRAME RATE', 'Bildrate': 'Frame rate', 'Sprache': 'Language', 'Keine Bestzeit': 'No best time', 'Bestzeit': 'Best', 'Punkte': 'Score', 'fest': 'fixed', 'aus': 'off',
   // Auswahl
   'Rallyeauto': 'Rally car', 'Downhill-Bike': 'Downhill bike', 'Allrad': 'All-wheel drive', 'WP 7 & 9': 'SS 7 & 9', 'Alle': 'All', 'Aus': 'Off', 'Leicht': 'Light', 'Voll': 'Full', 'Niedrig': 'Low', 'Mittel': 'Medium', 'Hoch': 'High',
   'Automatisch': 'Automatic', 'Nacht': 'Night', 'Blaue Stunde': 'Blue hour', 'Spätabend': 'Late evening', 'Abendrot': 'Afterglow', 'Sonnenuntergang': 'Sunset', 'Trocken': 'Dry', 'Nass': 'Wet', 'Regen': 'Rain', 'Schnee': 'Snow', 'Wechselhaft': 'Changeable', 'Gewitter': 'Thunderstorm',
-  'WP 1 · Schwarzwald': 'SS 1 · Black Forest', 'WP 2 · Kammweg': 'SS 2 · Ridge Road', 'WP 3 · Kehrenhatz': 'SS 3 · Switchbacks', 'WP 4 · Steppe': 'SS 4 · Steppe', 'WP 5 · Bergrennen': 'SS 5 · Hill Climb', 'WP 6 · Seeserpentinen': 'SS 6 · Lakeside', 'WP 7 · Weinküste': 'SS 7 · Wine Coast', 'WP 8 · Gipfelsturm': 'SS 8 · Summit Run', 'WP 9 · Felsenpass': 'SS 9 · Rock Pass', 'Trail · Fichtenabfahrt': 'Trail · Spruce Run', 'Trail · Steinbruch': 'Trail · Quarry',
+  'WP 1 · Schwarzwald': 'SS 1 · Black Forest', 'WP 2 · Kammweg': 'SS 2 · Ridge Road', 'WP 3 · Kehren': 'SS 3 · Switchbacks', 'WP 4 · Steppe': 'SS 4 · Steppe', 'WP 5 · Bergrennen': 'SS 5 · Hill Climb', 'WP 6 · Seeserpentinen': 'SS 6 · Lakeside', 'WP 7 · Weinküste': 'SS 7 · Wine Coast', 'WP 8 · Gipfelstraße': 'SS 8 · Summit Road', 'WP 9 · Felsenpass': 'SS 9 · Rock Pass', 'Trail · Fichtenabfahrt': 'Trail · Spruce Run', 'Trail · Steinbruch': 'Trail · Quarry',
   'Schotter, Furt': 'Gravel, water splash', 'Highspeed, Sprünge': 'High speed, jumps', 'Eng, viele Kehren': 'Tight, twisty', 'Staub, Sprünge': 'Dust, jumps', 'Alpenpass': 'Alpine road', 'Bergsee, Dörfer': 'Mountain lake, villages', 'Serpentinen, Hafen': 'Hairpins, harbour', 'Lang, nur bergauf': 'Long climb', 'Bergab, Haarnadeln': 'Downhill, hairpins', 'Steil, Wurzeln': 'Steep, roots', 'Drops, Anlieger': 'Drops, berms',
   'Eigenbau v14': 'Custom v14', 'Eigenbau v15b': 'Custom v15b', 'Facetten-Fernlicht': 'Faceted high beam', 'Fernlicht mit 8 × 5 Facetten': '8 × 5 facet high beam', 'Abblend- und Fernlicht': 'Low and high beam', '300 lx, nur Abblendlicht': '300 lx, low beam only', '150 lx, nur Abblendlicht': '150 lx, low beam only', 'StVZO-Minimum': 'Legal minimum', 'Akkuleuchte': 'Flashlight', 'Halogen H7': 'H7 halogen', 'Serie': 'Stock', 'LED': 'LED',
   // Fahrt
   'HANDBREMSE': 'HANDBRAKE', 'BREMSE': 'BRAKE', 'halten: R': 'hold: R', 'GAS': 'GAS', 'Lenken': 'Steering', 'Gas': 'Throttle', 'Menü': 'Menu', 'MENÜ': 'MENU', 'Zurück auf die Strecke': 'Back on track', 'Kamera wechseln': 'Change camera', 'Scheinwerfer wechseln': 'Change headlights', 'Fernlicht': 'High beam', 'Abblendlicht': 'Low beam', 'Bildeinstellungen': 'Picture settings', 'Foto': 'Photo', 'Hochschalten': 'Shift up', 'Herunterschalten': 'Shift down',
-  'Motor aus · Gas geben': 'Stalled · hit the gas', 'Kein Fernlicht': 'No high beam', 'Position verloren': 'Position lost', 'Falsche Richtung': 'Wrong way', 'Überholt': 'Overtake', 'Foto gespeichert': 'Photo saved', 'Foto fehlgeschlagen': 'Photo failed', 'Ins Wasser': 'In the water', 'Wildunfall': 'Animal hit', 'Drehzahl zu hoch': 'Revs too high', 'Zurückgesetzt': 'Reset', 'Abstandsmarken': 'Distance markers', 'Abstandsmarken an': 'Distance markers on', 'Abstandsmarken aus': 'Distance markers off', 'Automatik': 'Automatic gearbox',
-  'Regen setzt ein': 'Rain starting', 'Regen lässt nach': 'Rain easing off', 'Strecke trocknet': 'Track drying', 'Ausgewichen': 'Dodged', 'Sauberer Sektor': 'Clean sector', 'Leitplanke': 'Guard rail', 'Baum': 'Tree', 'Sturz': 'Wipeout', 'Harte Landung': 'Hard landing',
-  'Motor': 'Engine', 'Kühler': 'Radiator', 'Getriebe': 'Gearbox', 'Felge': 'Wheel', 'Lenkung': 'Steering', 'Reifenpanne': 'Puncture', 'Fahrwerk': 'Suspension', 'Licht links': 'Left light', 'Licht rechts': 'Right light', 'Los!': 'Go!', 'Gold!': 'Gold!', 'Ziel!': 'Finish!',
+  'Motor aus': 'Engine stalled', 'Kein Fernlicht': 'No high beam', 'Position verloren': 'Position lost', 'Falsche Richtung': 'Wrong way', 'Überholt': 'Overtake', 'Foto gespeichert': 'Photo saved', 'Foto fehlgeschlagen': 'Photo failed', 'Ins Wasser': 'In the water', 'Wildunfall': 'Animal hit', 'Drehzahl zu hoch': 'Revs too high', 'Zurückgesetzt': 'Reset', 'Abstandsmarken': 'Distance markers', 'Abstandsmarken an': 'Distance markers on', 'Abstandsmarken aus': 'Distance markers off', 'Automatik': 'Automatic gearbox',
+  'Regen setzt ein': 'Rain starting', 'Regen lässt nach': 'Rain easing off', 'Strecke trocknet': 'Track drying', 'Ausgewichen': 'Dodged', 'Sauberer Sektor': 'Clean sector', 'Leitplanke': 'Guard rail', 'Baum': 'Tree', 'Sturz': 'Crash', 'Harte Landung': 'Hard landing',
+  'Motor': 'Engine', 'Kühler': 'Radiator', 'Getriebe': 'Gearbox', 'Felge': 'Wheel', 'Lenkung': 'Steering', 'Reifenpanne': 'Puncture', 'Fahrwerk': 'Suspension', 'Licht links': 'Left light', 'Licht rechts': 'Right light', 
   'Hinter dem Auto': 'Chase', 'Cockpit': 'Cockpit', 'Hubschrauber': 'Helicopter', 'Freie Kamera': 'Free camera', 'Streckenrand': 'Trackside', 'Winkel': 'Angle', 'Höhe': 'Height', 'Abstand': 'Distance', 'Blickhöhe': 'Target height', 'Blickfeld': 'Field of view', 'Helligkeit': 'Exposure', 'Kamera': 'Camera', 'Zurücksetzen': 'Reset', 'BILD SPEICHERN': 'SAVE IMAGE', 'Zum Speichern Bild gedrückt halten': 'Hold image to save', 'Straße': 'Road', '1 m Höhe': '1 m up',
   // Ziel
-  'SILBER': 'SILVER', 'IM ZIEL': 'FINISHED', 'SIEG': 'WIN', 'NIEDERLAGE': 'DEFEAT', 'NEUE BESTZEIT': 'NEW BEST TIME', 'Lampe gewechselt, Zeit zählt nicht': 'Headlights changed, time not ranked', 'Strafzeit': 'Penalty', 'Längster Sprung': 'Longest jump', 'Höchsttempo': 'Top speed', 'Crashs': 'Crashes', 'Wildunfälle': 'Animals hit', 'Wild erkannt': 'Animals spotted at', 'NOCHMAL': 'RETRY',
+  'SILBER': 'SILVER', 'IM ZIEL': 'FINISHED', 'SIEG': 'WIN', 'NIEDERLAGE': 'DEFEAT', 'NEUE BESTZEIT': 'NEW BEST TIME', 'Lampe gewechselt, ohne Wertung': 'Headlights changed, unranked', 'Strafzeit': 'Penalty', 'Längster Sprung': 'Longest jump', 'Höchsttempo': 'Top speed', 'Crashs': 'Crashes', 'Wildunfälle': 'Animals hit', 'Wild erkannt': 'Animals spotted at', 'NOCHMAL': 'RETRY',
   // Motorsound
   'Motorsound': 'Engine sound', 'WRC Vierzylinder': 'WRC inline-four', 'Gruppe B Fünfzylinder': 'Group B inline-five', 'Vierzylinder-Boxer': 'Flat-four', 'Trabant Zweitakter': 'Trabant two-stroke', 'Flattern': 'Flutter', 'Abblasventil': 'Blow-off valve', 'Hörposition': 'Listening position', 'Wie Kamera': 'Follow camera', 'Motorhaube': 'Bonnet', 'Außen': 'Outside', 'Leistung': 'Power', 'Fehlzündungen': 'Backfire', 'Schotter': 'Gravel', 'Lautstärke': 'Volume',
-  '▶ PROBELAUF': '▶ ENGINE TEST', '■ STOPP': '■ STOP', '⚡ FLAT SHIFT': '⚡ FLAT SHIFT', '✊ GASSTÖSSE': '✊ REV', 'ZURÜCK': 'BACK', 'Trabant': 'Trabant', 'WIEDERHOLUNG': 'REPLAY', 'Lädt': 'Loading', 'Wiederholung': 'Replay', 'Gang': 'Gear', 'U/min': 'rpm', 'PS': 'hp', 'Verbrennung': 'Combustion', 'Schubbetrieb': 'Overrun', 'Auspuff': 'Exhaust', 'Ansaugung': 'Intake', 'Ventiltrieb': 'Valvetrain', 'Fahrwerk & Schotter': 'Chassis & gravel',
+  '▶ PROBELAUF': '▶ ENGINE TEST', '■ STOPP': '■ STOP', 'FLAT SHIFT': 'FLAT SHIFT', 'GASSTÖSSE': 'REV', 'ZURÜCK': 'BACK', 'Trabant': 'Trabant', 'WIEDERHOLUNG': 'REPLAY', 'Lädt': 'Loading', 'Wiederholung': 'Replay', 'Gang': 'Gear', 'U/min': 'rpm', 'PS': 'hp', 'Verbrennung': 'Combustion', 'Schubbetrieb': 'Overrun', 'Auspuff': 'Exhaust', 'Ansaugung': 'Intake', 'Ventiltrieb': 'Valvetrain', 'Fahrwerk & Schotter': 'Chassis & gravel',
   // Autopilot und Bildrate
   'Durchgänge': 'Runs', 'TV-Kamera': 'TV camera', 'Wie im Menü': 'As in menu', 'Lernstand löschen': 'Reset training', 'Gelöscht': 'Reset', 'ALLE': 'ALL', 'Ergebnis': 'Results', 'ERNEUT SPEICHERN': 'SAVE AGAIN', 'STOPP': 'STOP', 'Lauf': 'Run', 'Bilder': 'Photos', 'Speichern …': 'Saving …', 'Gespeichert': 'Saved', 'Offline, wird später gespeichert': 'Offline, will be saved later', 'Festgefahren': 'Stuck', 'Abgebrochen': 'Aborted',
   'Start': 'Start', 'Ziel': 'Finish', 'Furt': 'Water splash', 'Halber Baum': 'Fallen tree', 'Schneewehe': 'Snowdrift', 'Galerie': 'Gallery', 'Kreuzung': 'Junction', 'Tankstelle': 'Gas station', 'Maut': 'Toll booth', 'Insel': 'Island', 'Strecke': 'Stage', 'Bildrate niedrig': 'Low frame rate',
@@ -1867,7 +1867,7 @@ ENG.simStart = mode => { audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.r
   clearInterval(ENG.simTimer); ENG.simT = performance.now(); ENG.simTimer = setInterval(ENG.simLoop, 15); sndButtons(); };
 ENG.simStop = () => { clearInterval(ENG.simTimer); ENG.sim.stop(); ENG.simOn = false; ENG.sim.S.manualThr = false; sndButtons(); };
 function sndButtons() { const m = ENG.simOn ? ENG.sim.S.mode : null; $('simDemo').classList.toggle('on', m === 'demo'); $('simDemo').textContent = tx(m === 'demo' ? '■ STOPP' : '▶ PROBELAUF');
-  $('simFlat').classList.toggle('on', m === 'flat' || m === 'trabi'); $('simFlat').textContent = tx(ENG.cfg.layout === 'TRABI2T' ? '✊ GASSTÖSSE' : '⚡ FLAT SHIFT'); $('simGas').classList.toggle('on', m === 'gas' && ENG.sim.S.manualThr); }
+  $('simFlat').classList.toggle('on', m === 'flat' || m === 'trabi'); $('simFlat').textContent = tx(ENG.cfg.layout === 'TRABI2T' ? 'GASSTÖSSE' : 'FLAT SHIFT'); $('simGas').classList.toggle('on', m === 'gas' && ENG.sim.S.manualThr); }
 // Fahrzeugprofil zur Motorwahl: Rallyeauto (Allrad, 1420 kg) oder Trabant 800 RS (Frontantrieb, 720 kg inkl. Fahrer, 60 % vorn)
 const CAR_PROF = { rally: { m: 1420, a: 1.12, b: 1.38, Iz: 2100, Fmax: 14500, brake: 19000, crr: 200, cd: 0.42, fwd: false },
   trabi: { m: 720, a: 1.0, b: 1.14, Iz: 760, Fmax: 7600, brake: 10400, crr: 110, cd: 0.44, fwd: true } };
@@ -1935,7 +1935,7 @@ const VEH = {
 const TRACKS = {
   car:  [{ id: 'wald', name: 'WP 1 · Schwarzwald', sub: '2,6 km · Kuppen, Spitzkehren', seed: 11, len: 2600 },
          { id: 'kamm', name: 'WP 2 · Kammweg', sub: '3,2 km · schnell, Sprünge', seed: 29, len: 3200, fast: true },
-         { id: 'kehre', name: 'WP 3 · Kehrenhatz', sub: '2,2 km · eng und verwinkelt', seed: 47, len: 2200, tight: true },
+         { id: 'kehre', name: 'WP 3 · Kehren', sub: '2,2 km · eng und verwinkelt', seed: 47, len: 2200, tight: true },
          { id: 'steppe', name: 'WP 4 · Steppe', sub: '4,6 km · offen, Vollgas, Sprünge, Berge', seed: 61, len: 4600, open: true }],
   bike: [{ id: 'dh1', name: 'Trail · Fichtenabfahrt', km: 1.6, sub: 'Steil, Wurzeln', seed: 5, len: 1600 },
          { id: 'dh2', name: 'Trail · Steinbruch', km: 1.3, sub: 'Drops, Anlieger', seed: 23, len: 1300, tight: true }],
@@ -2047,8 +2047,8 @@ async function ladeSzene() {
   const b = atob(await loadScript('szene_bundle.js', 'NACHTRALLY_SZENE')), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); window.NACHTRALLY_SZENE = null;
   SZ.buf = entfiltern(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const n = new DataView(SZ.buf).getUint32(0, true); SZ.J = JSON.parse(new TextDecoder().decode(new Uint8Array(SZ.buf, 4, n))); SZ.o = (7 + n) >> 2 << 2;
-  const SUB = { wald: ['WP 1 · Schwarzwald', 'Schotter, Furt'], kamm: ['WP 2 · Kammweg', 'Highspeed, Sprünge'], kehre: ['WP 3 · Kehrenhatz', 'Eng, viele Kehren'], steppe: ['WP 4 · Steppe', 'Staub, Sprünge'],
-    berg: ['WP 5 · Bergrennen', 'Alpenpass'], see: ['WP 6 · Seeserpentinen', 'Bergsee, Dörfer'], kueste: ['WP 7 · Weinküste', 'Serpentinen, Hafen'], gipfel: ['WP 8 · Gipfelsturm', 'Lang, nur bergauf'], pass: ['WP 9 · Felsenpass', 'Bergab, Haarnadeln'] };
+  const SUB = { wald: ['WP 1 · Schwarzwald', 'Schotter, Furt'], kamm: ['WP 2 · Kammweg', 'Highspeed, Sprünge'], kehre: ['WP 3 · Kehren', 'Eng, viele Kehren'], steppe: ['WP 4 · Steppe', 'Staub, Sprünge'],
+    berg: ['WP 5 · Bergrennen', 'Alpenpass'], see: ['WP 6 · Seeserpentinen', 'Bergsee, Dörfer'], kueste: ['WP 7 · Weinküste', 'Serpentinen, Hafen'], gipfel: ['WP 8 · Gipfelstraße', 'Lang, nur bergauf'], pass: ['WP 9 · Felsenpass', 'Bergab, Haarnadeln'] };
   TRACKS.car = Object.values(SZ.J.strecken).map((e, k) => ({ id: e.id, name: SUB[e.id][0], km: e.cps.at(-1)/1000, sub: SUB[e.id][1], seed: [11, 29, 47, 61, 73, 89, 97, 101, 113][k], len: e.N - 1, open: e.offen, land: e.land, grenze: e.grenze, daten: true, zeit: e.zeit, az: e.az })); }
 const BELAG = { schotter: 0, asphalt: 1, staub: 2 };
 // Prüfung aus den Daten in die Form von genTrack bringen; Kurs H = Unreal-Gierwinkel + 90°
@@ -4136,10 +4136,10 @@ function crackle() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
   env(og, t, 0.001, 0.09 + Math.random()*0.06, (big ? 1.1 : 0.7)*Math.min(1.3, vol*(0.7 + Math.random()*0.6))*1.1); o.connect(og); og.connect(AU.sfx); o.start(t); o.stop(t + 0.2); }
 function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime; const n = ctx.createBufferSource(); n.buffer = AU.noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3500; f.Q.value = 4; const g = ctx.createGain(); env(g, t, 0.001, 0.05, 0.6); n.connect(f); f.connect(g); g.connect(AU.sfx); n.start(t, Math.random()); n.stop(t + 0.08); blip(2400, 0.04, 0.1, 'triangle'); }
 // Beifahrer: aufgenommene Ansagen je Sprache und Stimme (ansage/de_frau.json usw.: Schlüssel -> mehrere Fassungen als Ogg). Eine Sprachausgabe des Geräts gibt es in der App nicht
-// Schlüssel: Text der Ansage, davor „> “ für „dann ...“, „+ “ für „noch mal ...“; „! schnell“ und „! baum“ sind Zurufe
-const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'frau'), folge: store.get('ansageFolge', 'kurve'), bis: 0, puffer: {}, q: [], rest: {}, vor: '', vorT: 0, ruhe: 0, eng: 0,
+// Schlüssel: Text der Ansage, davor „> “ für „dann ...“; „! schnell“ und „! baum“ sind Zurufe
+const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'frau'), folge: store.get('ansageFolge', 'kurve'), bis: 0, puffer: {}, q: [], rest: {}, ruhe: 0, eng: 0,
   // „Links 6“ oder „6 links“, auch in der Anzeige
-  stell(s) { if (this.folge !== 'zahl') return s; const m = /^(Links|Rechts) (\d|leicht|Spitzkehre)( lang)?$/.exec(s); return m ? (m[2] === 'leicht' ? 'Leicht' : m[2]) + ' ' + m[1].toLowerCase() + (m[3] || '') : s; },
+  stell(s) { s = s.replace(/!$/, '').replace('Halber Baum', 'Baum'); if (this.folge !== 'zahl') return s; const m = /^(Links|Rechts) (\d|leicht|Spitzkehre)( lang)?$/.exec(s); return m ? (m[2] === 'leicht' ? 'Leicht' : m[2]) + ' ' + m[1].toLowerCase() + (m[3] || '') : s; },
   async lade() { const k = LANG + '_' + this.wer; if (!AU.ctx) return null; if (!this.g) { this.g = AU.ctx.createGain(); this.g.connect(AU.out); this.pegel(); }
     if (!this.puffer[k]) { this.rest = {}; this.puffer = { [k]: fetch(`ansage/${k}.json`).then(r => { if (!r.ok) throw new Error(k + ' fehlt'); return r.json(); }) }; this.puffer[k].catch(e => { console.info('Ansage nicht geladen', e.message); this.puffer = {}; }); }
     return this.puffer[k]; },
@@ -4147,7 +4147,7 @@ const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'fra
   waehle(k, n) { let R = this.rest[k]; if (!R?.length) { const alt = R?.alt; R = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [R[i], R[j]] = [R[j], R[i]]; } if (n > 1 && R[n - 1] === alt) R.unshift(R.pop()); this.rest[k] = R; } const i = R.pop(); R.alt = i; return i; },
   // Mehrere Ansagen hintereinander. Eine neue bricht die alte ab
   async sag(...T) { if (!OPT.voice || !AU.ctx || !T.length) return; const nr = this.nr = (this.nr || 0) + 1, c = AU.ctx; try { const L = await this.lade(); if (nr !== this.nr || !L) return;
-      const K = T.map(x => { const dann = x.startsWith('> '), t = this.stell(dann ? x.slice(2) : x), nochmal = t === this.vor && c.currentTime - this.vorT < 14; this.vor = t; this.vorT = c.currentTime; return [(nochmal ? '+ ' : dann ? '> ' : '') + t, t].find(k => L[k]); }).filter(Boolean); this.zuletzt = K;
+      const K = T.map(x => { const dann = x.startsWith('> '), t = this.stell(dann ? x.slice(2) : x); return [(dann ? '> ' : '') + t, t].find(k => L[k]); }).filter(Boolean); this.zuletzt = K;
       const B = await Promise.all(K.map(k => { const b = atob(L[k][this.waehle(k, L[k].length)]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return c.decodeAudioData(u.buffer); })); if (nr !== this.nr) return;
       let t = c.currentTime + 0.02; for (const q of this.q) try { q.stop(); } catch {} this.q = [];
       // Jedes Mal eine Spur höher oder tiefer, schneller oder langsamer
@@ -4159,7 +4159,7 @@ const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'fra
   zuSchnell(tr, v) { const si = V.si || 0, mu = 0.95*GRIP*(V.belF ?? 1)*G; for (let i = si + 12; i < Math.min(tr.N - 4, si + v*3); i += 4) { const k = Math.abs(tr.K[i - 2] + tr.K[i] + tr.K[i + 2])/3/(tr.DS || 1); if (k > 0.012 && v > 1.16*Math.sqrt(mu/k + 2*7.5*(i - si)*(tr.DS || 1))) return true; } return false; },
   baum(v) { if (!LEB?.K || Math.abs(V.lat) < TK.tr.W/2) return false; const sp = Math.sin(V.psi), cp = -Math.cos(V.psi); for (let d = 6; d < Math.min(32, v*1.5); d += 4) { const x = V.x + sp*d, z = V.z + cp*d, a = Math.floor(x/5), b = Math.floor(z/5); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of LEB.K.get((a + i)*4096 + b + j) || []) if (o[3] > 3*o[2] && Math.hypot(o[0] - x, o[1] - z) < o[2] + 1.6) return true; } return false; },
   pegel() { if (this.g) this.g.gain.setTargetAtTime(2.2*Math.pow(this.laut/100, 1.5), AU.ctx.currentTime, 0.02); },
-  probe() { audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); this.sag('Links ' + (1 + Math.floor(Math.random()*6)), '> ' + aus(['Kuppe', 'Sprung!', 'Rechts 2'])); } };
+  probe() { audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); this.sag('Links ' + (1 + Math.floor(Math.random()*6)), '> ' + aus(['Kuppe', 'Sprung', 'Rechts 2'])); } };
 setInterval(() => { if (AU.sfx && VO.duck !== VO.redet) { VO.duck = VO.redet; AU.sfx.gain.setTargetAtTime(VO.duck ? 0.40 : 0.62, AU.ctx.currentTime, VO.duck ? 0.05 : 0.25); } }, 50);
 const say = (...T) => VO.sag(...T);
 
@@ -5412,7 +5412,7 @@ function frame(now) {
   if (TILT === null && !keys.ArrowLeft && !keys.ArrowRight && !keys.KeyA && !keys.KeyD && (TS.held || TS.steer !== 0)) inp.steer = TS.steer;
   if (TS.thrHeld) { inp.thr = Math.max(inp.thr, TS.thr); PED.thr = inp.thr; if (TS.brk) { inp.brk = Math.max(inp.brk, TS.brk); PED.brk = inp.brk; } }
   if (GS.mode === 'count') { const before = Math.ceil(GS.cnt); GS.cnt -= dt; const now2 = Math.ceil(GS.cnt);
-    if (now2 !== before && now2 > 0 && now2 <= 3) { blip(440, 0.15, 0.35); ampel(now2); } if (GS.cnt <= 0) { GS.mode = 'run'; blip(880, 0.35, 0.4); ampel(0); say('Los!'); }
+    if (now2 !== before && now2 > 0 && now2 <= 3) { blip(440, 0.15, 0.35); ampel(now2); } if (GS.cnt <= 0) { GS.mode = 'run'; blip(880, 0.35, 0.4); ampel(0); say('Los'); }
     inp.thr = 0; inp.steer = 0; inp.hb = 1; }
   if (GS.mode === 'fin' || GS.mode === 'menu' || GS.mode === 'test') { inp.thr = 0; inp.brk = 1; inp.steer = 0; inp.hb = false; }
   if (GS.mode === 'fin' && OPT.veh === 'car') auslauf(inp);
@@ -5523,7 +5523,7 @@ function frame(now) {
   // Sound
   if (AU.ctx) { const t = AU.ctx.currentTime, spd = Math.hypot(V.u, V.v), E = AU.eng;
     if (OPT.veh === 'car') {
-      if (V.stallEvt) { V.stallEvt = false; thump(0.5); pop(tx('Motor aus · Gas geben'), '#ffcc4d'); } if (V.crankEvt) { V.crankEvt = false; starter(); }
+      if (V.stallEvt) { V.stallEvt = false; thump(0.5); pop(tx('Motor aus'), '#ffcc4d'); } if (V.crankEvt) { V.crankEvt = false; starter(); }
       // Schaltruck (Klang kommt aus dem DSP: Zündunterbrechung + Dogbox-Klack)
       if (V.shiftEvt && !V.shiftDone) { V.shiftDone = true; if (V.shiftEvt === 'up') { GS.shake = Math.max(GS.shake || 0, 0.35); V.wth = (V.wth || 0) - 0.18; } else V.wth = (V.wth || 0) - 0.08; }
       if ((V.shiftT || 0) <= 0) { V.shiftEvt = null; V.shiftDone = false; } }
@@ -5559,13 +5559,13 @@ function finish() {
   const bestScore = store.get('score:' + GS.key, 0); if (GS.score > bestScore && !AF.an) store.set('score:' + GS.key, Math.round(GS.score));
   $('finTrack').textContent = `${tx(T.name)} · ${tx(KITS[OPT.kit].name)}`; $('finMedal').textContent = med[0] === 'GOLD' || med[0] === 'BRONZE' ? med[0] : tx(med[0]); $('finMedal').style.color = med[1];
   $('finTime').textContent = fmt(tt);
-  $('finBest').innerHTML = RV.ergebnis() + (GS.lampSwitched ? tx('Lampe gewechselt, Zeit zählt nicht') + ' · ' : '') + (nb ? `<b style="color:#5bd16b">${tx('NEUE BESTZEIT')}</b> · ` : prevBest ? `${tx('Bestzeit')} ${fmt(prevBest.t)} · ` : '') + `Gold ${fmt(ref*1.06)}` + (GS.penalty ? ` · ${tx('Strafzeit')} +${GS.penalty} s` : '');
+  $('finBest').innerHTML = RV.ergebnis() + (GS.lampSwitched ? tx('Lampe gewechselt, ohne Wertung') + ' · ' : '') + (nb ? `<b style="color:#5bd16b">${tx('NEUE BESTZEIT')}</b> · ` : prevBest ? `${tx('Bestzeit')} ${fmt(prevBest.t)} · ` : '') + `Gold ${fmt(ref*1.06)}` + (GS.penalty ? ` · ${tx('Strafzeit')} +${GS.penalty} s` : '');
   const sd = GS.spotDist.length ? Math.round(GS.spotDist.reduce((a, b) => a + b, 0)/GS.spotDist.length) + ' m' : '–';
   const stats = [[tx('Punkte'), tausend(GS.score)], ['Drift', tausend(GS.driftTotal)], [tx('Längster Sprung'), GS.maxAir ? komma(GS.maxAir.toFixed(1)) + ' s' : '–'], [tx('Höchsttempo'), Math.round(GS.maxV*3.6) + ' km/h'],
     [tx('Crashs'), GS.hits], [tx('Ausgewichen'), `${GS.deerDodged} / ${deer.length}`], [tx('Wildunfälle'), GS.deerHits], [tx('Wild erkannt'), sd]];
   $('finStats').innerHTML = stats.map(([a, b], i) => `<div class="stat" style="--i:${i}"><b>${b}</b><span>${a}</span></div>`).join('');
   if (AF.an) { AF.zu(); return; }
-  setTimeout(() => { if (GS.mode === 'fin') zielbild(tt); }, 900); say(med[0] === 'GOLD' ? 'Gold!' : 'Ziel!');
+  setTimeout(() => { if (GS.mode === 'fin') zielbild(tt); }, 900); say('Ziel');
 }
 // Zielbild: Zeit läuft hoch, Medaille schlägt ein, Werte folgen nacheinander (Reihenfolge im Stil). Tasten gehen sofort
 function zielbild(tt) { const f = $('fin'), z = $('finTime'), d = 900; f.classList.remove('hidden'); if (RUHIG.matches) return; const t0 = performance.now(); let k = 0; const lauf = t => { const q = clamp((t - t0)/d, 0, 1); z.textContent = fmt(tt*(1 - (1 - q)**3)); if (q < 1 && !f.classList.contains('hidden')) { if (++k % 5 === 0) blip(1500 + 900*q, 0.025, 0.05, 'sine'); requestAnimationFrame(lauf); } else { z.textContent = fmt(tt); if (!f.classList.contains('hidden')) thump(0.5); } }; requestAnimationFrame(lauf); }

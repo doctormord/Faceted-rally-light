@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Baut aus einzelnen Aufnahmen die Ansagen des Beifahrers: je Stimme eine JSON-Datei {Schlüssel: [Fassung, ...]}, jede Fassung als Ogg Opus (mono, 24 kbit/s) in Base64.
 ansage_bauen.py <aufnahmen.json> <ausgabeordner>
-aufnahmen.json: {"de_frau": [["Links 3", "datei.wav"], ...], ...}, gleiche Schlüssel sind weitere Fassungen. Vorsätze: „> “ dann ..., „+ “ noch mal ..., „! “ Zuruf.
+aufnahmen.json: {"de_frau": [["Links 3", "datei.wav"], ...], ...}, gleiche Schlüssel sind weitere Fassungen. Vorsätze: „> “ dann ..., „! “ Zuruf. Wortlaute: ansage_texte.py
 Jede Ansage: Stille ab, Tiefen unter 130 Hz weg, Präsenz um 3 kHz etwas angehoben, verdichtet, alle auf dieselbe Lautheit gebracht. Die Stimmen sind mit Supertonic 3 (OpenRAIL-M) erzeugt."""
 import base64, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
