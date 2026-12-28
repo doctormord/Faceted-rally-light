@@ -4075,18 +4075,20 @@ const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), 
     this.pegel(); this.t = performance.now(); await this.spiele(this.nr, 0.8); setInterval(() => this.schritt(), 50); } catch (e) { console.info('Musik nicht geladen', e.message); } },
   // Ganze Datei holen: So klappt Vorspulen und Schleifen auch in der App, die keine Teilabrufe kennt
   hol(i) { return this.daten[i] ||= fetch(`musik/argent_${i + 1}.mp3`).then(r => { if (!r.ok) throw new Error('musik/argent_' + (i + 1) + '.mp3 fehlt'); return r.arrayBuffer(); }).then(b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))).catch(e => { delete this.daten[i]; throw e; }); },
-  async spiele(i, dauer) { if (this.laedt) return; this.laedt = true; try { const url = await this.hol(i), ctx = AU.ctx, el = new Audio(url), g = ctx.createGain(), t = ctx.currentTime; el.preload = 'auto'; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + dauer); const q = ctx.createMediaElementSource(el); q.connect(g); g.connect(this.tp);
+  // Hier setzt in jedem Stück der volle Beat ein. Zum Start wird so vorgespult, dass er mit dem Ende des Countdowns kommt
+  voll: [24, 26, 29.5, 25.8, 22],
+  async spiele(i, dauer, ab = 0) { if (this.laedt) return; this.laedt = true; try { const url = await this.hol(i), ctx = AU.ctx, el = new Audio(url), g = ctx.createGain(), t = ctx.currentTime; el.preload = 'auto'; if (ab) el.currentTime = ab; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + dauer); const q = ctx.createMediaElementSource(el); q.connect(g); g.connect(this.tp);
       const alt = this.jetzt; this.jetzt = { el, g, q, i }; this.nr = i; store.set('musikNr', (i + 1) % this.n); if (alt) { alt.g.gain.cancelScheduledValues(t); alt.g.gain.setValueAtTime(alt.g.gain.value, t); alt.g.gain.linearRampToValueAtTime(0, t + dauer); setTimeout(() => { alt.el.pause(); alt.el.removeAttribute('src'); alt.q.disconnect(); alt.g.disconnect(); }, dauer*1000 + 200); }
       if (this.on && !document.hidden) el.play().catch(() => {});
       for (const k in this.daten) if (+k !== i && +k !== (i + 1) % this.n && (!alt || +k !== alt.i)) { this.daten[k].then(u => URL.revokeObjectURL(u)); delete this.daten[k]; } this.hol((i + 1) % this.n).catch(() => {}); } finally { this.laedt = false; } },
-  weiter(dauer) { this.spiele((this.nr + 1) % this.n, dauer).catch(() => { const e = this.jetzt.el; if (e.ended) { e.currentTime = 0; e.play().catch(() => {}); } }); },
+  weiter(dauer, start) { const i = (this.nr + 1) % this.n; this.spiele(i, dauer, start ? this.voll[i] - GS.cnt : 0).catch(() => { const e = this.jetzt.el; if (e.ended) { e.currentTime = 0; e.play().catch(() => {}); } }); },
   pegel() { if (AU.music) AU.music.gain.setTargetAtTime(0.9*Math.pow(this.laut/100, 1.6), AU.ctx.currentTime, 0.05); },
   schritt() { const t = performance.now(), dt = Math.min(0.25, (t - this.t)/1000), tr = TK.tr, lauf = GS.mode === 'run' || GS.mode === 'count', v = Math.hypot(V.u, V.v) || 0, J = this.jetzt; this.t = t; let treffer = false;
     if (GS.hits > this.hits && lauf) treffer = true; this.hits = GS.hits; if (lauf && tr) this.sp.schritt(dt, { tempo: v, quer: v*v*Math.abs(tr.K[clamp(V.si || 0, 0, tr.N - 1)])/G, drift: V.slip, rand: tr.W/2 - Math.abs(V.lat), gefahr: ['pass', 'kueste', 'gipfel', 'berg'].includes(OPT.track) ? 0.9 : 0.5, bremse: PED.brk, luft: !!V.air, gegner: RV.an ? RV.s - V.s : null, treffer });
     else if (GS.mode !== 'fin') this.sp.wert = 0;
     const still = !this.on || document.hidden, zahl = GS.mode === 'count', ctx = AU.ctx, c = ctx.currentTime; if (still) { if (!J.el.paused) J.el.pause(); this.pg.gain.setTargetAtTime(0, c, 0.05); return; }
     if (J.el.paused && !J.el.ended && t - (this.vers || 0) > 500) { this.vers = t; J.el.play().catch(() => {}); }
-    if (zahl && !this.zahl && !GS.paused) this.weiter(1.5); else if (J.el.ended || J.el.duration - J.el.currentTime < 4) this.weiter(J.el.ended ? 0.3 : 3.5); this.zahl = zahl || !!(GS.paused && this.zahl);
+    if (zahl && !this.zahl && !GS.paused) this.weiter(1.2, true); else if (J.el.ended || J.el.duration - J.el.currentTime < 4) this.weiter(J.el.ended ? 0.3 : 3.5); this.zahl = zahl || !!(GS.paused && this.zahl);
     if (treffer) this.knall = 1; this.knall = Math.max(0, this.knall - dt/1.4);
     // Ruhig: leiser und dumpf wie von weiter weg. Schnell und riskant: ganz offen
     const S = lauf ? this.sp.wert : GS.mode === 'fin' ? 0.7 : 0.3, k = Math.min(1, this.knall*1.6), reden = OPT.voice && 'speechSynthesis' in window && speechSynthesis.speaking && t - this.rede < 5000; this.S += (S - this.S)*(1 - Math.exp(-dt/(S > this.S ? 0.7 : 1.8)));

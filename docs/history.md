@@ -716,3 +716,4 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Die eigenen Kompositionen überzeugen nicht. Gewählt: „Argent“ von thodd (https://thodd.itch.io/argent), fünf Stücke Ambient Jungle, laut Seite frei für Spiele nutzbar, Nennung erwünscht. Die Dateien liegen nicht im Repo, `src/musik_bauen.py` bereitet sie vor.
 - `MUS` in `index.html` spielt die Dateien, der Klang wird nicht mehr gerechnet. Tempo und Risiko öffnen einen Tiefpass (750 Hz bis 18 kHz) und heben die Lautstärke. Beim Aufprall taucht die Musik kurz ab, beim Ansagen wird sie leiser. Jede Prüfung beginnt mit dem nächsten Stück, am Ende eines Stücks blendet das nächste ein.
 - `musik_dsp.js` enthält nur noch den Spannungswert. thodd steht im Menü bei den Quellen.
+- Zum Start wird im Stück so vorgespult, dass der volle Beat mit dem Ende des Countdowns einsetzt (`MUS.voll`). Die fünf Stücke haben zusammen 24,5 Minuten und bei 112 kbit/s 20,6 MB.
