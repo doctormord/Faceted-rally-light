@@ -820,3 +820,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Die Hände aus Kapseln sehen auch in der neuen Haltung nicht nach Händen aus. Sie sind ersetzt durch „generic-hand“ aus webxr-input-profiles (MIT). `src/cockpit/griff.py` legt die Hand an den Kranz und schließt jeden Finger Glied für Glied bis zur Berührung, der Daumen wird auf den Kranz gerechnet. Zwei Haltungen, weil der Kranz des Trabant dünner ist.
 - Haltung nach einem Foto aus einem Rallyeauto: Hände bei 9 und 3 Uhr, Handrücken zum Fahrer, Finger hinter dem Kranz, Unterarme fast senkrecht im Bild. Beim Einlenken gehen beide Hände höchstens 0,40 rad mit, sonst knickt das untere Handgelenk ab.
 - Handschuh mit Naht, dunkler Innenfläche, Falten an den Gelenken, Riegel und Stulpe, Ärmel mit schrägen Falten. Nähte und Relief hängen an der Lage auf der flachen Hand, bleiben also beim Greifen an ihrer Stelle.
+
+### Nachtrag: Außenspiegel (2026-12-28)
+
+- Nutzer: Die Außenspiegel passen nicht, gerade am Subaru. Ursache: Das Automodell hatte ein rundes Gehäuse ohne Glas, der Innenraum setzte eine eigene rechteckige Platte daneben. Am Trabant schwebte rechts eine Platte ohne Halterung, das Modell hat dort gar keinen Spiegel.
+- `SPIEGEL`: je Seite ein Spiegel für innen und außen. Der alte Kopf wird aus dem Netz genommen. Subaru: Gehäuse und Fuß in Wagenfarbe (Teil der Karosserie, gleicher Lack), schwarzes Dreieck in der Fensterecke, Glas mit Dichtung. Trabant: schwarzes, eckiges Gehäuse an der vorhandenen Stange, nur auf der Fahrerseite.
+- Das Glas ist auf das Auge des Fahrers ausgerichtet und zeigt Himmel, Baumsaum, Boden und innen die eigene Flanke. Das ist gerechnet, kein zweites Bild der Szene, andere Autos sieht man darin nicht.
