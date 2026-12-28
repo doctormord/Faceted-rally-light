@@ -6,9 +6,9 @@ Zum Nachbauen in einer anderen Engine. Code: `sprechanlage()` und `VO` in `index
 
 ## In den Aufnahmen (`ansage/<sprache>_<stimme>.json`)
 
-- `{Schlüssel: [[ruhig], [angespannt], [gerufen]]}`, je Lage mehrere Fassungen, Ogg Opus mono 24 kbit/s in Base64. Vorsätze der Schlüssel: `> ` „in“, `~ ` „folgt“, `! ` Zuruf (`wild`, `schnell`, `baum`, `wdh` „Ich wiederhole“, `knapp` „Das war knapp“).
-- Auswahl: je Schlüssel und Lage alle Fassungen in zufälliger Folge durchspielen, erst dann neu mischen, nie zweimal hintereinander dieselbe. Bei weniger als drei Fassungen die Nachbarlage dazunehmen. Abspieltempo zufällig ±2,5 %.
-- Schon enthalten: Betonung, Rufen und Sprechtempo je Lage, Gerufenes knapp 3 dB lauter, Hochpass 130 Hz, +4 dB bei 3 kHz, −2 dB bei 300 Hz, Verdichtung 2,5:1 ab −24 dB, gleiche Lautheit (−15 dBFS der gesprochenen Teile), Stille abgeschnitten.
+- `{Schlüssel: [[ruhig], [angespannt], [dringend]]}`, je Lage mehrere Fassungen, Ogg Opus mono 24 kbit/s in Base64. Vorsätze der Schlüssel: `> ` „in“, `~ ` „folgt“, `! ` Zuruf (`wild`, `schnell`, `baum`, `wdh` „Ich wiederhole“, `knapp` „Das war knapp“).
+- Auswahl: je Schlüssel und Lage alle Fassungen in zufälliger Folge durchspielen, erst dann neu mischen, nie zweimal hintereinander dieselbe. Bei weniger als drei Fassungen die Nachbarlage dazunehmen. Abspieltempo zufällig ±1,5 %.
+- Schon enthalten: Betonung und Sprechtempo je Lage, Hochpass 130 Hz, +4 dB bei 3 kHz, −2 dB bei 300 Hz, Verdichtung 2,5:1 ab −24 dB, gleiche Lautheit (−15 dBFS der gesprochenen Teile), Stille abgeschnitten.
 - Nicht enthalten: alles aus dem nächsten Abschnitt.
 
 ## Live im Spiel
@@ -39,6 +39,15 @@ Achtung: Der `DynamicsCompressorNode` im Browser hebt den Pegel selbst wieder an
 **Einzelne Schläge** (`stoss(h)`, h 0 bis 1, bei Schlagloch und Landung ab 3 m/s, dort h = Einfedertempo / 7): Verzögerung um 1,2 ms × h kürzer (Zeitkonstante 18 ms) und nach 50 ms zurück (40 ms), Lautstärke der Stimme kurz auf 1 + 0,45 × h (12 ms) und zurück (50 ms).
 
 **Leitung offen**, solange gefahren wird und keine Pause ist: Rauschen, Pfeifen und Fahrgeräusch werden zusammen mit 0,6 s ein- und mit 0,4 s ausgeblendet. Es gibt keine Sprechtaste.
+
+## Wann angesagt wird
+
+Nicht nach Entfernung, sondern nach dem Bremspunkt (`VO.tempo`, `VO.voraus`, `VO.hinweis`):
+
+1. Tempoprofil des Selbstfahrers für Strecke, Belag, Wetter und Auto nehmen, daraus rückwärts das höchste Tempo je Meter mit halber Haftung als Bremsleistung (0,5 × µ × g).
+2. Zehnmal je Sekunde oder öfter vom jetzigen Tempo aus 16 s vorausrechnen (Vollgas bis zum Profil, dann bremsen). Der Bremspunkt einer Kurve ist der letzte Höchststand des Tempos davor. Ohne Bremsen gilt 0,8 s vor dem Hinweis, hinter Sprung, Kuppe und Senke spätestens deren Stelle.
+3. Ansagen, sobald die Restzeit bis zum Bremspunkt nur noch für das Sprechen und 1,2 s Reaktion reicht.
+4. Käme die nächste Ansage nach dieser zu spät, wird sie angehängt („Rechts 3, in Links 1“), höchstens vier zusammen.
 
 ## Gemessen
 

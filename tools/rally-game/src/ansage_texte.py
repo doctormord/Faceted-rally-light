@@ -1,6 +1,6 @@
 """Wortlaut aller Ansagen. alle() liefert Zeilen (Schlüssel, Lage, deutsch, englisch, Nummer), jede eine Aufnahme; None: in dieser Sprache nicht vorhanden.
 Schlüssel: „> “ schließt direkt an (in, into), „~ “ folgt mit etwas Abstand (nur deutsch), „! “ Zuruf.
-Lage: 0 ruhig, 1 angespannt, 2 gerufen. Die Nummer zählt die Aufnahmen je Schlüssel und Lage durch, sie bestimmt die Sprechweise (WEISE). Trocken und knapp wie im echten Rallyeauto, in knappen Lagen mit Adrenalin"""
+Lage: 0 ruhig, 1 angespannt, 2 dringend. Die Nummer zählt die Aufnahmen je Schlüssel und Lage durch, sie bestimmt die Sprechweise (WEISE). Trocken und knapp wie im echten Rallyeauto, in knappen Lagen mit Adrenalin"""
 # Satzzeichen und Tempo ändern bei der Sprachausgabe die Melodie: fallend, schwebend, steigend, gestoßen
 WEISE = ((('{}.', 1.0), ('{}!', .96), ('{}...', .98), ('{}', 1.12), ('{},', 1.08)),
          (('{}!', 1.12), ('{}!!', 1.25), ('{}', 1.2), ('{},', 1.2), ('{}!', 1.3)),
