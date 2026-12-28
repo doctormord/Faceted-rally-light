@@ -699,3 +699,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nachgelesen, was den Stil ausmacht: geschichtete Streicher- und Chorklänge aus Geräten wie M1, D-50, JD-800 und Solina, Chorus, langer Hall, verzögerte Rhodes-Akkorde, tiefer runder Bass, feine geschnittene Breaks, lange Abschnitte mit Zwischenspielen (Interview xlr8r, Plattenübersicht The Vinyl Factory, Klangartikel von Roland).
 - `musik_dsp.js` neu, eigene Komposition ohne Aufnahmen: c-Moll, 170 Schläge je Minute, Sept- und Nonenakkorde mit Stimmführung. `Flaeche`: fünf Töne zu drei Sägen mit eigener Drift, Chor aus Sinustönen und Atem, Ensemble aus drei Abgriffen, zwei überblendende Bänke statt gleitender Töne, fünf Sekunden Hall. Dazu E-Piano, Bass mit weichen Obertönen, rollende Breaks mit leisen Zwischenschlägen, Congas, leichter Swing.
 - Knurrbass, Reese und Zerre sind weg. Mehr Spannung heißt dichterer Break, mehr Anschläge und Melodie. Flächen kommen und gehen je Abschnitt. Eingänge der Klassen unverändert.
+
+### Nachtrag: Glockenklang entfernt, Einsätze geordnet (2026-12-28)
+- Nutzer: Eine „Bing-Bing-Glocke“ schlägt neben dem Takt, sonst gefällt die Musik.
+- Gefunden in `musik_dsp.js`: Der Randschlag war ein reiner Ton bei 1175 Hz mit Echo auf drei Sechzehnteln, also immer neben dem Schlag. Dazu kamen der Metallanteil im Anschlag des E-Pianos und hohe Einzeltöne der Melodie auf ungeraden Sechzehnteln.
+- Randschlag jetzt dumpf (440 Hz, sehr kurz) und ohne Echo, E-Piano ohne Metallanteil, Einzeltöne gestrichen, Ride weniger tonal, Echo auf Vierteln.
+- Ordnung für alle Stimmen: große Trommel 0 und 10, kleine Trommel immer 4 und 12, Akkorde nur 0, 8 und 10, Bass nur auf Achteln. Stufen wechseln nur am Anfang eines Doppeltakts. Swing 0,04 statt 0,07.
