@@ -131,5 +131,6 @@ Die beiden 3D-Fahrzeuge in Nachtrally stehen unter [CC BY 4.0](http://creativeco
   Änderungen: Texturen in `tools/rally-game/models/cars_bundle.js` auf 1024 px verkleinert, Geometrie unverändert.
 - **Subaru:** This work is based on ["Subaru Impreza 22B Super Drift Style"](https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by [Goss_Bross](https://sketchfab.com/Adam_Bross) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
   Änderungen: Flächen gerundet, Radläufe rund, Textur ohne Logos neu gezeichnet; das unveränderte Modell liegt in `tools/rally-game/models/subaru/`.
+- **Hände:** Handmodell „generic-hand“ aus [webxr-input-profiles](https://github.com/immersive-web/webxr-input-profiles), MIT, Copyright 2019 Amazon
 
 Lizenztexte: `tools/rally-game/models/trabant/license.txt`, `tools/rally-game/models/subaru_fein/license.txt`.

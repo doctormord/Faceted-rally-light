@@ -814,3 +814,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Neue Haltung für beide Autos: Griff kurz über 9 und 3 Uhr (0,30 rad), die Mittelhand läuft 0,56 rad schräg nach unten, der Unterarm liegt fast in ihrer Verlängerung und zeigt zum Ellbogen unten außen. Die Finger gehen vorn um den Kranz, ihre Glieder sind auf dem Umfang gleich lang (40, 29 und 23 mm), beim dünnen Kranz des Trabants reichen sie also weiter herum. Der Daumen liegt innen am Kranz entlang.
 - Im schmalen Trabant liegen Handgelenk und Ellbogen enger am Körper, sonst ragte die linke Hand durch die Tür. Beim Einlenken geht der Ellbogen zum Teil mit, damit das Handgelenk gerade bleibt. Geprüft in beiden Autos geradeaus und mit Einschlag nach links und rechts.
 - `src/cockpit/*.glb` neu exportiert, Maße der Haltung stehen dort in `LIESMICH.md`.
+
+### Nachtrag: Hände aus einem echten Handmodell (2026-12-28)
+
+- Nutzer: Die Hände aus Kapseln sehen auch in der neuen Haltung nicht nach Händen aus. Sie sind ersetzt durch „generic-hand“ aus webxr-input-profiles (MIT). `src/cockpit/griff.py` legt die Hand an den Kranz und schließt jeden Finger Glied für Glied bis zur Berührung, der Daumen wird auf den Kranz gerechnet. Zwei Haltungen, weil der Kranz des Trabant dünner ist.
+- Haltung nach einem Foto aus einem Rallyeauto: Hände bei 9 und 3 Uhr, Handrücken zum Fahrer, Finger hinter dem Kranz, Unterarme fast senkrecht im Bild. Beim Einlenken gehen beide Hände höchstens 0,40 rad mit, sonst knickt das untere Handgelenk ab.
+- Handschuh mit Naht, dunkler Innenfläche, Falten an den Gelenken, Riegel und Stulpe, Ärmel mit schrägen Falten. Nähte und Relief hängen an der Lage auf der flachen Hand, bleiben also beim Greifen an ihrer Stelle.
