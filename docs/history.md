@@ -688,3 +688,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Nachtrag: Drum and Bass statt Synthwave (2026-12-28)
 - Nutzer: Statt der Synth-Musik lieber Drum and Bass mit Dubstep. `musik_dsp.js` neu komponiert: f-Moll, 174 Schläge je Minute, Eingänge der Klassen unverändert.
 - Fünf Stufen nach Spannung: Flächen mit Tiefbass, Schlagzeug im halben Tempo, Zweischritt, gebrochener Beat mit Reese-Bass, zuletzt Knurrbass im Wechsel mit Dubstep-Takten im halben Tempo. Übergänge mit Trommelwirbel, Rauschanstieg und fallendem Tiefton. Rechenlast wie vorher.
+
+### Nachtrag: Musik ohne Flächen, für kleine Lautsprecher (2026-12-28)
+- Nutzer: Der dauernde Flächensynth klingt billig und muss weg. Tiefbass hört man auf Handy und Laptop nicht.
+- Flächen, Chor und Akkordschläge sind ganz entfernt, auch in Menü und Ziel. Stattdessen Zupfbass, einzelne Schläge aus Holz, Blech und Fell mit kurzem Echo, Pausen; Reese nur noch in Stößen, kürzerer Hall. Zwischen den Tönen wird es jetzt wirklich still (leisestes Zehntel in der ruhigen Stufe rund 50 dB unter dem Mittel, vorher 2 dB).
+- Der Bass trägt über angezerrte Obertöne zwischen etwa 180 und 900 Hz, der tiefe Sinus ist nur noch Zugabe. Große Trommel mit hörbarem Schlag bei 330 Hz. Geprüft mit nachgebildetem Handylautsprecher (Hochpass 320 Hz, 24 dB je Oktave): 3 bis 6 LU Verlust.
