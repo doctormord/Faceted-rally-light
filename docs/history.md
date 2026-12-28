@@ -730,3 +730,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Während einer Ansage gehen Musik (auf 35 %) und Motor (auf 65 %) zurück. Gemessen bei voller Fahrt: Stimme −13,6 dB, Motor −25,2 dB, Musik −34,2 dB.
 - Menü „Ton“: eigener Regler für die Ansagelautstärke, Auswahl Frau oder Mann mit Hörprobe, alles wird gemerkt.
 - Zur Kontrolle hat eine Spracherkennung mitgeschrieben. „Vier“ klang wie „wir“, „Kuppe“ und „Senke“ allein waren kaum zu verstehen; gesprochen wird deshalb „über Kuppe“ und „durch Senke“.
+
+### Nachtrag: App in zwei Dateien (2026-12-28)
+
+- Mit Musik war die App 45,6 MB groß und ließ sich auf dem Handy nicht mehr herunterladen. Jetzt sind es zwei Dateien: das Spiel mit den Ansagen (21,5 MB) und „Nachtrally Musik“ (20,6 MB, `android/musik.sh`). Das Musikpaket hat kein eigenes Programm, das Spiel liest es, wenn beide denselben Schlüssel tragen. Bei Updates genügt die Spieldatei.
+- `android/packen.py` packt die Szene für die App verlustfrei dichter: 64-KB-Stücke, nach Stellen sortiert, als Differenz abgelegt. 12,8 MB werden 8,8 MB, das Zurückrechnen (`entfiltern`) dauert am Rechner rund 50 ms.

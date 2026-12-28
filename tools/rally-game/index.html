@@ -2036,9 +2036,15 @@ function groundAt(x, z, cache) {
 // Aufbau: Kopf als JSON (Länge vorweg), dahinter die Zahlenfelder; [Anfang, Anzahl] verweist in diesen Block.
 const SZ = { J: null, buf: null, o: 0, netze: new Map() };
 const feldAus = (Typ, [o, n]) => new Typ(SZ.buf, SZ.o + o, n);
+// Die App packt die Szene dichter (android/packen.py): je 64 KB nach Stellen sortiert und als Differenz abgelegt. Hier zurück; ohne Kennung „NRF1“ bleibt alles, wie es ist
+function entfiltern(buf) { const e = new Uint8Array(buf); if (e[0] !== 78 || e[1] !== 82 || e[2] !== 70 || e[3] !== 49) return buf;
+  const n = new DataView(buf).getUint32(4, true), BL = 65536, z = Math.ceil(n/BL), a = new Uint8Array(n); let q = 8 + z;
+  for (let k = 0; k < z; k++) { const o = k*BL, m = Math.min(BL, n - o), w = e[8 + k] & 127, diff = e[8 + k] < 128; if (!w) { a.set(e.subarray(q, q + m), o); q += m; continue; }
+    for (let i = 0; i < w; i++) for (let j = o + i, v = 0; j < o + m; j += w) a[j] = v = diff ? v + e[q++] & 255 : e[q++]; }
+  return a.buffer; }
 async function ladeSzene() {
   const b = atob(await loadScript('szene_bundle.js', 'NACHTRALLY_SZENE')), u8 = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u8[i] = b.charCodeAt(i); window.NACHTRALLY_SZENE = null;
-  SZ.buf = await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  SZ.buf = entfiltern(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   const n = new DataView(SZ.buf).getUint32(0, true); SZ.J = JSON.parse(new TextDecoder().decode(new Uint8Array(SZ.buf, 4, n))); SZ.o = (7 + n) >> 2 << 2;
   const SUB = { wald: ['WP 1 · Schwarzwald', 'Schotter, Furt'], kamm: ['WP 2 · Kammweg', 'Highspeed, Sprünge'], kehre: ['WP 3 · Kehrenhatz', 'Eng, viele Kehren'], steppe: ['WP 4 · Steppe', 'Staub, Sprünge'],
     berg: ['WP 5 · Bergrennen', 'Alpenpass'], see: ['WP 6 · Seeserpentinen', 'Bergsee, Dörfer'], kueste: ['WP 7 · Weinküste', 'Serpentinen, Hafen'], gipfel: ['WP 8 · Gipfelsturm', 'Lang, nur bergauf'], pass: ['WP 9 · Felsenpass', 'Bergab, Haarnadeln'] };
