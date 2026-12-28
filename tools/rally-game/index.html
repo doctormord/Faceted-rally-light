@@ -4139,18 +4139,26 @@ function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
 // Beifahrer: aufgenommene Ansagen je Sprache und Stimme (ansage/de_frau.json usw.: Schlüssel -> je Lage (ruhig, angespannt, dringend) mehrere Fassungen als Ogg). Eine Sprachausgabe des Geräts gibt es in der App nicht
 // Schlüssel: Text der Ansage, davor „> “ für „in ...“ (schließt an) und „~ “ für „folgt ...“ (etwas Abstand), englisch beides „into“; „! wild“, „! schnell“ und „! baum“ sind Zurufe
 // Bordsprechanlage: nur 300 bis 3400 Hz, um 1,5 kHz betont (das Nasale), kräftig verdichtet, etwas übersteuert. Die Leitung ist während der Fahrt immer offen, ohne Sprechtaste: Sie rauscht ganz leise und die Lichtmaschine pfeift mit der Drehzahl, unter der Stimme schwillt beides sanft an
-// ein: Knoten mit der Stimme, aus: Ziel, st: Stärke 0 bis 1. Liefert offen(ja, Zeit) für die Leitung, auf(von, bis) für die Stimme, dreh(U/min) und stark(0 bis 1)
-function sprechanlage(c, ein, aus, rausch, st) { const f = (typ, hz, q, db = 0) => { const k = c.createBiquadFilter(); k.type = typ; k.frequency.value = hz; k.Q.value = q; k.gain.value = db; return k; }, g = w => { const k = c.createGain(); k.gain.value = w; return k; }, kette = (...K) => { K.reduce((a, b) => (a.connect(b), b)); return K.at(-1); };
-  const klar = g(0), funk = g(0), komp = c.createDynamicsCompressor(), form = c.createWaveShaper(), K = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i/512 - 1; K[i] = Math.tanh(2.2*x + 0.12) - Math.tanh(0.12); } form.curve = K; form.oversample = '2x'; komp.threshold.value = -30; komp.knee.value = 8; komp.ratio.value = 8; komp.attack.value = 0.003; komp.release.value = 0.09;
-  kette(ein, klar, aus); kette(ein, f('highpass', 330, 0.8), f('highpass', 300, 0.6), f('peaking', 1500, 1.1, 7), komp, g(0.62), form, f('lowpass', 3300, 0.8), f('lowpass', 3500, 0.6), funk, aus);
+// Das Mikrofon hört das Auto mit (wagen: Knoten mit Motor und Fahrgeräusch). Die Stimme wird erst für sich verdichtet (vorn), dann geschüttelt, dann mit dem Wagen zusammen noch einmal verdichtet (komp). Dabei drückt die Stimme das Geräusch weg, in den Pausen kommt es wieder hoch
+// Zittern: Stöße der Straße schütteln den Brustkorb. Eine bandbegrenzte Zufallsschwingung (3 bis 11 Hz) verstellt Tonhöhe (über eine kurze Verzögerung) und Lautstärke der Stimme, harte Schläge kommen einzeln dazu
+// ein: Knoten mit der Stimme, aus: Ziel, st: Stärke 0 bis 1. Liefert zittern(0 bis 1), stoss(0 bis 1), offen(ja, Zeit) für die Leitung, auf(von, bis) für die Stimme, dreh(U/min) und stark(0 bis 1)
+function sprechanlage(c, ein, aus, rausch, st, wagen) { const f = (typ, hz, q, db = 0) => { const k = c.createBiquadFilter(); k.type = typ; k.frequency.value = hz; k.Q.value = q; k.gain.value = db; return k; }, g = w => { const k = c.createGain(); k.gain.value = w; return k; }, kette = (...K) => { K.reduce((a, b) => (a.connect(b), b)); return K.at(-1); };
+  const klar = g(0), funk = g(0), vorn = c.createDynamicsCompressor(), komp = c.createDynamicsCompressor(), form = c.createWaveShaper(), K = new Float32Array(1025); for (let i = 0; i < 1025; i++) { const x = i/512 - 1; K[i] = Math.tanh(2.2*x + 0.12) - Math.tanh(0.12); } form.curve = K; form.oversample = '2x'; for (const [k, W] of [[vorn, [-36, 8, 6, 0.003, 0.09]], [komp, [-22, 6, 6, 0.004, 0.18]]]) ['threshold', 'knee', 'ratio', 'attack', 'release'].forEach((n, i) => k[n].value = W[i]);
+  const mund = g(1), hals = c.createDelay(0.05), R = c.createBuffer(1, c.sampleRate*8, c.sampleRate), rd = R.getChannelData(0), zt = g(0), zl = g(0); hals.delayTime.value = 0.012;
+  // 24 Schwingungen, die alle ganzzahlig in 8 s passen (nahtlose Schleife), auf Effektivwert 1 gebracht; alle 32 Werte gerechnet, dazwischen linear
+  { const S = Array.from({ length: 24 }, (_, k) => [Math.round((3 + k/3)*8)/8, Math.random()*6.283]), n = Math.ceil(rd.length/32), P = Array.from({ length: n + 1 }, (_, i) => S.reduce((x, [hz, p]) => x + Math.sin(6.283185*hz*i*32/c.sampleRate + p), 0)/Math.sqrt(12)); for (let i = 0; i < rd.length; i++) { const j = i >> 5, q = (i & 31)/32; rd[i] = P[j]*(1 - q) + P[j + 1]*q; } }
+  const rq = c.createBufferSource(); rq.buffer = R; rq.loop = true; rq.connect(zt); zt.connect(hals.delayTime); rq.connect(zl); zl.connect(mund.gain); rq.start(); kette(ein, vorn, hals, mund); const mik = g(1), wg = g(0); mund.connect(mik); if (wagen) kette(wagen, wg, mik);
+  kette(mund, klar, aus); kette(mik, f('highpass', 330, 0.8), f('highpass', 300, 0.6), f('peaking', 1500, 1.1, 7), komp, g(0.62), form, f('lowpass', 3300, 0.8), f('lowpass', 3500, 0.6), funk, aus);
   const n = c.createBufferSource(), nt = g(0), pf = g(0), hebe = g(0.4), leitung = g(0), o = [[1, 0.7], [2, 0.3]].map(([m, l]) => { const k = c.createOscillator(); k.type = 'triangle'; k.m = m; kette(k, g(l), pf); k.start(); return k; }); n.buffer = rausch; n.loop = true; nt.gain.value = 0.02; pf.gain.value = 0.02; kette(n, f('bandpass', 1700, 0.7), nt, hebe); kette(pf, f('lowpass', 3000, 0.7), hebe); kette(hebe, leitung, funk); n.start();
   const A = { dreh(u) { for (const k of o) k.frequency.setTargetAtTime(k.m*clamp(u, 700, 9000)/60*2.7*6, c.currentTime, 0.05); }, stark(w) { klar.gain.value = (1 - w)**2; funk.gain.value = 0.88*(1 - (1 - w)**2); },
-    offen(ja, t = c.currentTime) { leitung.gain.setTargetAtTime(ja ? 1 : 0, t, ja ? 0.6 : 0.4); },
+    zittern(w, t = c.currentTime) { zt.gain.setTargetAtTime(0.0007*w, t, 0.08); zl.gain.setTargetAtTime(0.28*w, t, 0.08); },
+    stoss(w, t = c.currentTime) { hals.delayTime.setTargetAtTime(0.012 - 0.0012*w, t, 0.018); hals.delayTime.setTargetAtTime(0.012, t + 0.05, 0.04); mund.gain.setTargetAtTime(1 + 0.45*w, t, 0.012); mund.gain.setTargetAtTime(1, t + 0.05, 0.05); },
+    offen(ja, t = c.currentTime) { leitung.gain.setTargetAtTime(ja ? 1 : 0, t, ja ? 0.6 : 0.4); wg.gain.setTargetAtTime(ja ? 0.09 : 0, t, ja ? 0.6 : 0.4); },
     auf(a, b) { hebe.gain.cancelScheduledValues(a); hebe.gain.setTargetAtTime(1, a, 0.25); hebe.gain.setTargetAtTime(0.4, b, 0.7); } }; A.dreh(3000); A.stark(st); return A; }
 const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'frau'), folge: store.get('ansageFolge', 'kurve'), funk: store.get('ansageFunk', 80), bis: 0, puffer: {}, q: [], rest: {}, ruhe: 0, eng: 0,
   // „Links 6“ oder „6 links“, auch in der Anzeige
   stell(s) { s = s.replace(/!$/, '').replace('Halber Baum', 'Baum'); if (this.folge !== 'zahl') return s; const m = /^(Links|Rechts) (\d|leicht|Spitzkehre)( lang)?$/.exec(s); return m ? (m[2] === 'leicht' ? 'Leicht' : m[2]) + ' ' + m[1].toLowerCase() + (m[3] || '') : s; },
-  async lade() { const k = LANG + '_' + this.wer; if (!AU.ctx) return null; if (!this.g) { this.g = AU.ctx.createGain(); this.g.connect(AU.out); this.ein = AU.ctx.createGain(); this.anlage = sprechanlage(AU.ctx, this.ein, this.g, AU.noiseBuf, this.funk/100); this.pegel(); }
+  async lade() { const k = LANG + '_' + this.wer; if (!AU.ctx) return null; if (!this.g) { this.g = AU.ctx.createGain(); this.g.connect(AU.out); this.ein = AU.ctx.createGain(); this.anlage = sprechanlage(AU.ctx, this.ein, this.g, AU.noiseBuf, this.funk/100, AU.sfx); this.pegel(); }
     if (!this.puffer[k]) { this.rest = {}; this.puffer = { [k]: fetch(`ansage/${k}.json`).then(r => { if (!r.ok) throw new Error(k + ' fehlt'); return r.json(); }) }; this.puffer[k].catch(e => { console.info('Ansage nicht geladen', e.message); this.puffer = {}; }); }
     return this.puffer[k]; },
   // Reihum in zufälliger Folge, nie zweimal hintereinander dieselbe Aufnahme
@@ -4162,6 +4170,8 @@ const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'fra
       let t = c.currentTime + 0.02; for (const q of this.q) try { q.stop(); } catch {} this.q = [];
       const a = t;
       for (const [i, b] of B.entries()) { const n = c.createBufferSource(), v = 0.985 + Math.random()*0.03; n.buffer = b; n.playbackRate.value = v; n.connect(this.ein); n.start(t); this.q.push(n); t += b.duration/v + 0.04; } this.bis = t; this.anlage.dreh(V.rpm || 900); this.anlage.auf(a, t - 0.04); } catch (e) { console.info('Ansage', e.message); } },
+  // Wie stark es den Beifahrer schüttelt (0 bis 1): Grundrütteln aus Tempo und Belag, dazu die Stöße aus der Federung. In der Luft ist es still
+  ruetteln() { if (V.air || GS.mode !== 'run') return 0; return clamp(clamp(Math.abs(V.u)/30, 0, 1)*(V.bel === 1 ? 0.22 : 0.5) + clamp(((V.ruett || 0) - 0.8)/9, 0, 0.6), 0, 1); },
   get redet() { return !!AU.ctx && AU.ctx.currentTime < this.bis; },
   // Vorlesen läuft der Anzeige voraus: Sobald ein Hinweis nah genug ist, kommt er samt allem, was dicht dahinter liegt. Nach Sprung, Kuppe und Senke zählt auch eine Kurve, die etwas weiter weg ist, denn gebremst wird davor
   sicht: v => Math.max(90, v*3.6),
@@ -4183,7 +4193,7 @@ const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'fra
   pegel() { if (this.g) this.g.gain.setTargetAtTime(2.2*Math.pow(this.laut/100, 1.5), AU.ctx.currentTime, 0.02); },
   probe() { audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); this.sag(['Links ' + (1 + Math.floor(Math.random()*6)), 0], ['> ' + aus(['Kuppe', 'Sprung', 'Rechts 2']), 1]); } };
 setInterval(() => { if (AU.sfx && VO.duck !== VO.redet) { VO.duck = VO.redet; AU.sfx.gain.setTargetAtTime(VO.duck ? 0.40 : 0.62, AU.ctx.currentTime, VO.duck ? 0.12 : 0.5); }
-  if (VO.anlage) { const o = VO.redet || OPT.voice && !GS.paused && (GS.mode === 'run' || GS.mode === 'count'); if (o !== VO.offen) VO.anlage.offen(VO.offen = o); if (o) VO.anlage.dreh(V.rpm || 900); } }, 50);
+  if (VO.anlage) { const o = VO.redet || OPT.voice && !GS.paused && (GS.mode === 'run' || GS.mode === 'count'); if (o !== VO.offen) VO.anlage.offen(VO.offen = o); if (o) { VO.anlage.dreh(V.rpm || 900); VO.anlage.zittern(VO.ruetteln()); } } }, 50);
 const say = (...T) => VO.sag(...T);
 
 // =================== Spielzustand ===================
@@ -4293,7 +4303,7 @@ function wheelGround(xl, zl) { const s = Math.sin(V.psi), c = Math.cos(V.psi), w
   return Math.abs(nr.lat) < TK.tr.W/2 + 0.3 ? roadY(nr.s, nr.lat) : groundAt(wx, wz); }
 // Schlagloch unter einem Rad: der Reifen schluckt kurze Kanten (22 ms), harte Treffer geben einen Schlag
 function lochRad(i, xl, zl, dt) { if (!TK.tr.lochB) return 0; const w = V.psi - TK.tr.H[clamp(V.si, 0, TK.tr.N - 1)], c = Math.cos(w), n = Math.sin(w), t = lochTiefe(V.s + zl*c + xl*n, V.lat + zl*n - xl*c), T = V.lo ||= [0, 0, 0, 0]; T[i] += (t - T[i])*Math.min(1, dt/0.022); V.loR = Math.max(0, (V.loR || 0) - dt/4);
-  if (V.loR <= 0 && T[i] > (V.bel === 1 ? 0.030 : 0.044) && !V.air && V.u > 6) { V.loR = 0.16; const h = Math.min(1, T[i]/0.085)*clamp(V.u/28, 0.25, 1); thump(0.25 + 0.55*h); GS.shake = Math.max(GS.shake || 0, 0.5*h); SD.loch(h, i ^ 1); } return T[i]; }
+  if (V.loR <= 0 && T[i] > (V.bel === 1 ? 0.030 : 0.044) && !V.air && V.u > 6) { V.loR = 0.16; const h = Math.min(1, T[i]/0.085)*clamp(V.u/28, 0.25, 1); thump(0.25 + 0.55*h); GS.shake = Math.max(GS.shake || 0, 0.5*h); SD.loch(h, i ^ 1); VO.anlage?.stoss(h); } return T[i]; }
 function settleCar() { const g = Math.abs(V.lat || 0) < TK.tr.W/2 + 0.3 ? roadY(V.s, V.lat || 0) : groundAt(V.x, V.z);
   Object.assign(V, { yb: g + SUS.L0 - SUS.cst, vyb: 0, th: 0, wth: 0, ph: 0, wph: 0, Fz: [0, 0, 0, 0].map(() => CAR_M_G4()), comp: [0, 0, 0, 0].map(() => SUS.cst), gPrev: null, ax: 0, ay: 0, needSettle: false });
   V.gF = SUS.W.map(([x, z]) => wheelGround(x, z)); V.gv = [0, 0, 0, 0]; V.y = V.yb - SUS.L0 + SUS.cst; }
@@ -4313,10 +4323,11 @@ function suspStep(dt) {
   let Fs = 0, Mp = 0, Mr = 0; for (let i = 0; i < 4; i++) { Fs += F[i]; Mp += F[i]*SUS.W[i][1]; Mr += F[i]*SUS.W[i][0]; }
   const air = Fs < 1;
   const ARC = OPT.arcade; if (air && ARC) { const fw = Math.cos(V.psi - TK.tr.H[clamp(Math.round(V.s), 0, TK.tr.N - 1)]) > 0 ? 1 : -1; V.thG = fw*Math.atan((roadY(V.s + 2) - roadY(V.s - 2))/4); V.wth -= (V.th - (V.thG || 0))*3*dt + V.wth*2*dt; V.wph -= V.ph*4*dt + V.wph*3*dt; }   // Arcade: Auto richtet sich in der Luft aus
+  { const a = air ? 0 : Math.abs(Fs/m - G), k = V.ruettA = (V.ruettA || 0) + (a - (V.ruettA || 0))*Math.min(1, dt*40); V.ruett = Math.max(k, (V.ruett || 0)*Math.exp(-dt*4)); }   // Rütteln der Karosserie in m/s², klingt mit 0,25 s ab (Stimme des Beifahrers)
   V.vyb += (Fs/m - G*(air && ARC ? 1.6 : 1))*dt; V.wth += ((Mp + (air ? 0 : m*V.ax*SUS.h))/SUS.Ip + (air ? (V.inThr*0.18 - V.inBrk*0.32) - 0.25*V.wth : -SUS.dn*V.wth/SUS.Ip))*dt; V.wph += ((Mr - (air ? 0 : m*V.ay*SUS.h + SUS.dw*V.wph))/SUS.Ir)*dt;
   V.yb += V.vyb*dt; V.th = clamp(V.th + V.wth*dt, -0.9, 0.9); V.ph = clamp(V.ph + V.wph*dt, -0.7, 0.7);
   V.Fz = F; V.comp = cmp; V.air = air; V.y = V.yb - SUS.L0 + SUS.cst;
-  if (land > 3 && (V.landCD || 0) <= 0) { thump(Math.min(1, land/7)); GS.shake = Math.min(1, land/8); V.landCD = 0.3; SD.landung(land); } V.landCD = Math.max(0, (V.landCD || 0) - dt);
+  if (land > 3 && (V.landCD || 0) <= 0) { thump(Math.min(1, land/7)); GS.shake = Math.min(1, land/8); V.landCD = 0.3; SD.landung(land); VO.anlage?.stoss(Math.min(1, land/7)); } V.landCD = Math.max(0, (V.landCD || 0) - dt);
 }
 // Zugkraft über der Drehzahl bei Handschaltung: unten zieht der Motor schlecht, bei 70 bis 95 % am besten, am Begrenzer ist Schluss; im ersten Gang hilft die Kupplung
 function drehKraft(r, g) { if (r > 1) return 0; if (g === 1) r = Math.max(r, 0.55); return r < 0.75 ? 0.12 + 0.88*Math.min(1, r/0.75)**1.4 : r > 0.95 ? 0.92 : 1; }

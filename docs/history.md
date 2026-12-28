@@ -766,3 +766,12 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Nachtrag: Sprechanlage immer offen (2026-12-28)
 
 - Nutzer: Das Ein- und Ausschalten vor und nach jeder Ansage soll viel weicher sein, eine Sprechtaste gibt es im Rallyeauto nicht. Das Knacken ist weg. Die Leitung bleibt während der Fahrt offen: Rauschen und Pfeifen laufen sehr leise durch (rund 35 dB unter der Stimme), schwellen mit der Stimme über etwa eine Viertelsekunde an und klingen langsamer ab. Auch Musik und Motor weichen sanfter aus (0,12 s hin, 0,4 bis 0,5 s zurück).
+
+### Nachtrag: Beifahrer wird durchgeschüttelt, Fahrgeräusch im Funk (2026-12-28)
+
+- Nutzer: Der Stimme soll man die Bewegung im Auto anhören, das Fahrgeräusch soll in die Sprechanlage zurückkoppeln, dazu mehr Kompression. Berta klang zu schläfrig.
+- Zittern: Eine Zufallsschwingung von 3 bis 11 Hz verstellt Tonhöhe und Lautstärke der Stimme. Die Stärke folgt Tempo, Belag und den Stößen der Federung, Schlaglöcher und Landungen geben einen einzelnen Schlag, in der Luft ist es still. Gemessen am Dauerton: auf Schotter bei hohem Tempo rund 1,6 % Tonhöhe und 11 % Pegel, höchstens 2,6 % und 33 %.
+- Das Mikrofon hört das Auto mit. In den Pausen liegt es im Funk je nach Fahrt rund 10 bis 20 dB unter der Stimme, während einer Ansage drückt der gemeinsame Verdichter es weiter weg.
+- Kompression in zwei Stufen, je 6:1: erst die Stimme allein, dann mit dem Fahrgeräusch zusammen. Das Zittern sitzt dazwischen, sonst würde es glattgebügelt.
+- Berta neu gesprochen, Deutsch und Englisch: je Aufnahme zwei Versuche, die lebendigere Satzmelodie bleibt. Deutsch, ruhige Lage: mittlere Tonhöhe 156 auf 177 Hz, Tonumfang 48 auf 77 Hz. Spracherkennung versteht Deutsch zu 97 % wie vorher; auf Englisch fielen mehr Aufnahmen weg, drei Ansagen behalten die alten.
+- Alle Werte und die Trennung zwischen Aufnahme und Spiel: `tools/rally-game/src/SPRECHANLAGE.md`.
