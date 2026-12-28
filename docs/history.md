@@ -669,3 +669,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Die hellste Tageszeit soll weg, je heller, desto künstlicher wirkt das Bild. „Sonnenuntergang“ steht nicht mehr in der Auswahl. WP 4 war die einzige Strecke mit dieser Vorgabe und startet jetzt im Abendrot, eine gespeicherte Wahl wird ebenso umgestellt.
 - Mittlere Bildhelligkeit auf WP 4 (0 bis 255): Sonnenuntergang 162, Abendrot 137, Blaue Stunde 119, Nacht 46. Das direkte Sonnenlicht ist im Abendrot gut fünfmal schwächer.
 - Die Werte bleiben im Code. Zurück geht es mit `localStorage['nachtrally:sonne'] = 'true'`.
+
+### Nachtrag: Schotter geht nahtlos in den Boden über (2026-12-28)
+- Nutzer: Nachts sieht man auf WP 4, wo die Schotterstraße aufhört. Ursache: Das Straßennetz endete 40 cm neben der Fahrbahn mit gerader Kante gut 10 cm über dem Gelände, mit anderer Farbe, anderem Korn und stärkerem Umgebungslicht.
+- Das Netz reicht jetzt 1,5 m neben die Straße (Felsenpass 1,1 m) und taucht dort ins Gelände ein. Im letzten Meter wechseln Farbe, Textur, Relief, Glanz und Schnee mit unregelmäßigem Verlauf zum Boden, beide Seiten rechnen dafür mit derselben Formel (`bodenGlsl`, `eckFarbe`). Der Schotter nimmt bei gleicher Helligkeit einen Teil der Bodenfarbe an.
+- Gilt auf allen neun Prüfungen, auf Asphalt nur für den Seitenstreifen. Beleuchtete Straßenmitte vorher und nachher: höchstens 1,1 % Unterschied. Fahrphysik unverändert.
