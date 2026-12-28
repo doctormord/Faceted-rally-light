@@ -693,3 +693,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Der dauernde Flächensynth klingt billig und muss weg. Tiefbass hört man auf Handy und Laptop nicht.
 - Flächen, Chor und Akkordschläge sind ganz entfernt, auch in Menü und Ziel. Stattdessen Zupfbass, einzelne Schläge aus Holz, Blech und Fell mit kurzem Echo, Pausen; Reese nur noch in Stößen, kürzerer Hall. Zwischen den Tönen wird es jetzt wirklich still (leisestes Zehntel in der ruhigen Stufe rund 50 dB unter dem Mittel, vorher 2 dB).
 - Der Bass trägt über angezerrte Obertöne zwischen etwa 180 und 900 Hz, der tiefe Sinus ist nur noch Zugabe. Große Trommel mit hörbarem Schlag bei 330 Hz. Geprüft mit nachgebildetem Handylautsprecher (Hochpass 320 Hz, 24 dB je Oktave): 3 bis 6 LU Verlust.
+
+### Nachtrag: atmosphärischer, jazziger Drum and Bass (2026-12-28)
+- Nutzer: Die harte Fassung war „drüber und disharmonisch“, gewünscht ist der Stil von LTJ Bukem. Flächen sind erlaubt, sie müssen nur gut klingen.
+- Nachgelesen, was den Stil ausmacht: geschichtete Streicher- und Chorklänge aus Geräten wie M1, D-50, JD-800 und Solina, Chorus, langer Hall, verzögerte Rhodes-Akkorde, tiefer runder Bass, feine geschnittene Breaks, lange Abschnitte mit Zwischenspielen (Interview xlr8r, Plattenübersicht The Vinyl Factory, Klangartikel von Roland).
+- `musik_dsp.js` neu, eigene Komposition ohne Aufnahmen: c-Moll, 170 Schläge je Minute, Sept- und Nonenakkorde mit Stimmführung. `Flaeche`: fünf Töne zu drei Sägen mit eigener Drift, Chor aus Sinustönen und Atem, Ensemble aus drei Abgriffen, zwei überblendende Bänke statt gleitender Töne, fünf Sekunden Hall. Dazu E-Piano, Bass mit weichen Obertönen, rollende Breaks mit leisen Zwischenschlägen, Congas, leichter Swing.
+- Knurrbass, Reese und Zerre sind weg. Mehr Spannung heißt dichterer Break, mehr Anschläge und Melodie. Flächen kommen und gehen je Abschnitt. Eingänge der Klassen unverändert.
