@@ -711,3 +711,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: E-Piano und Melodieführung nerven, der Beat ist okay.
 - `musik_dsp.js`: E-Piano, Melodie, Akkordfolge und Echo entfernt. Der Bass spielt nur noch zwei Grundtöne auf den Schlägen der großen Trommel. Die ruhigste Stufe hat jetzt ebenfalls einen leisen Beat.
 - Drei Fassungen über `klang`: A nur Schlagzeug und Bass (Vorgabe), B dazu selten eine leise, dunkle Fläche mit immer demselben Klang, C dazu Wind und Hallfahnen ohne Tonhöhe.
+
+### Nachtrag: Musik ist jetzt „Argent“ von thodd (2026-12-28)
+- Nutzer: Die eigenen Kompositionen überzeugen nicht. Gewählt: „Argent“ von thodd (https://thodd.itch.io/argent), fünf Stücke Ambient Jungle, laut Seite frei für Spiele nutzbar, Nennung erwünscht. Die Dateien liegen nicht im Repo, `src/musik_bauen.py` bereitet sie vor.
+- `MUS` in `index.html` spielt die Dateien, der Klang wird nicht mehr gerechnet. Tempo und Risiko öffnen einen Tiefpass (750 Hz bis 18 kHz) und heben die Lautstärke. Beim Aufprall taucht die Musik kurz ab, beim Ansagen wird sie leiser. Jede Prüfung beginnt mit dem nächsten Stück, am Ende eines Stücks blendet das nächste ein.
+- `musik_dsp.js` enthält nur noch den Spannungswert. thodd steht im Menü bei den Quellen.

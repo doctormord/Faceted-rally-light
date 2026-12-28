@@ -311,7 +311,7 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
         <label class="reg"><span>Bloom</span><output id="oBloomO"></output><input type="range" id="oBloom" min="0" max="100" value="4"></label></div>
         <div class="lbl">Extras</div>
         <div class="btns eng"><button class="go alt klein" id="autoBtn">AUTOPILOT</button><button class="go alt klein" id="menuProt">BILDRATE</button></div>
-        <div class="dank">3D: <a href="https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124" target="_blank" rel="noopener">Trabant</a> · <a href="https://sketchfab.com/DeclanMcCulloch" target="_blank" rel="noopener">Declan McCulloch</a>, <a href="https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d" target="_blank" rel="noopener">Subaru Impreza 22B Super Drift Style</a> · <a href="https://sketchfab.com/Adam_Bross" target="_blank" rel="noopener">Goss_Bross</a>. <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span>Texturen bearbeitet</span></div>
+        <div class="dank">3D: <a href="https://sketchfab.com/3d-models/trabant-b2506c44e3004c998ce656cd07527124" target="_blank" rel="noopener">Trabant</a> · <a href="https://sketchfab.com/DeclanMcCulloch" target="_blank" rel="noopener">Declan McCulloch</a>, <a href="https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d" target="_blank" rel="noopener">Subaru Impreza 22B Super Drift Style</a> · <a href="https://sketchfab.com/Adam_Bross" target="_blank" rel="noopener">Goss_Bross</a>. <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <span>Texturen bearbeitet</span><br><span>Musik</span>: <a href="https://thodd.itch.io/argent" target="_blank" rel="noopener">Argent</a> · thodd</div>
       </section>
     </main>
     <footer class="mf"><div class="best" id="bestTxt"></div><div class="btns"><button class="go hidden" id="resume">WEITER</button><button class="go" id="go">START</button></div></footer>
@@ -4068,18 +4068,29 @@ function audioInit() {
   { const o = ctx.createOscillator(), o2 = ctx.createOscillator(), f = ctx.createBiquadFilter(); AU.prop = ctx.createGain(); AU.prop.gain.value = 0; o.type = o2.type = 'sawtooth'; o.frequency.value = 88; o2.frequency.value = 90.5; f.type = 'lowpass'; f.frequency.value = 620; o.connect(f); o2.connect(f); f.connect(AU.prop); AU.prop.connect(AU.sfx); o.start(); o2.start(); }
   MUS.init(ctx);
 }
-// Musik: komponiert und gerechnet in musik_dsp.js, läuft wie der Motor im eigenen Audio-Thread. Hier nur Zustand und Spannung
-const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), node: null, sp: null, hits: 0, rede: 0, modus: '',
-  async init(ctx) { try { const M = await loadScript('musik_dsp.js', 'NR_MUSIK'), url = URL.createObjectURL(new Blob([`const { Musik } = (${M.toString()})();
-class P extends AudioWorkletProcessor { constructor() { super(); this.m = new Musik(sampleRate); this.port.onmessage = e => { if (e.data.treffer) this.m.treffer(); this.m.setze(e.data); }; }
-  process(i, o) { const c = o[0]; this.m.rechne(c[0], c[1], c[0].length); return true; } }
-registerProcessor('nr-musik', P);`], { type: 'application/javascript' })); await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
-    this.sp = new (M().Spannung)(); this.node = new AudioWorkletNode(ctx, 'nr-musik', { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [2] }); this.node.connect(AU.music); this.pegel(); this.t = performance.now(); setInterval(() => this.schritt(), 50); } catch (e) { console.warn('Musik nicht geladen', e); } },
-  pegel() { if (AU.music) AU.music.gain.setTargetAtTime(0.72*Math.pow(this.laut/100, 1.6), AU.ctx.currentTime, 0.05); },
-  schritt() { const t = performance.now(), dt = Math.min(0.25, (t - this.t)/1000), tr = TK.tr, lauf = GS.mode === 'run' || GS.mode === 'count', v = Math.hypot(V.u, V.v) || 0; this.t = t; let treffer = false;
+// Musik: „Argent“ von thodd (https://thodd.itch.io/argent), fünf Stücke als musik/argent_1.mp3 bis argent_5.mp3. Die Dateien liegen nicht im Repo, ohne sie bleibt die Musik still
+// Tempo und Risiko öffnen einen Tiefpass und heben die Lautstärke. Jede Prüfung beginnt mit dem nächsten Stück, am Ende eines Stücks blendet das nächste ein
+const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), sp: null, hits: 0, rede: 0, nr: store.get('musikNr', 0), n: 5, daten: {}, jetzt: null, laedt: false, zahl: false, knall: 0, S: 0,
+  async init(ctx) { try { this.sp = new ((await loadScript('musik_dsp.js', 'NR_MUSIK'))().Spannung)(); this.tp = ctx.createBiquadFilter(); this.tp.type = 'lowpass'; this.tp.Q.value = 0.5; this.tp.frequency.value = 900; this.pg = ctx.createGain(); this.pg.gain.value = 0; this.tp.connect(this.pg); this.pg.connect(AU.music);
+    this.pegel(); this.t = performance.now(); await this.spiele(this.nr, 0.8); setInterval(() => this.schritt(), 50); } catch (e) { console.info('Musik nicht geladen', e.message); } },
+  // Ganze Datei holen: So klappt Vorspulen und Schleifen auch in der App, die keine Teilabrufe kennt
+  hol(i) { return this.daten[i] ||= fetch(`musik/argent_${i + 1}.mp3`).then(r => { if (!r.ok) throw new Error('musik/argent_' + (i + 1) + '.mp3 fehlt'); return r.arrayBuffer(); }).then(b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))).catch(e => { delete this.daten[i]; throw e; }); },
+  async spiele(i, dauer) { if (this.laedt) return; this.laedt = true; try { const url = await this.hol(i), ctx = AU.ctx, el = new Audio(url), g = ctx.createGain(), t = ctx.currentTime; el.preload = 'auto'; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + dauer); const q = ctx.createMediaElementSource(el); q.connect(g); g.connect(this.tp);
+      const alt = this.jetzt; this.jetzt = { el, g, q, i }; this.nr = i; store.set('musikNr', (i + 1) % this.n); if (alt) { alt.g.gain.cancelScheduledValues(t); alt.g.gain.setValueAtTime(alt.g.gain.value, t); alt.g.gain.linearRampToValueAtTime(0, t + dauer); setTimeout(() => { alt.el.pause(); alt.el.removeAttribute('src'); alt.q.disconnect(); alt.g.disconnect(); }, dauer*1000 + 200); }
+      if (this.on && !document.hidden) el.play().catch(() => {});
+      for (const k in this.daten) if (+k !== i && +k !== (i + 1) % this.n && (!alt || +k !== alt.i)) { this.daten[k].then(u => URL.revokeObjectURL(u)); delete this.daten[k]; } this.hol((i + 1) % this.n).catch(() => {}); } finally { this.laedt = false; } },
+  weiter(dauer) { this.spiele((this.nr + 1) % this.n, dauer).catch(() => { const e = this.jetzt.el; if (e.ended) { e.currentTime = 0; e.play().catch(() => {}); } }); },
+  pegel() { if (AU.music) AU.music.gain.setTargetAtTime(0.9*Math.pow(this.laut/100, 1.6), AU.ctx.currentTime, 0.05); },
+  schritt() { const t = performance.now(), dt = Math.min(0.25, (t - this.t)/1000), tr = TK.tr, lauf = GS.mode === 'run' || GS.mode === 'count', v = Math.hypot(V.u, V.v) || 0, J = this.jetzt; this.t = t; let treffer = false;
     if (GS.hits > this.hits && lauf) treffer = true; this.hits = GS.hits; if (lauf && tr) this.sp.schritt(dt, { tempo: v, quer: v*v*Math.abs(tr.K[clamp(V.si || 0, 0, tr.N - 1)])/G, drift: V.slip, rand: tr.W/2 - Math.abs(V.lat), gefahr: ['pass', 'kueste', 'gipfel', 'berg'].includes(OPT.track) ? 0.9 : 0.5, bremse: PED.brk, luft: !!V.air, gegner: RV.an ? RV.s - V.s : null, treffer });
     else if (GS.mode !== 'fin') this.sp.wert = 0;
-    const reden = OPT.voice && 'speechSynthesis' in window && speechSynthesis.speaking && t - this.rede < 5000; this.node.port.postMessage({ modus: !this.on || document.hidden ? 'still' : lauf ? 'fahrt' : GS.mode === 'fin' ? 'ziel' : 'menue', spannung: this.sp.wert, leise: reden ? 1 : 0, treffer }); },
+    const still = !this.on || document.hidden, zahl = GS.mode === 'count', ctx = AU.ctx, c = ctx.currentTime; if (still) { if (!J.el.paused) J.el.pause(); this.pg.gain.setTargetAtTime(0, c, 0.05); return; }
+    if (J.el.paused && !J.el.ended && t - (this.vers || 0) > 500) { this.vers = t; J.el.play().catch(() => {}); }
+    if (zahl && !this.zahl && !GS.paused) this.weiter(1.5); else if (J.el.ended || J.el.duration - J.el.currentTime < 4) this.weiter(J.el.ended ? 0.3 : 3.5); this.zahl = zahl || !!(GS.paused && this.zahl);
+    if (treffer) this.knall = 1; this.knall = Math.max(0, this.knall - dt/1.4);
+    // Ruhig: leiser und dumpf wie von weiter weg. Schnell und riskant: ganz offen
+    const S = lauf ? this.sp.wert : GS.mode === 'fin' ? 0.7 : 0.3, k = Math.min(1, this.knall*1.6), reden = OPT.voice && 'speechSynthesis' in window && speechSynthesis.speaking && t - this.rede < 5000; this.S += (S - this.S)*(1 - Math.exp(-dt/(S > this.S ? 0.7 : 1.8)));
+    const x = Math.min(1, this.S/0.75), f = 750*Math.pow(18000/750, Math.pow(x, 0.8))*Math.pow(0.12, k); this.tp.frequency.setTargetAtTime(Math.max(300, f), c, treffer ? 0.02 : 0.08); this.pg.gain.setTargetAtTime((0.55 + 0.45*x)*(1 - 0.55*k)*(reden ? 0.5 : 1), c, treffer ? 0.02 : 0.1); },
   schalte(an) { OPT.music = this.on = an; $('oMusic').checked = an; store.set('musikAn', an); if (an) audioInit(); } };
 function env(g, t, a, d, peak, end = 0.0001) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(end, t + a + d); }
 // Impulsantwort je Umgebung: Wald = dicht, kurz, dunkel; Steppe = trocken mit späten Echos von Hügeln/Bergen; Schnee = Höhen geschluckt
