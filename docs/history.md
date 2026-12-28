@@ -717,3 +717,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - `MUS` in `index.html` spielt die Dateien, der Klang wird nicht mehr gerechnet. Tempo und Risiko öffnen einen Tiefpass (750 Hz bis 18 kHz) und heben die Lautstärke. Beim Aufprall taucht die Musik kurz ab, beim Ansagen wird sie leiser. Jede Prüfung beginnt mit dem nächsten Stück, am Ende eines Stücks blendet das nächste ein.
 - `musik_dsp.js` enthält nur noch den Spannungswert. thodd steht im Menü bei den Quellen.
 - Zum Start wird im Stück so vorgespult, dass der volle Beat mit dem Ende des Countdowns einsetzt (`MUS.voll`). Die fünf Stücke haben zusammen 24,5 Minuten und bei 112 kbit/s 20,6 MB.
+
+### Nachtrag: Kürzerer Pedalregler, Handbremse daneben, weitere Fahrersicht (2026-12-28)
+- Nutzer: Der gemeinsame Regler für Gas und Bremse ist zu lang, zwei Drittel reichen. Die Handbremse soll genauso hoch danebenstehen, damit der Daumen aus jeder Lage nur kurz nach links muss. Die Fahrersicht darf etwas weiter sein.
+- Regler `min(44vh, 200px)` statt `min(66vh, 300px)`, Handbremse gleich hoch. Der Daumen kann ohne Absetzen hinüberrutschen: Die Handbremse zieht, Gas oder Bremse halten den letzten Wert, zurück löst sie. Auch umgekehrt ansetzen geht, und ein zweiter Finger ebenso.
+- Fahrersicht: am Rechner 58 statt 52 Grad, am Handy quer rund 56 statt 48, hochkant 80 statt 72.
