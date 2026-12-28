@@ -283,6 +283,7 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
         <div class="regs"><label class="sw"><span>Beifahrer-Ansagen</span><input type="checkbox" id="oVoice" checked></label>
         <label class="reg"><span>Ansagelautstärke</span><output id="oVoLO"></output><input type="range" id="oVoL" min="0" max="100"></label></div>
         <div class="lbl">Stimme</div><div class="opts zwei" id="oVoW"></div>
+        <div class="lbl">Reihenfolge</div><div class="opts zwei" id="oVoF"></div>
         <div class="regs"><label class="sw"><span>Musik</span><input type="checkbox" id="oMusic" checked></label>
         <label class="reg"><span>Musiklautstärke</span><output id="oMusVO"></output><input type="range" id="oMusV" min="0" max="100"></label>
         <label class="reg"><span>Umgebung</span><output id="oUmgO"></output><input type="range" id="oUmg" min="0" max="100" value="70"></label></div>
@@ -1769,7 +1770,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('nachtrally:' +
 const EN = {
   // Menü
   'Laden …': 'Loading …', 'Prüfung': 'Stage', 'Wetter': 'Weather', 'Licht': 'Lights', 'Optionen': 'Options', 'Fahrzeug': 'Vehicle', 'Duell': 'Duel', 'Tageszeit': 'Time of day', 'Nebel': 'Fog', 'Mondlicht': 'Moonlight', 'Himmelslicht': 'Sky light',
-  'Scheinwerfer': 'Headlights', 'Lichtstrom je LED': 'Lumens per LED', 'Neigung': 'Tilt', 'LICHTTEST': 'LIGHT TEST', 'Lichttest': 'Light test', 'Fahren': 'Driving', 'Kopfbewegung': 'Head movement', 'Steuerung': 'Controls', 'Logarithmisch': 'Logarithmic', 'Ein Regler': 'One slider', 'Regler und Taste': 'Slider and button', 'Musiklautstärke': 'Music volume', 'Ansagelautstärke': 'Pace note volume', 'Stimme': 'Voice', 'Frau': 'Female', 'Mann': 'Male', 'Computerstimmen': 'Synthetic voices', 'LOS': 'GO', 'Arcade-Fahrverhalten': 'Arcade handling', 'Handschaltung': 'Manual gearbox', 'Bild': 'Picture', 'Lenkung': 'Steering', 'Empfindlichkeit': 'Sensitivity', 'Linear': 'Linear', 'Sanft': 'Soft', 'Quadratisch': 'Quadratic', 'Kubisch': 'Cubic', 'Gas und Bremse': 'Throttle and brake', 'Einzeln': 'Separate', 'Pedalkurve': 'Pedal curve', 'Kombiniert': 'Combined', 'Mitte = 0': 'Centre = 0', 'Bilder je Sekunde': 'Frames per second', 'Kamerastil': 'Camera style', 'Klar': 'Clear', 'Rallye': 'Rally', 'Bodycam': 'Bodycam', 'Kino': 'Cinema', 'Neigungssteuerung': 'Tilt steering', 'Wildwechsel': 'Wildlife',
+  'Scheinwerfer': 'Headlights', 'Lichtstrom je LED': 'Lumens per LED', 'Neigung': 'Tilt', 'LICHTTEST': 'LIGHT TEST', 'Lichttest': 'Light test', 'Fahren': 'Driving', 'Kopfbewegung': 'Head movement', 'Steuerung': 'Controls', 'Logarithmisch': 'Logarithmic', 'Ein Regler': 'One slider', 'Regler und Taste': 'Slider and button', 'Musiklautstärke': 'Music volume', 'Ansagelautstärke': 'Pace note volume', 'Stimme': 'Voice', 'Reihenfolge': 'Order', 'Links 6': 'Left 6', '6 links': '6 left', 'Frau': 'Female', 'Mann': 'Male', 'Computerstimmen': 'Synthetic voices', 'LOS': 'GO', 'Arcade-Fahrverhalten': 'Arcade handling', 'Handschaltung': 'Manual gearbox', 'Bild': 'Picture', 'Lenkung': 'Steering', 'Empfindlichkeit': 'Sensitivity', 'Linear': 'Linear', 'Sanft': 'Soft', 'Quadratisch': 'Quadratic', 'Kubisch': 'Cubic', 'Gas und Bremse': 'Throttle and brake', 'Einzeln': 'Separate', 'Pedalkurve': 'Pedal curve', 'Kombiniert': 'Combined', 'Mitte = 0': 'Centre = 0', 'Bilder je Sekunde': 'Frames per second', 'Kamerastil': 'Camera style', 'Klar': 'Clear', 'Rallye': 'Rally', 'Bodycam': 'Bodycam', 'Kino': 'Cinema', 'Neigungssteuerung': 'Tilt steering', 'Wildwechsel': 'Wildlife',
   'Schaden': 'Damage', 'Grafik': 'Graphics', 'Bildrate anzeigen': 'Show frame rate', 'Kameraabstand': 'Camera distance', 'Kamerafilter': 'Camera filter', 'Objektivwölbung': 'Lens distortion', 'Ton': 'Sound', 'Beifahrer-Ansagen': 'Co-driver calls', 'Musik': 'Music', 'Umgebung': 'Ambience', 'MOTORSOUND': 'ENGINE SOUND', 'Tastatur': 'Keyboard', 'Texturen bearbeitet': 'textures modified',
   'WEITER': 'RESUME', 'NEUSTART': 'RESTART', 'BILDRATE': 'FRAME RATE', 'Bildrate': 'Frame rate', 'Sprache': 'Language', 'Keine Bestzeit': 'No best time', 'Bestzeit': 'Best', 'Punkte': 'Score', 'fest': 'fixed', 'aus': 'off',
   // Auswahl
@@ -1798,7 +1799,7 @@ const EN = {
 let LANG = store.get('lang', null) ?? ((navigator.language || 'de').startsWith('de') ? 'de' : 'en');
 const FEHLT = new Set(), tx = s => { if (LANG !== 'en' || !s) return s; const e = EN[s]; if (e === undefined) FEHLT.add(s); return e ?? s; }, komma = s => LANG === 'en' ? String(s) : String(s).replace('.', ','), tausend = n => Math.round(n).toLocaleString(LANG === 'en' ? 'en-GB' : 'de-DE');
 // Ansagen des Beifahrers
-const ANSAGE = [[/^Achtung, /, 'Caution, '], [/^(Links|Rechts) Spitzkehre/, (_, s) => (s === 'Links' ? 'Left' : 'Right') + ' hairpin'], [/^Links/, 'Left'], [/^Rechts/, 'Right'], [' leicht', ' slight'], [' lang', ' long'], ['Schneewehe', 'snowdrift'], ['Baum', 'tree'], ['Steine', 'rocks'], ['Insel', 'island'], ['Mautstelle', 'toll booth'], ['Wasser', 'water'], ['Senke', 'Dip'], ['Kuppe', 'Crest'], ['Sprung', 'Jump'], [/ links$/, ' left'], [/ rechts$/, ' right']], ansage = s => LANG === 'en' ? ANSAGE.reduce((a, [x, y]) => a.replace(x, y), s) : s;
+const ANSAGE = [[/^(\d|Leicht|Spitzkehre) links/, '$1 left'], [/^(\d|Leicht|Spitzkehre) rechts/, '$1 right'], [/^Leicht/, 'Slight'], [/^Spitzkehre/, 'Hairpin'], [/^Achtung, /, 'Caution, '], [/^(Links|Rechts) Spitzkehre/, (_, s) => (s === 'Links' ? 'Left' : 'Right') + ' hairpin'], [/^Links/, 'Left'], [/^Rechts/, 'Right'], [' leicht', ' slight'], [' lang', ' long'], ['Schneewehe', 'snowdrift'], ['Baum', 'tree'], ['Steine', 'rocks'], ['Insel', 'island'], ['Mautstelle', 'toll booth'], ['Wasser', 'water'], ['Senke', 'Dip'], ['Kuppe', 'Crest'], ['Sprung', 'Jump'], [/ links$/, ' left'], [/ rechts$/, ' right']], ansage = s => LANG === 'en' ? ANSAGE.reduce((a, [x, y]) => a.replace(x, y), s) : s;
 // Feste Texte der Seite: einmal einsammeln, bei jedem Wechsel neu setzen
 const FEST = (() => { const L = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const s = n.nodeValue.trim(); if (s && EN[s] !== undefined && !/SCRIPT|STYLE/.test(n.parentNode.nodeName)) { const v = n.nodeValue; L.push(() => { n.nodeValue = v.replace(s, () => tx(s)); }); } } for (const e of document.querySelectorAll('[aria-label]')) { const s = e.getAttribute('aria-label'); if (EN[s] !== undefined) L.push(() => e.setAttribute('aria-label', tx(s))); } return L; })();
 function festeTexte() { document.documentElement.lang = LANG; FEST.forEach(f => f()); for (const b of $('spr').children) b.setAttribute('aria-pressed', String(b.dataset.l === LANG)); }
@@ -4080,7 +4081,8 @@ function audioInit() {
 // Tempo und Risiko öffnen einen Tiefpass und heben die Lautstärke. Jede Prüfung beginnt mit dem nächsten Stück, am Ende eines Stücks blendet das nächste ein
 const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), sp: null, hits: 0, nr: store.get('musikNr', 0), n: 5, daten: {}, jetzt: null, laedt: false, zahl: false, knall: 0, S: 0,
   async init(ctx) { try { this.sp = new ((await loadScript('musik_dsp.js', 'NR_MUSIK'))().Spannung)(); this.tp = ctx.createBiquadFilter(); this.tp.type = 'lowpass'; this.tp.Q.value = 0.5; this.tp.frequency.value = 900; this.pg = ctx.createGain(); this.pg.gain.value = 0; this.tp.connect(this.pg); this.pg.connect(AU.music);
-    this.pegel(); this.t = performance.now(); await this.spiele(this.nr, 0.8); setInterval(() => this.schritt(), 50); } catch (e) { console.info('Musik nicht geladen', e.message); } },
+    this.pegel(); this.t = performance.now(); // Im Menü läuft „Poolside“, das ruhigste Stück, gleich ab dem Beat: Die ersten 20 bis 30 s sind in jedem Stück fast unhörbar leise. Die erste Prüfung bekommt das Stück, das an der Reihe ist
+    const dran = this.nr; await this.spiele(1, 0.8, this.voll[1]); this.nr = (dran + this.n - 1) % this.n; store.set('musikNr', dran); this.hol(dran).catch(() => {}); setInterval(() => this.schritt(), 50); } catch (e) { console.info('Musik nicht geladen', e.message); } },
   // Ganze Datei holen: So klappt Vorspulen und Schleifen auch in der App, die keine Teilabrufe kennt
   hol(i) { return this.daten[i] ||= fetch(`musik/argent_${i + 1}.mp3`).then(r => { if (!r.ok) throw new Error('musik/argent_' + (i + 1) + '.mp3 fehlt'); return r.arrayBuffer(); }).then(b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }))).catch(e => { delete this.daten[i]; throw e; }); },
   // Hier setzt in jedem Stück der volle Beat ein. Zum Start wird so vorgespult, dass er mit dem Ende des Countdowns kommt
@@ -4099,7 +4101,7 @@ const MUS = { on: store.get('musikAn', true), laut: store.get('musikLaut', 70), 
     if (zahl && !this.zahl && !GS.paused) this.weiter(1.2, true); else if (J.el.ended || J.el.duration - J.el.currentTime < 4) this.weiter(J.el.ended ? 0.3 : 3.5); this.zahl = zahl || !!(GS.paused && this.zahl);
     if (treffer) this.knall = 1; this.knall = Math.max(0, this.knall - dt/1.4);
     // Ruhig: leiser und dumpf wie von weiter weg. Schnell und riskant: ganz offen
-    const S = lauf ? this.sp.wert : GS.mode === 'fin' ? 0.7 : 0.3, k = Math.min(1, this.knall*1.6), reden = VO.redet; this.S += (S - this.S)*(1 - Math.exp(-dt/(S > this.S ? 0.7 : 1.8)));
+    const S = lauf ? this.sp.wert : GS.mode === 'fin' ? 0.7 : 0.5, k = Math.min(1, this.knall*1.6), reden = VO.redet; this.S += (S - this.S)*(1 - Math.exp(-dt/(S > this.S ? 0.7 : 1.8)));
     const x = Math.min(1, this.S/0.75), f = 750*Math.pow(18000/750, Math.pow(x, 0.8))*Math.pow(0.12, k); this.tp.frequency.setTargetAtTime(Math.max(300, f), c, treffer ? 0.02 : 0.08); this.pg.gain.setTargetAtTime((0.55 + 0.45*x)*(1 - 0.55*k)*(reden ? 0.35 : 1), c, treffer ? 0.02 : reden ? 0.05 : 0.15); },
   schalte(an) { OPT.music = this.on = an; $('oMusic').checked = an; store.set('musikAn', an); if (an) audioInit(); } };
 function env(g, t, a, d, peak, end = 0.0001) { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(end, t + a + d); }
@@ -4133,17 +4135,31 @@ function crackle() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTim
   const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine'; const f0 = 55 + Math.random()*45; o.frequency.setValueAtTime(f0*1.8, t); o.frequency.exponentialRampToValueAtTime(f0, t + 0.06);
   env(og, t, 0.001, 0.09 + Math.random()*0.06, (big ? 1.1 : 0.7)*Math.min(1.3, vol*(0.7 + Math.random()*0.6))*1.1); o.connect(og); og.connect(AU.sfx); o.start(t); o.stop(t + 0.2); }
 function schnick() { if (!AU.ctx) return; const ctx = AU.ctx, t = ctx.currentTime; const n = ctx.createBufferSource(); n.buffer = AU.noiseBuf; const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3500; f.Q.value = 4; const g = ctx.createGain(); env(g, t, 0.001, 0.05, 0.6); n.connect(f); f.connect(g); g.connect(AU.sfx); n.start(t, Math.random()); n.stop(t + 0.08); blip(2400, 0.04, 0.1, 'triangle'); }
-// Beifahrer: fertig aufgenommene Ansagen je Sprache und Stimme (ansage/de_frau.mp3 usw., Schnittliste in ansage/ansage.json). Eine Sprachausgabe des Geräts gibt es in der App nicht
-const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'frau'), bis: 0, puffer: {}, liste: null, q: null,
-  async lade() { const k = LANG + '_' + this.wer; if (!AU.ctx) return null; if (!this.g) { const c = AU.ctx; this.g = c.createGain(); this.g.connect(AU.out); this.pegel(); }
-    if (!this.puffer[k]) { this.puffer = { [k]: (async () => { this.liste ||= await fetch('ansage/ansage.json').then(r => r.json()); return AU.ctx.decodeAudioData(await fetch(`ansage/${k}.mp3`).then(r => { if (!r.ok) throw new Error(k + ' fehlt'); return r.arrayBuffer(); })); })() }; this.puffer[k].catch(e => { console.info('Ansage nicht geladen', e.message); this.puffer = {}; }); }
-    return { b: await this.puffer[k], L: this.liste[k] }; },
-  // Mehrere Texte hintereinander; ein zweiter beginnt mit „dann“ („> “ in der Schnittliste). Eine neue Ansage bricht die alte ab
-  async sag(...T) { if (!OPT.voice || !AU.ctx) return; const nr = this.nr = (this.nr || 0) + 1; try { const d = await this.lade(); if (nr !== this.nr || !d) return; const c = AU.ctx; let t = c.currentTime + 0.02; for (const q of this.q || []) try { q.stop(); } catch {}
-      this.q = []; T.forEach((x, i) => { const e = d.L[(i ? '> ' : '') + x]; if (!e) return; const n = c.createBufferSource(); n.buffer = d.b; n.connect(this.g); n.start(t, e[0], e[1] + 0.05); this.q.push(n); t += e[1] + 0.03; }); this.bis = t; } catch {} },
+// Beifahrer: aufgenommene Ansagen je Sprache und Stimme (ansage/de_frau.json usw.: Schlüssel -> mehrere Fassungen als Ogg). Eine Sprachausgabe des Geräts gibt es in der App nicht
+// Schlüssel: Text der Ansage, davor „> “ für „dann ...“, „+ “ für „noch mal ...“; „! schnell“ und „! baum“ sind Zurufe
+const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'frau'), folge: store.get('ansageFolge', 'kurve'), bis: 0, puffer: {}, q: [], rest: {}, vor: '', vorT: 0, ruhe: 0, eng: 0,
+  // „Links 6“ oder „6 links“, auch in der Anzeige
+  stell(s) { if (this.folge !== 'zahl') return s; const m = /^(Links|Rechts) (\d|leicht|Spitzkehre)( lang)?$/.exec(s); return m ? (m[2] === 'leicht' ? 'Leicht' : m[2]) + ' ' + m[1].toLowerCase() + (m[3] || '') : s; },
+  async lade() { const k = LANG + '_' + this.wer; if (!AU.ctx) return null; if (!this.g) { this.g = AU.ctx.createGain(); this.g.connect(AU.out); this.pegel(); }
+    if (!this.puffer[k]) { this.rest = {}; this.puffer = { [k]: fetch(`ansage/${k}.json`).then(r => { if (!r.ok) throw new Error(k + ' fehlt'); return r.json(); }) }; this.puffer[k].catch(e => { console.info('Ansage nicht geladen', e.message); this.puffer = {}; }); }
+    return this.puffer[k]; },
+  // Reihum in zufälliger Folge, nie zweimal hintereinander dieselbe Aufnahme
+  waehle(k, n) { let R = this.rest[k]; if (!R?.length) { const alt = R?.alt; R = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i + 1)); [R[i], R[j]] = [R[j], R[i]]; } if (n > 1 && R[n - 1] === alt) R.unshift(R.pop()); this.rest[k] = R; } const i = R.pop(); R.alt = i; return i; },
+  // Mehrere Ansagen hintereinander. Eine neue bricht die alte ab
+  async sag(...T) { if (!OPT.voice || !AU.ctx || !T.length) return; const nr = this.nr = (this.nr || 0) + 1, c = AU.ctx; try { const L = await this.lade(); if (nr !== this.nr || !L) return;
+      const K = T.map(x => { const dann = x.startsWith('> '), t = this.stell(dann ? x.slice(2) : x), nochmal = t === this.vor && c.currentTime - this.vorT < 14; this.vor = t; this.vorT = c.currentTime; return [(nochmal ? '+ ' : dann ? '> ' : '') + t, t].find(k => L[k]); }).filter(Boolean); this.zuletzt = K;
+      const B = await Promise.all(K.map(k => { const b = atob(L[k][this.waehle(k, L[k].length)]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return c.decodeAudioData(u.buffer); })); if (nr !== this.nr) return;
+      let t = c.currentTime + 0.02; for (const q of this.q) try { q.stop(); } catch {} this.q = [];
+      // Jedes Mal eine Spur höher oder tiefer, schneller oder langsamer
+      for (const b of B) { const n = c.createBufferSource(), v = 0.97 + Math.random()*0.065; n.buffer = b; n.playbackRate.value = v; n.connect(this.g); n.start(t); this.q.push(n); t += b.duration/v + 0.04; } this.bis = t; } catch (e) { console.info('Ansage', e.message); } },
   get redet() { return !!AU.ctx && AU.ctx.currentTime < this.bis; },
+  // Zurufe: viel zu schnell für die nächste Kurve oder ein Baum genau vor dem Auto. Selten, und nie, wenn gerade eine Ansage läuft oder gleich kommt
+  zuruf(dt) { this.ruhe -= dt; if (!OPT.voice || !AU.ctx || GS.mode !== 'run' || GS.paused || V.air || V.u < 9) { this.eng = 0; return; } const tr = TK.tr, v = V.u, n = tr.notes[GS.noteIdx]; if (this.ruhe > 0 || this.redet || (n && GS.lastNote !== GS.noteIdx && n.s - V.s < Math.max(70, v*3.2) + v*1.2)) { this.eng = 0; return; }
+    const baum = this.baum(v), eng = baum || this.zuSchnell(tr, v); this.eng = eng ? this.eng + dt : 0; if (this.eng < (baum ? 0.05 : 0.2)) return; this.eng = 0; this.ruhe = 11 + Math.random()*9; this.sag(baum ? '! baum' : '! schnell'); },
+  zuSchnell(tr, v) { const si = V.si || 0, mu = 0.95*GRIP*(V.belF ?? 1)*G; for (let i = si + 12; i < Math.min(tr.N - 4, si + v*3); i += 4) { const k = Math.abs(tr.K[i - 2] + tr.K[i] + tr.K[i + 2])/3/(tr.DS || 1); if (k > 0.012 && v > 1.16*Math.sqrt(mu/k + 2*7.5*(i - si)*(tr.DS || 1))) return true; } return false; },
+  baum(v) { if (!LEB?.K || Math.abs(V.lat) < TK.tr.W/2) return false; const sp = Math.sin(V.psi), cp = -Math.cos(V.psi); for (let d = 6; d < Math.min(32, v*1.5); d += 4) { const x = V.x + sp*d, z = V.z + cp*d, a = Math.floor(x/5), b = Math.floor(z/5); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of LEB.K.get((a + i)*4096 + b + j) || []) if (o[3] > 3*o[2] && Math.hypot(o[0] - x, o[1] - z) < o[2] + 1.6) return true; } return false; },
   pegel() { if (this.g) this.g.gain.setTargetAtTime(2.2*Math.pow(this.laut/100, 1.5), AU.ctx.currentTime, 0.02); },
-  probe() { audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); this.sag('Links 3', 'Kuppe'); } };
+  probe() { audioInit(); if (AU.ctx.state === 'suspended') AU.ctx.resume(); this.sag('Links ' + (1 + Math.floor(Math.random()*6)), '> ' + aus(['Kuppe', 'Sprung!', 'Rechts 2'])); } };
 setInterval(() => { if (AU.sfx && VO.duck !== VO.redet) { VO.duck = VO.redet; AU.sfx.gain.setTargetAtTime(VO.duck ? 0.40 : 0.62, AU.ctx.currentTime, VO.duck ? 0.05 : 0.25); } }, 50);
 const say = (...T) => VO.sag(...T);
 
@@ -4526,8 +4542,8 @@ function notes() {
   const tr = TK.tr, look = Math.max(OPT.veh === 'bike' ? 35 : 70, Math.hypot(V.u, V.v)*3.2); let n = tr.notes[GS.noteIdx];
   while (n && n.s < V.s - 5) { GS.noteIdx++; n = tr.notes[GS.noteIdx]; }
   const el = $('note');
-  if (n && n.s - V.s < look) { if (GS.lastNote !== GS.noteIdx) { GS.lastNote = GS.noteIdx; const n2 = tr.notes[GS.noteIdx + 1]; say(...(n2 && n2.s - n.s < 40 ? [n.txt, n2.txt] : [n.txt])); }
-    const ic = n.dir < 0 ? ARW.L : n.dir > 0 ? ARW.R : ARW[n.g] || ARW.A; const w = Math.max(0, n.s - V.s); if (el.nr !== GS.noteIdx || !el.lastChild) { el.nr = GS.noteIdx; el.innerHTML = `${ic}<span>${ansage(n.txt)}</span><span class="d"></span><i></i>`; el.style.setProperty('--von', n.dir < 0 ? '-70px' : n.dir > 0 ? '70px' : '0px'); el.weit = w; stoss(el); } el.children[2].textContent = Math.round(w) + ' m'; el.children[3].style.transform = `scaleX(${clamp(w/Math.max(1, el.weit), 0, 1).toFixed(3)})`; el.style.opacity = 1; }
+  if (n && n.s - V.s < look) { if (GS.lastNote !== GS.noteIdx) { GS.lastNote = GS.noteIdx; const i = GS.noteIdx, n2 = tr.notes[i + 1], L = []; if (i === 0) VO.gesagt = -1; if (VO.gesagt !== i) L.push(n.txt); if (n2 && n2.s - n.s < 40) { L.push('> ' + n2.txt); VO.gesagt = i + 1; } say(...L); }
+    const ic = n.dir < 0 ? ARW.L : n.dir > 0 ? ARW.R : ARW[n.g] || ARW.A; const w = Math.max(0, n.s - V.s); if (el.nr !== GS.noteIdx || !el.lastChild) { el.nr = GS.noteIdx; el.innerHTML = `${ic}<span>${ansage(VO.stell(n.txt))}</span><span class="d"></span><i></i>`; el.style.setProperty('--von', n.dir < 0 ? '-70px' : n.dir > 0 ? '70px' : '0px'); el.weit = w; stoss(el); } el.children[2].textContent = Math.round(w) + ' m'; el.children[3].style.transform = `scaleX(${clamp(w/Math.max(1, el.weit), 0, 1).toFixed(3)})`; el.style.opacity = 1; }
   else { el.style.opacity = 0; el.nr = -1; }
 }
 // Minikarte
@@ -5431,7 +5447,7 @@ function frame(now) {
     if (!GS.lastRec || GS.t - GS.lastRec >= 0.1) { GS.lastRec = GS.t; GS.ghostRec.push(+V.x.toFixed(2), +V.y.toFixed(2), +V.z.toFixed(2), +V.psi.toFixed(3)); }
     if (GS.ghost.length && !RV.an) { const f = GS.t/0.1, i = Math.floor(f)*4, a = f - Math.floor(f); const G0 = GS.ghost;
       if (i + 7 < G0.length) { ghost.visible = true; ghost.position.set(lerp(G0[i], G0[i + 4], a), lerp(G0[i + 1], G0[i + 5], a) + (OPT.veh === 'bike' ? 0.8 : 0.6), lerp(G0[i + 2], G0[i + 6], a)); ghost.rotation.set(0, -lerp(G0[i + 3], G0[i + 7], a), 0); GS.gpos = [ghost.position.x, ghost.position.z]; } else ghost.visible = false; }
-    notes();
+    notes(); VO.zuruf(dt);
   }
   // Fahrzeug-Darstellung
   const o = car.obj, tr = TK.tr; o.position.set(V.x, V.y + 0.03*clamp((tr.W/2 + 0.6 - Math.abs(V.lat))/0.5, 0, 1), V.z);   // Die gezeichnete Decke liegt 2,5 cm über der gerechneten Straße. Ohne das steckten die Reifen darin
@@ -5624,7 +5640,7 @@ function showMenu() {
   opts('oGegner', [['pass', { name: 'WP 7 & 9' }], ['alle', { name: 'Alle' }], ['aus', { name: 'Aus' }]], OPT.gegner, k => { OPT.gegner = k; store.set('gegner', k); showMenu(); });
   opts('oSchaden', Object.entries(SCHADEN), OPT.schaden, k => { OPT.schaden = k; store.set('schaden', k); showMenu(); });
   const wahl = (id, L, k, dann) => opts(id, L.map(([v, name, sub]) => [v, { name, sub }]), OPT[k], v => { OPT[k] = v; store.set(k, v); dann?.(v); showMenu(); }), KURVE = [[1, 'Linear'], [2, 'Quadratisch'], [3, 'Kubisch'], [9, 'Logarithmisch']];
-  wahl('oLenk', [KURVE[0], [0, 'Sanft'], ...KURVE.slice(1)], 'lenk'); wahl('oPedal', [['eins', 'Kombiniert', 'Ein Regler'], ['zwei', 'Einzeln', 'Regler und Taste']], 'pedal'); wahl('oPedK', KURVE, 'pedK'); opts('oVoW', [['frau', { name: 'Frau' }], ['mann', { name: 'Mann' }]], VO.wer, v => { VO.wer = v; store.set('ansageWer', v); showMenu(); VO.probe(); }); PEDBILD.forEach((v, i) => $('oPedal').children[i].insertAdjacentHTML('beforeend', v)); KB.gas?.zeige(OPT.pedK, OPT.pedal === 'eins'); KB.lenk?.zeige(OPT.lenk, true); wahl('oTakt', [[30, '30'], [60, '60'], [120, '120']], 'takt', v => { OPT.hz120 = v === 120; DYN.ruhig = false; });
+  wahl('oLenk', [KURVE[0], [0, 'Sanft'], ...KURVE.slice(1)], 'lenk'); wahl('oPedal', [['eins', 'Kombiniert', 'Ein Regler'], ['zwei', 'Einzeln', 'Regler und Taste']], 'pedal'); wahl('oPedK', KURVE, 'pedK'); opts('oVoF', [['kurve', { name: 'Links 6' }], ['zahl', { name: '6 links' }]], VO.folge, v => { VO.folge = v; store.set('ansageFolge', v); showMenu(); VO.probe(); }); opts('oVoW', [['frau', { name: 'Frau' }], ['mann', { name: 'Mann' }]], VO.wer, v => { VO.wer = v; store.set('ansageWer', v); showMenu(); VO.probe(); }); PEDBILD.forEach((v, i) => $('oPedal').children[i].insertAdjacentHTML('beforeend', v)); KB.gas?.zeige(OPT.pedK, OPT.pedal === 'eins'); KB.lenk?.zeige(OPT.lenk, true); wahl('oTakt', [[30, '30'], [60, '60'], [120, '120']], 'takt', v => { OPT.hz120 = v === 120; DYN.ruhig = false; });
   $('oWeg').value = OPT.weg; $('oWegO').textContent = OPT.weg + ' %'; document.body.classList.toggle('einzug', OPT.pedal === 'eins');
   opts('oStil', STILE.map(s => [s[0], { name: s[0] }]), STILE.find(s => s[1] === OPT.film && s[2] === OPT.woelb && !!s[3] === OPT.kino)?.[0], k => { const s = STILE.find(s => s[0] === k); OPT.kino = !!s[3]; store.set('kino', OPT.kino); for (const [id, v] of [['oFilm', s[1]], ['oWoelb', s[2]]]) { $(id).value = v; $(id).dispatchEvent(new Event('input')); } showMenu(); });
   [...$('oTrack').children].forEach((b, i) => { const v = tl[i].daten && streckenBild(tl[i].id); if (v) b.insertAdjacentHTML('beforeend', v); });
@@ -5659,8 +5675,8 @@ $('again').onclick = () => LADE.los(startStage); $('finWdh').onclick = () => WH.
 $('oMusic').checked = MUS.on; $('oMusic').onchange = e => MUS.schalte(e.target.checked);
 $('oVoice').checked = OPT.voice = store.get('ansageAn', true); $('oVoice').onchange = e => { OPT.voice = e.target.checked; store.set('ansageAn', OPT.voice); if (OPT.voice) VO.probe(); }; $('oVoL').value = VO.laut; $('oVoLO').textContent = VO.laut + ' %'; $('oVoL').oninput = e => { VO.laut = +e.target.value; $('oVoLO').textContent = VO.laut + ' %'; store.set('ansageLaut', VO.laut); VO.pegel(); }; $('oVoL').onchange = () => VO.probe();
 $('oMusV').value = MUS.laut; $('oMusVO').textContent = MUS.laut + ' %'; $('oMusV').oninput = e => { MUS.laut = +e.target.value; $('oMusVO').textContent = MUS.laut + ' %'; store.set('musikLaut', MUS.laut); MUS.pegel(); };
-// Browser erlauben Ton erst nach dem ersten Tippen. Im Hintergrund bleibt alles stumm
-addEventListener('click', () => { if (MUS.on && !AU.ctx) audioInit(); }, { once: true });
+// Browser erlauben Ton erst nach dem ersten Tippen, die App sofort (siehe Ende des Skripts). Im Hintergrund bleibt alles stumm
+for (const e of ['pointerup', 'click', 'keydown']) addEventListener(e, () => { if (MUS.on && !AU.ctx) audioInit(); if (AU.ctx?.state === 'suspended' && !document.hidden) AU.ctx.resume(); });
 document.addEventListener('visibilitychange', () => { if (AU.ctx) document.hidden ? AU.ctx.suspend() : AU.ctx.resume(); });
 $('oMist').oninput = e => { OPT.mist = +e.target.value; store.set('mist2', OPT.mist); $('oMistO').textContent = OPT.mist + ' %'; applyConditions(); };
 const fluxText = () => tausend(OPT.flux) + ' lm'; $('oFlux').oninput = e => { OPT.flux = +e.target.value; store.set('flux', OPT.flux); $('oFluxO').textContent = fluxText(); };
@@ -5717,7 +5733,7 @@ sndLabels(); setInterval(sndMeters, 60);
 function loadScript(src, key) { return window[key] ? Promise.resolve(window[key]) : new Promise((res, rej) => { const e = document.createElement('script'); e.src = src; e.onload = () => res(window[key]); e.onerror = () => rej(new Error(src + ' nicht geladen')); document.head.appendChild(e); }); }
 const data = await loadScript('lamps.js', 'NACHTRALLY_LAMPS').catch(() => fetch('lamps.json').then(r => r.json())); for (const d of data.lamps) LAMPS[d.id] = new Lamp(d);
 await ladeSzene().catch(e => console.warn('Szenen nicht geladen, es bleiben die erzeugten Strecken', e)); stelleGrafik();
-await PF.fuer(); $('load').remove(); $('oArc').checked = OPT.arcade; DYN.init(); sprache(LANG);
+await PF.fuer(); $('load').remove(); $('oArc').checked = OPT.arcade; DYN.init(); sprache(LANG); if (window.NachtrallyApp && MUS.on) audioInit();
 VD.lade().catch(e => console.warn('Verdeckungsdaten nicht geladen, es wird alles gezeichnet', e));
 loadScript('klang_bundle.js', 'NACHTRALLY_KLANG').then(() => { if (car.obj && OPT.veh === 'car') { besatzung(car.obj, isTrabi()); car.obj.userData.weg = undefined; } }).catch(e => console.warn('Umgebungsgeräusche und Besatzung nicht geladen', e));   // darf später kommen, das Menü wartet nicht darauf
 // Hintergrund im Menü: Strecke schon aufbauen, damit es nicht schwarz ist

@@ -2,8 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="de.nachtrally.spiel">
   <!-- Kein Internet-Recht: Alles liegt in der App, sie kann nichts senden -->
   <uses-permission android:name="android.permission.VIBRATE"/>
-  <!-- Die Musik steckt in einem eigenen Paket (musik/), damit die Spieldatei klein bleibt -->
-  <queries><package android:name="de.nachtrally.musik"/></queries>
   <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
   <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
   <application android:label="Nachtrally" android:icon="@mipmap/ic_app" android:theme="@style/Spiel" android:allowBackup="true"

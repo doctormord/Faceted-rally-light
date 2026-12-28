@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -28,7 +27,6 @@ import java.io.OutputStream;
 /** Zeigt das Spiel aus den mitgelieferten Dateien im Vollbild. Die App hat kein Internet-Recht. */
 public class Spiel extends Activity {
   // Reservierte Adresse: Die Seite gilt als sicher (Module, Neigungssensor, Speicher), geladen wird aber nur aus der App
-  private static final String MUSIK = "de.nachtrally.musik";
   private static final String HOST = "appassets.androidplatform.net";
   private WebView web;
 
@@ -71,15 +69,7 @@ public class Spiel extends Activity {
     String p = u.getPath() == null ? "" : u.getPath().substring(1);
     if (p.isEmpty()) p = "index.html";
     String art = p.endsWith(".html") ? "text/html" : p.endsWith(".js") ? "text/javascript" : p.endsWith(".json") ? "application/json" : "application/octet-stream";
-    try { return new WebResourceResponse(art, "utf-8", getAssets().open("spiel/" + p)); } catch (IOException e) { return p.startsWith("musik/") ? musik(p, art) : leer(); }
-  }
-
-  /** Musik aus dem Zusatzpaket, falls es installiert ist und denselben Schlüssel trägt. */
-  private WebResourceResponse musik(String p, String art) {
-    try {
-      if (getPackageManager().checkSignatures(getPackageName(), MUSIK) != PackageManager.SIGNATURE_MATCH) return leer();
-      return new WebResourceResponse(art, "utf-8", createPackageContext(MUSIK, 0).getAssets().open(p));
-    } catch (Exception e) { return leer(); }
+    try { return new WebResourceResponse(art, "utf-8", getAssets().open("spiel/" + p)); } catch (IOException e) { return leer(); }
   }
 
   private static WebResourceResponse leer() {

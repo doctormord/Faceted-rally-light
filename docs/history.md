@@ -735,3 +735,12 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 
 - Mit Musik war die App 45,6 MB groß und ließ sich auf dem Handy nicht mehr herunterladen. Jetzt sind es zwei Dateien: das Spiel mit den Ansagen (21,5 MB) und „Nachtrally Musik“ (20,6 MB, `android/musik.sh`). Das Musikpaket hat kein eigenes Programm, das Spiel liest es, wenn beide denselben Schlüssel tragen. Bei Updates genügt die Spieldatei.
 - `android/packen.py` packt die Szene für die App verlustfrei dichter: 64-KB-Stücke, nach Stellen sortiert, als Differenz abgelegt. 12,8 MB werden 8,8 MB, das Zurückrechnen (`entfiltern`) dauert am Rechner rund 50 ms.
+
+### Nachtrag: Beifahrer mit Abwechslung, Musik im Menü, wieder eine Datei (2026-12-28)
+
+- Nutzer: Gleiche Ansagen klingen wie eine Wiederholung, er wünscht Zurufe („Achtung“, „Vorsicht, langsam“, „Achtung Baum“) und die Wahl zwischen „Links 6“ und „6 links“. Im Startmenü fehlte Musik. Große APKs lassen sich über die Bibliothek laden, die Aufteilung in zwei Dateien ist deshalb wieder zurückgenommen.
+- Je Stimme und Sprache gibt es jetzt knapp 400 Fassungen statt 80 Aufnahmen. Jede Ansage kommt reihum in zufälliger Folge, nie zweimal hintereinander dieselbe Aufnahme, jedes Mal minimal höher oder tiefer. Kommt dieselbe Ansage innerhalb von 14 s noch einmal, heißt es „Noch ein Sprung!“ oder „Noch mal links drei!“.
+- Fehler dabei behoben: Eine Kurve, die schon mit „dann“ angehängt war, wurde kurz danach ein zweites Mal angesagt.
+- Zurufe (`VO.zuruf`): bei deutlich zu hohem Tempo vor einer Kurve (Tempo über dem 1,16-Fachen dessen, was sich noch herunterbremsen lässt) und neben der Straße mit einem Baum genau vor dem Auto. Höchstens alle 11 bis 20 s, nie während oder kurz vor einer Kurvenansage.
+- Dateien: `ansage/<sprache>_<stimme>.json`, jede Fassung als kleines Ogg Opus, entpackt wird nur, was gerade gesprochen wird. Eine Spracherkennung hat alle Fassungen gegengehört, schlecht verstandene fallen weg.
+- Musik im Menü: Die ersten 20 bis 30 s aller fünf Stücke liegen bei −30 dB, dazu kam der Tiefpass. Im Menü läuft jetzt „Poolside“ ab dem Beat. Die App startet den Ton sofort, der Browser erst nach dem ersten Tippen.
