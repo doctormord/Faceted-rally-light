@@ -749,3 +749,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 
 - Nutzer: nichts Aufgesetztes, keine Erklärungen, ernst bleiben. Alle Ansagen sind deshalb auf den nackten Hinweis gekürzt („Links drei“, „dann rechts vier“, „über Kuppe“, „Achtung, Baum links“, „Langsam“). „Noch ein Sprung“, „Festhalten“, „Nicht so schnell“, „Und los“ und Ähnliches sind weg. Abwechslung kommt nur noch aus mehreren ruhig gesprochenen Aufnahmen desselben Wortlauts. Die ganze Liste steht in `src/ansage_texte.py`.
 - Spieltexte: „Kehrenhatz“ heißt „Kehren“, „Gipfelsturm“ heißt „Gipfelstraße“, dazu keine Emojis im Motorsound und kürzere Hinweise.
+
+### Nachtrag: Hinweise verketten, Wild ansagen, Fehler bei der Aussprache (2026-12-28)
+
+- Nutzer: Die deutschen Ansagen klingen, als läse sie ein Engländer. Ursache: `GenerationConfig.extra` gibt in Python eine Kopie zurück, `extra['lang'] = 'de'` ging deshalb verloren und alles lief mit der Voreinstellung Englisch. Richtig ist `extra = {'lang': 'de'}`. Die deutschen Aufnahmen werden mit neuer Stimme ersetzt.
+- Nutzer: Nach einem Sprung muss man wissen, was folgt; auf WP 4 fliegt er nach dem zweiten Sprung immer ab. Ursache: Eine Ansage kam erst, wenn der vorige Hinweis vorbei war, die Linkskurve 72 m hinter der Kuppe also beim Abheben. Jetzt läuft das Vorlesen der Anzeige voraus (`VO.hinweis`, `VO.kette`): „Sprung, folgt Sprung, folgt links sechs“ kommt vor dem ersten Sprung. „in“ schließt direkt an (bis 35 m), „folgt“ steht bei etwas Abstand (bis 70 m, nach Sprung, Kuppe und Senke bis 150 m), englisch beides „into“.
+- Nachgerechnet mit schneller Fahrt auf allen neun Strecken: Kein Hinweis fehlt. Jede Kurve bis 160 m hinter einem Sprung oder einer Kuppe ist 1,3 bis 3,5 s vor dem Absprung fertig angesagt (fünf Stellen auf WP 2, 4 und 7).
+- „Achtung, Wild“ kommt gut drei Sekunden vor einem Reh, das gleich die Straße kreuzt. Kurvenansagen haben Vorrang.
