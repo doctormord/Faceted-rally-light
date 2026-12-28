@@ -12,7 +12,7 @@
 
    Musik(abtastrate): .setze({ modus, spannung, leise }) jederzeit, .treffer() beim Aufprall, .rechne(L, R, n) füllt n Werte
      modus    'menue' | 'fahrt' | 'ziel' | 'still'
-     spannung 0..1 wählt die Schichten: Flächen und Glocken, Tiefbass, Schlagzeug, Arpeggio, Melodie. Neue Schichten setzen immer auf der Eins ein
+     spannung 0..1 wählt die Schichten: Flächen und Glocken, Tiefbass, Schlagzeug, Arpeggio, tiefe Bläser. Ab der vierten Schicht wechselt die Harmonie ins Dunkle. Neue Schichten setzen immer auf der Eins ein
      leise    0..1, senkt die Musik ab, solange der Beifahrer spricht */
 globalThis.NR_MUSIK = function () {
   const k01 = x => x < 0 ? 0 : x > 1 ? 1 : x, hz = n => 440*Math.pow(2, (n - 69)/12);
@@ -31,12 +31,15 @@ globalThis.NR_MUSIK = function () {
   const BPM = 126;
   const AKK = { a: [33, 57, 60, 64, 67], F: [29, 57, 60, 65, 67], C: [36, 55, 60, 64, 67], G: [31, 55, 59, 62, 67], e: [28, 55, 59, 64, 66], d: [26, 57, 60, 62, 65], E: [28, 56, 59, 64, 68], A: [33, 57, 61, 64, 71] };
   const FORM = [['a', 'F', 'C', 'G', 'a', 'F', 'C', 'G'], ['a', 'F', 'C', 'G', 'a', 'F', 'C', 'e'], ['F', 'G', 'a', 'a', 'F', 'G', 'e', 'e'], ['d', 'F', 'a', 'a', 'd', 'F', 'E', 'E']], MENUE = ['a', 'a', 'F', 'F', 'C', 'C', 'e', 'e'];
-  // Melodie: [Schritt, Ton, Länge] je Takt, Teil 0 und 1 der Form
-  const MEL = [
-    [[[0, 76, 5], [6, 74, 2], [8, 72, 4], [12, 74, 4]], [[0, 72, 5], [6, 69, 8]], [[0, 67, 4], [4, 72, 4], [8, 76, 4], [12, 79, 4]], [[0, 74, 8], [8, 71, 4], [12, 74, 4]], [[0, 76, 5], [6, 74, 2], [8, 72, 4], [12, 74, 4]], [[0, 77, 5], [6, 76, 2], [8, 72, 8]], [[0, 79, 6], [6, 76, 4], [10, 74, 2], [12, 72, 4]], [[0, 74, 14]]],
-    [[[0, 81, 5], [6, 79, 2], [8, 76, 4], [12, 74, 2], [14, 76, 2]], [[0, 77, 5], [6, 76, 2], [8, 72, 6]], [[0, 79, 5], [6, 76, 2], [8, 74, 4], [12, 72, 4]], [[0, 74, 4], [4, 76, 4], [8, 79, 8]], [[0, 81, 5], [6, 79, 2], [8, 76, 4], [12, 79, 4]], [[0, 81, 5], [6, 84, 8]], [[0, 83, 4], [4, 79, 4], [8, 76, 8]], [[0, 78, 4], [4, 76, 4], [8, 71, 8]]],
-    [[[0, 81, 6], [6, 79, 2], [8, 77, 8]], [[0, 83, 6], [6, 81, 2], [8, 79, 8]], [[0, 84, 10], [12, 83, 2], [14, 81, 2]], [[0, 76, 14]], [[0, 81, 6], [6, 79, 2], [8, 77, 8]], [[0, 83, 6], [6, 84, 2], [8, 86, 8]], [[0, 88, 14]], [[0, 83, 6], [8, 79, 8]]],
-    [[[0, 74, 4], [4, 77, 4], [8, 81, 8]], [[0, 79, 4], [4, 77, 4], [8, 72, 8]], [[0, 76, 14]], [[4, 72, 4], [8, 76, 4], [12, 81, 4]], [[0, 86, 8], [8, 81, 8]], [[0, 84, 8], [8, 81, 8]], [[0, 80, 14]], [[0, 83, 8], [8, 88, 8]]]];
+  // Bei hoher Spannung: dunklere Folge ohne die hellen Durakkorde, dazu statt einer Melodie lange, tiefe Bläsertöne mit Halbtonschritten. [Schritt, Ton, Länge] je Takt
+  const DUNKEL = [['a', 'a', 'F', 'F', 'a', 'a', 'd', 'E'], ['a', 'a', 'F', 'F', 'd', 'F', 'E', 'E'], ['F', 'F', 'a', 'a', 'F', 'F', 'd', 'E'], ['d', 'd', 'a', 'a', 'F', 'F', 'E', 'E']];
+  const HORN = [
+    [[[0, 57, 14]], [[8, 60, 3], [12, 59, 4]], [[0, 60, 14]], [[8, 57, 8]], [[0, 64, 14]], [[8, 65, 3], [12, 64, 4]], [[0, 62, 10], [12, 60, 4]], [[0, 59, 7], [8, 56, 8]]],
+    [[[0, 57, 14]], [[0, 52, 14]], [[0, 53, 14]], [[8, 57, 8]], [[0, 62, 14]], [[0, 60, 7], [8, 57, 8]], [[0, 59, 14]], [[0, 56, 14]]],
+    [[], [], [], [[8, 57, 8]], [], [[8, 60, 8]], [[0, 62, 14]], [[0, 64, 14]]],
+    [[[0, 62, 14]], [[8, 65, 8]], [[0, 64, 14]], [[8, 60, 8]], [[0, 65, 14]], [[8, 69, 8]], [[0, 68, 14]], [[0, 64, 14]]]];
+  // Treibende Figur der oberen Schichten: tief und gedämpft. Halbtöne über dem Grundton, 99 = Pause
+  const TRIEB = [[0, 0, 12, 0, 0, 7, 0, 12, 0, 0, 12, 0, 10, 0, 7, 0], [0, 99, 0, 12, 99, 0, 7, 0, 0, 99, 0, 12, 99, 0, 10, 7]];
   const ARP = [[0, 1, 2, 3, 2, 1, 2, 3, 0, 1, 2, 3, 2, 3, 1, 2], [3, 1, 0, 1, 3, 1, 2, 1, 3, 1, 0, 1, 2, 3, 2, 1], [0, 2, 1, 3, 0, 2, 1, 3, 1, 2, 3, 2, 1, 3, 2, 1], [0, 0, 2, 1, 3, 3, 2, 1, 0, 0, 2, 1, 3, 2, 3, 2]];
 
   // ---- Bausteine ----
@@ -75,13 +78,14 @@ globalThis.NR_MUSIK = function () {
     schlag() {
       const s = this.st, P = this.p;
       if (P.modus !== this.modus) { const alt = this.modus; this.modus = P.modus; if (P.modus === 'fahrt') { if (alt !== 'pause') this.takt = 0; this.stufe = 0; this.st = 0; this.neu = true; } if (P.modus === 'ziel') { this.st = 0; this.takt = 0; this.kick.a = this.kick.v = 1; this.kick.t = 0; this.crash.a = 1; } if (P.modus !== 'fahrt') this.stufe = 0; return this.schlag(); }
-      const m = this.modus, ta = this.takt, teil = (ta >> 3) & 3, bar = ta & 7, name = m === 'ziel' ? (ta < 1 ? 'F' : ta < 2 ? 'G' : 'A') : m === 'fahrt' ? FORM[teil][bar] : MENUE[bar], A = AKK[name];
+      const m = this.modus, ta = this.takt, teil = (ta >> 3) & 3, bar = ta & 7; let name = m === 'ziel' ? (ta < 1 ? 'F' : ta < 2 ? 'G' : 'A') : m === 'fahrt' ? (this.stufe > 2 ? DUNKEL : FORM)[teil][bar] : MENUE[bar], A = AKK[name];
       if (s === 0) { // auf der Eins: Harmonie, dann Schichten; eine Stufe hinauf, hinunter erst mit Abstand
         const X = P.spannung, G = [0.16, 0.34, 0.52, 0.70]; let zi = 0; while (zi < 4 && X > G[zi] - (this.stufe > zi ? 0.09 : 0)) zi++;
         const alt = this.stufe; if (m === 'fahrt') { this.stufe = zi > alt ? alt + 1 : zi < alt && !(ta & 1) ? alt - 1 : alt; if (this.stufe > alt && this.stufe >= 2) this.crash.a = 0.5 + 0.12*this.stufe; } else this.stufe = 0;
+        if (m === 'fahrt') A = AKK[name = (this.stufe > 2 ? DUNKEL : FORM)[teil][bar]];
         this.riser = m === 'fahrt' && (zi > this.stufe || bar === 7 && this.stufe >= 2) ? 1 : 0; this.rl = 0;
         this.pad.forEach((v, i) => { v.z = hz(A[i + 1]); }); const f = this.stufe, Z = this.zg;
-        Z.pad = m === 'still' ? 0 : m === 'ziel' ? (ta < 4 ? 0.9 : 0.55) : m === 'menue' ? 1.3 : [1.35, 1.0, 0.7, 0.58, 0.55][f]; Z.bass = m === 'fahrt' ? [0.55, 0.8, 0.9, 1, 1][f] : m === 'ziel' && ta < 4 ? 0.8 : m === 'menue' ? 0.5 : 0; Z.dr = m === 'fahrt' ? [0, 0.55, 0.9, 1, 1.08][f] : 0; Z.hat = m === 'fahrt' ? [0, 0.35, 0.6, 0.85, 1][f] : 0; Z.arp = m === 'fahrt' ? [0, 0.45, 0.7, 0.9, 0.85][f] : m === 'menue' ? 0.3 : 0; Z.lead = m === 'fahrt' && f === 4 ? 1 : 0; }
+        Z.pad = m === 'still' ? 0 : m === 'ziel' ? (ta < 4 ? 0.9 : 0.55) : m === 'menue' ? 1.3 : [1.35, 1.0, 0.7, 0.58, 0.55][f]; Z.bass = m === 'fahrt' ? [0.55, 0.8, 0.9, 1, 1][f] : m === 'ziel' && ta < 4 ? 0.8 : m === 'menue' ? 0.5 : 0; Z.dr = m === 'fahrt' ? [0, 0.55, 0.9, 1, 1.08][f] : 0; Z.hat = m === 'fahrt' ? [0, 0.35, 0.6, 0.85, 1][f] : 0; Z.arp = m === 'fahrt' ? [0, 0.45, 0.7, 0.8, 0.8][f] : m === 'menue' ? 0.3 : 0; Z.lead = m === 'fahrt' && f > 2 ? (f > 3 ? 1 : 0.55) : 0; }
       const f = this.stufe, B = this.bass, mensch = x => x*(0.86 + 0.14*this.zufall()), bs = (o, a, h) => { B.f = hz(A[0] + (A[0] < 31 ? 12 : 0) + o); B.z = a*(0.93 + 0.07*this.zufall()); B.e = mensch(1); B.halt = h; };
       // Schlagzeug: halbes Tempo, dann durchgehend, zuletzt mit Zwischenschlägen
       if (m === 'fahrt') { const K = f === 1 ? s === 0 || s === 10 : f >= 2 && s % 4 === 0 || f === 4 && s === 14 && (ta & 1), fuell = bar === 7 && s >= 12 && f >= 2; if (K) { this.kick.a = 1; this.kick.t = 0; this.kick.p = 0; this.kick.v = s ? mensch(0.98) : 1; } if (f === 1 && s === 8 || f >= 2 && s % 8 === 4 || fuell && f >= 3) { this.snare.a = 1; this.snare.t = 0; this.snare.v = fuell ? 0.5 + 0.13*(s - 12) : mensch(1); } else if (f >= 3 && (s === 7 || s === 15) && (ta & 1)) { this.snare.a = 1; this.snare.t = 0; this.snare.v = mensch(0.24); }
@@ -89,12 +93,12 @@ globalThis.NR_MUSIK = function () {
       // Bass: Liegeton, Achtel, Galopp
       if (m === 'ziel') { if (ta < 3 && s === 0) bs(0, 1, ta === 2 ? 40 : 14); } else if (m !== 'still') { if (f === 0) { if (s === 0) bs(0, 0.8, 14); } else if (f === 1) { if (s === 0 || s === 6 || s === 10) bs(0, 0.9, 3); } else if (f === 2) { if (s % 2 === 0) bs(s % 4 === 2 ? 12 : 0, s % 4 ? 0.8 : 0.95, 1.4); } else if (s % 4 !== 1) bs(s % 4 === 3 ? 12 : bar === 7 && s >= 8 ? 7 : 0, s % 4 === 0 ? 0.8 : 1, 0.8); }
       // Arpeggio
-      if (m === 'fahrt' && f > 0 && (f > 1 || s % 2 === 0) || m === 'menue' && s % 4 === 0) { const i = ARP[(teil + (ta >> 2)) & 3][s], a = this.arp[this.ai = (this.ai + 1) % 3], w = 0.5 + (s % 2 ? 0.28 : -0.28)*(s % 8 < 4 ? 1 : 0.5); a.f = hz(A[1 + i] + 12 + (f >= 3 && s % 8 > 5 ? 12 : 0)); a.e = 1; a.a = 0; a.v = mensch(s % 4 === 0 ? 1 : 0.72); a.l = Math.cos(w*Math.PI/2); a.r = Math.sin(w*Math.PI/2); }
+      if (m === 'fahrt' && f > 0 && (f > 1 || s % 2 === 0) || m === 'menue' && s % 4 === 0) { const i = ARP[(teil + (ta >> 2)) & 3][s], dunkel = m === 'fahrt' && f > 2, tr = dunkel ? TRIEB[(ta >> 1) & 1][s] : 0; if (tr < 99) { const a = this.arp[this.ai = (this.ai + 1) % 3], w = 0.5 + (s % 2 ? 0.28 : -0.28)*(s % 8 < 4 ? 1 : 0.5); a.f = hz(dunkel ? A[0] + (A[0] < 31 ? 24 : 12) + tr : A[1 + i] + 12); a.tief = dunkel ? 1 : 0; a.e = 1; a.a = 0; a.v = mensch(s % 4 === 0 ? 1 : 0.72); a.l = Math.cos(w*Math.PI/2); a.r = Math.sin(w*Math.PI/2); } }
       // Glocken: verstreut, in der Ruhe öfter
-      if (m === 'ziel' ? ta >= 2 && ta < 7 && s % 4 === 0 : s % 2 === 0 && this.zufall() < (m === 'menue' ? 0.17 : [0.2, 0.11, 0.06, 0.03, 0.02][f])) { const i = 1 + Math.floor(this.zufall()*4); this.glocke(A[i] + 24 - (this.zufall() < 0.4 ? 12 : 0), 0.35 + 0.4*this.zufall()); }
-      // Melodie
-      if (m === 'fahrt' && f === 4) for (const [q, n, l] of MEL[teil][bar]) if (q === s) { const v = this.lead; v.z = hz(n); if (v.a < 0.05) v.f = v.z; v.halt = l*0.92; v.a = Math.max(v.a, 0.02); v.e = 1; v.t = 0; }
-      if (m === 'ziel') { const Z = [[[0, 81]], [[0, 83], [8, 86]], [[0, 88]]][ta]; if (Z) for (const [q, n] of Z) if (q === s) { const v = this.lead; v.z = hz(n); v.halt = ta === 2 ? 22 : 7.5; v.a = Math.max(v.a, 0.02); v.e = 1; v.t = 0; this.zg.lead = 0.9; } if (ta === 2 && s === 0) { this.crash.a = 1; this.kick.a = 1; this.kick.t = 0; } if (ta >= 5) this.zg.lead = 0; if (ta >= 14 && s === 0) this.modus = this.p.modus = 'menue'; }
+      if (m === 'ziel' ? ta >= 2 && ta < 7 && s % 4 === 0 : s % 2 === 0 && this.zufall() < (m === 'menue' ? 0.17 : [0.2, 0.11, 0.05, 0, 0][f])) { const i = 1 + Math.floor(this.zufall()*4); this.glocke(A[i] + 24 - (this.zufall() < 0.4 ? 12 : 0), 0.35 + 0.4*this.zufall()); }
+      // Bläser
+      if (m === 'fahrt' && f > 2) for (const [q, n, l] of HORN[teil][bar]) if (q === s) { const v = this.lead; v.z = hz(n); if (v.a < 0.05) v.f = v.z; v.halt = l*0.92; v.a = Math.max(v.a, 0.02); v.e *= 0.35; v.t = 0; }
+      if (m === 'ziel') { const Z = [[[0, 60]], [[0, 62], [8, 67]], [[0, 69]]][ta]; if (Z) for (const [q, n] of Z) if (q === s) { const v = this.lead; v.z = hz(n); v.halt = ta === 2 ? 22 : 7.5; v.a = Math.max(v.a, 0.02); v.e *= 0.35; v.t = 0; this.zg.lead = 0.9; } if (ta === 2 && s === 0) { this.crash.a = 1; this.kick.a = 1; this.kick.t = 0; } if (ta >= 5) this.zg.lead = 0; if (ta >= 14 && s === 0) this.modus = this.p.modus = 'menue'; }
       if (++this.st > 15) { this.st = 0; this.takt++; } }
     // Klangerzeugung. Eckfrequenzen und langsame Hüllkurven alle 16 Werte, Schwingungen je Wert
     rechne(L, R, n) {
@@ -108,10 +112,10 @@ globalThis.NR_MUSIK = function () {
         if (this.ctl-- <= 0) { this.ctl = 15; const kg = 1 - Math.exp(-C/0.25); for (const k in G) G[k] += (Z[k] - G[k])*kg;
           lf[0] += 0.083*C; lf[1] += 0.127*C; if (lf[0] > 1) lf[0]--; if (lf[1] > 1) lf[1]--; const m1 = Math.sin(pi2*lf[0]), m2 = Math.sin(pi2*lf[1]);
           // Flächen: zwei Pole je Seite doppelt, Eckfrequenz wandert langsam und gegenläufig
-          const fp = 1150 + 6200*S; this.pF[0].stelle(fp*(1 + 0.32*m1), 1.25, sr); this.pF[1].stelle(fp*(1 + 0.32*m1), 0.95, sr); this.pF[2].stelle(fp*(1 - 0.32*m2), 1.25, sr); this.pF[3].stelle(fp*(1 - 0.32*m2), 0.95, sr);
+          const fp = 1150 + 2900*S; this.pF[0].stelle(fp*(1 + 0.32*m1), 1.25, sr); this.pF[1].stelle(fp*(1 + 0.32*m1), 0.95, sr); this.pF[2].stelle(fp*(1 - 0.32*m2), 1.25, sr); this.pF[3].stelle(fp*(1 - 0.32*m2), 0.95, sr);
           B.e *= Math.exp(-C/0.115); const fb = 130 + 240*S + (1300 + 3400*S)*B.e*B.e; B.F[0].stelle(fb, 0.75, sr); B.F[1].stelle(fb*1.1, 1.3, sr);
-          for (const a of this.arp) if (a.e > 0.001) { a.e *= Math.exp(-C/(0.10 + 0.05*S)); const f = 380 + (2600 + 8200*S)*a.v*a.e*a.e + a.f*1.2; a.F[0].stelle(f, 0.55, sr); a.F[1].stelle(f, 1.35, sr); }
-          E.e += (0.38 - E.e)*(1 - Math.exp(-C/0.22)); const fe = 1100 + (4200 + 7800*S)*E.e; for (const q of E.F) q.stelle(fe, 1.05, sr);
+          for (const a of this.arp) if (a.e > 0.001) { a.e *= Math.exp(-C/(0.10 + 0.05*S)); const f = a.tief ? 150 + (500 + 3000*S)*a.v*a.e*a.e + a.f : 380 + (2600 + 4600*S)*a.v*a.e*a.e + a.f*1.2; a.F[0].stelle(f, a.tief ? 0.8 : 0.55, sr); a.F[1].stelle(f, 1.35, sr); }
+          E.e += ((E.halt > 0 ? 1 : 0.25) - E.e)*(1 - Math.exp(-C/0.32)); const fe = 210 + E.f*0.9 + (300 + 1500*S)*E.e*E.e; for (const q of E.F) q.stelle(fe, 1.15, sr);
           N.f[0].stelle(1900, 0.9, sr); N.f[1].stelle(5200, 1.2, sr); H.f[0].stelle(7600, 1.0, sr); H.f[1].stelle(10500, 0.8, sr); Y.f[0].stelle(3600, 1.2, sr); Y.f[1].stelle(8800, 0.9, sr); this.rF.stelle(500 + 7000*this.rl*this.rl, 0.35, sr); }
         const w = this.rausch(); let l = 0, r = 0, sl = 0, sq = 0;   // sl, sq: Anteil für Hall und Echo
         // Bassdrum: fallender Ton, kurzer Anschlag, Sättigung. Alles andere weicht ihr aus
@@ -130,11 +134,12 @@ globalThis.NR_MUSIK = function () {
         if (G.pad > 0.001) { let pl = 0, pr = 0; for (let j = 0; j < 4; j++) { const v = this.pad[j], q = v.p; v.f += (v.z - v.f)*glide*0.35; const d = v.f*dt, d0 = d*1.0052, d1 = d*0.9951, d2 = d*1.0019, d3 = d*0.9979; q[0] += d0; if (q[0] >= 1) q[0]--; q[1] += d1; if (q[1] >= 1) q[1]--; q[2] += d2; if (q[2] >= 1) q[2]--; q[3] += d3; if (q[3] >= 1) q[3]--; const a = saw(q[0], d0), b = saw(q[1], d1), c = saw(q[2], d2), e = saw(q[3], d3), u = j & 1 ? 0.45 : 1, z = j & 1 ? 1 : 0.45; pl += (a + c*0.8)*u + e*0.12; pr += (b + e*0.8)*z + c*0.12; }
           pl = this.pF[1].lp(this.pF[0].lp(pl)); pr = this.pF[3].lp(this.pF[2].lp(pr)); const c = this.ci; this.cb[c] = pl; this.cr[c] = pr; this.ci = (c + 1) & 4095; this.cp += 0.62*dt; if (this.cp > 1) this.cp--; const t = this.cp < 0.5 ? 4*this.cp - 1 : 3 - 4*this.cp, tr = 1.5*t - 0.5*t*t*t, tap = (b, m) => { const z = (0.0095 + 0.0026*m)*sr, y = z | 0, x = b[(c - y) & 4095]; return x + (b[(c - y - 1) & 4095] - x)*(z - y); }; const g = 0.088*G.pad*D, a = (pl + 0.85*tap(this.cr, tr))*g, b = (pr + 0.85*tap(this.cb, -tr))*g; l += a; r += b; sl += (a + b)*0.55; }
         // Arpeggio: drei Stimmen im Wechsel, damit Töne ausklingen
-        for (const a of this.arp) if (a.e > 0.001) { const d = a.f*dt, d1 = d*1.0042, d2 = d*0.9963; a.p += d1; if (a.p >= 1) a.p--; a.q += d2; if (a.q >= 1) a.q--; a.s += d*0.5; if (a.s >= 1) a.s--; a.a += (1 - a.a)*at; const x = saw(a.p, d1) + saw(a.q, d2) + Math.sin(pi2*a.s)*0.5, o = a.F[1].lp(a.F[0].lp(x))*a.a*Math.min(1, a.e*1.3)*a.v*0.27*G.arp*(1 - 0.55*du); l += o*a.l; r += o*a.r; sq += o*0.6; sl += o*0.30; }
+        for (const a of this.arp) if (a.e > 0.001) { const d = a.f*dt, d1 = d*1.0042, d2 = d*0.9963; a.p += d1; if (a.p >= 1) a.p--; a.q += d2; if (a.q >= 1) a.q--; a.s += d*0.5; if (a.s >= 1) a.s--; a.a += (1 - a.a)*at; const x = saw(a.p, d1) + saw(a.q, d2) + Math.sin(pi2*a.s)*0.5; let y = a.F[1].lp(a.F[0].lp(x)); if (a.tief) y = Math.tanh(y*1.8)*0.95; const o = y*a.a*Math.min(1, a.e*1.3)*a.v*(a.tief ? 0.34 : 0.27)*G.arp*(1 - 0.55*du); l += o*a.l; r += o*a.r; sq += o*(a.tief ? 0.22 : 0.6); sl += o*(a.tief ? 0.14 : 0.30); }
         // Glocken: weich angeschlagen, Obertöne verklingen schneller als der Grundton
         for (const v of this.gl) if (v.an > 0.0015) { const d = v.f*dt; v.p += d; if (v.p >= 1) v.p--; v.q += d*2.0014; if (v.q >= 1) v.q--; v.w += d*5.41; if (v.w >= 1) v.w--; v.a += (1 - v.a)*at*0.5; const o = (Math.sin(pi2*v.p + 0.9*v.m*Math.sin(pi2*v.q)) + 0.22*v.m*v.m*Math.sin(pi2*v.w) + 0.25*Math.sin(pi2*v.q)*v.m)*v.an*v.a*0.14; v.an *= kG; v.m *= kGm; l += o*(1 - v.pan); r += o*v.pan; sl += o*1.1; sq += o*0.55; }
-        // Melodie: fünf Sägen über das Stereobild, Vibrato setzt erst nach einem Moment ein
-        if (E.a > 0.0008) { E.halt -= 1/this.T; E.t += dt; E.v += 5.3*dt; if (E.v > 1) E.v--; E.f += (E.z - E.f)*glide; const an = E.halt > 0; E.a += ((an ? 1 : 0) - E.a)*(an ? la : lr); const vb = 1 + 0.0042*Math.min(1, Math.max(0, E.t - 0.16)*4)*Math.sin(pi2*E.v), d = E.f*vb*dt, q = E.p; let xl = 0, xr = 0; for (let c = 0; c < 5; c++) { const e = d*(1 + (c - 2)*0.0046); q[c] += e; if (q[c] >= 1) q[c]--; const y = saw(q[c], e); xl += y*(0.95 - c*0.19); xr += y*(0.19 + c*0.19); } E.s += d*0.5; if (E.s >= 1) E.s--; const u = Math.sin(pi2*E.s)*0.7; xl = E.F[1].lp(E.F[0].lp(xl + u)); xr = E.F[3].lp(E.F[2].lp(xr + u)); const g = E.a*0.15*G.lead*(1 - 0.35*du); l += xl*g; r += xr*g; sq += (xl + xr)*g*0.32; sl += (xl + xr)*g*0.30; }
+        // Bläser: vier Sägen, dazu zwei eine Oktave tiefer, vor dem Filter angezerrt. Der Filter öffnet sich langsam, das macht den Ton groß statt spitz
+        if (E.a > 0.0008) { E.halt -= 1/this.T; E.t += dt; E.f += (E.z - E.f)*glide; const an = E.halt > 0; E.a += ((an ? 1 : 0) - E.a)*(an ? la*0.35 : lr*0.45); const d = E.f*dt, q = E.p; let xl = 0, xr = 0; for (let c = 0; c < 4; c++) { const e = d*(1 + (c - 1.5)*0.0034); q[c] += e; if (q[c] >= 1) q[c]--; const y = saw(q[c], e); if (c & 1) { xl += y*0.8; xr += y*0.35; } else { xr += y*0.8; xl += y*0.35; } }
+          const e = d*0.4994; E.s += e; if (E.s >= 1) E.s--; q[4] += d*0.5011; if (q[4] >= 1) q[4]--; const u = saw(E.s, e), z = saw(q[4], e); xl = Math.tanh((xl + u*1.1)*0.9); xr = Math.tanh((xr + z*1.1)*0.9); xl = E.F[1].lp(E.F[0].lp(xl)); xr = E.F[3].lp(E.F[2].lp(xr)); const g = E.a*0.30*G.lead*(1 - 0.45*du); l += xl*g; r += xr*g; sq += (xl + xr)*g*0.07; sl += (xl + xr)*g*0.42; }
         // Echo über Kreuz, mit jeder Runde dunkler und schlanker, dann Hall
         const el = this.dl[this.di], er = this.dr[this.di]; this.fl += 0.30*(el - this.fl); this.fr += 0.30*(er - this.fr); this.ul += 0.022*(this.fl - this.ul); this.ur += 0.022*(this.fr - this.ur); const e1 = this.fl - this.ul, e2 = this.fr - this.ur; this.dl[this.di] = sq + e2*0.50; this.dr[this.di] = e1*0.50 + sq*0.18; if (++this.di >= this.dn) this.di = 0; const eg = 0.62*(1 - 0.5*du); l += e1*eg; r += e2*eg; X.rechne((sl + (e1 + e2)*0.22)*0.55); const hg = 0.62*(1 - 0.45*du); l += X.l*hg; r += X.r*hg;
         // Ausgang: Tiefstes weg, sanfter Summenkompressor, Bandsättigung

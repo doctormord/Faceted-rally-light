@@ -674,3 +674,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Nachts sieht man auf WP 4, wo die Schotterstraße aufhört. Ursache: Das Straßennetz endete 40 cm neben der Fahrbahn mit gerader Kante gut 10 cm über dem Gelände, mit anderer Farbe, anderem Korn und stärkerem Umgebungslicht.
 - Das Netz reicht jetzt 1,5 m neben die Straße (Felsenpass 1,1 m) und taucht dort ins Gelände ein. Im letzten Meter wechseln Farbe, Textur, Relief, Glanz und Schnee mit unregelmäßigem Verlauf zum Boden, beide Seiten rechnen dafür mit derselben Formel (`bodenGlsl`, `eckFarbe`). Der Schotter nimmt bei gleicher Helligkeit einen Teil der Bodenfarbe an.
 - Gilt auf allen neun Prüfungen, auf Asphalt nur für den Seitenstreifen. Beleuchtete Straßenmitte vorher und nachher: höchstens 1,1 % Unterschied. Fahrphysik unverändert.
+
+### Nachtrag: Musik bei hoher Spannung (2026-12-28)
+- Nutzer: Der Synth klingt in spannenden Momenten wie ein schlechtes Kinderinstrument. Dort lagen eine helle Melodie, ein hohes Arpeggio, Glocken und eine Folge mit Durakkorden übereinander.
+- Ab der vierten Schicht gilt jetzt eine dunklere Akkordfolge (`DUNKEL`). Statt der Melodie kommen lange, tiefe Bläsertöne mit langsam öffnendem Filter (`HORN`), statt des hohen Arpeggios eine tiefe, angezerrte Figur (`TRIEB`), keine Glocken mehr. Flächen und Arpeggio sind auch darunter weniger hell, die Zielfanfare liegt tiefer.
+- Anteil zwischen 500 und 8000 Hz in der höchsten Schicht 4 bis 6 dB geringer, Lautheit und Rechenlast fast gleich. Eingänge der Klassen unverändert. Von keinem Menschen gehört.
