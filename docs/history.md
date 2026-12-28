@@ -706,3 +706,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Randschlag jetzt dumpf (440 Hz, sehr kurz) und ohne Echo, E-Piano ohne Metallanteil, Einzeltöne gestrichen, Ride weniger tonal, Echo auf Vierteln.
 - Ordnung für alle Stimmen: große Trommel 0 und 10, kleine Trommel immer 4 und 12, Akkorde nur 0, 8 und 10, Bass nur auf Achteln. Stufen wechseln nur am Anfang eines Doppeltakts. Swing 0,04 statt 0,07.
 - Auch die hohen Flächentöne schwebten durch ihre Verstimmung etwa fünfmal je Sekunde, unabhängig vom Takt. Hohe Töne sind jetzt weniger verstimmt und schweben nur noch etwa zweimal je Sekunde, der oberste Ton ist leiser.
+
+### Nachtrag: E-Piano und Melodie gestrichen (2026-12-28)
+- Nutzer: E-Piano und Melodieführung nerven, der Beat ist okay.
+- `musik_dsp.js`: E-Piano, Melodie, Akkordfolge und Echo entfernt. Der Bass spielt nur noch zwei Grundtöne auf den Schlägen der großen Trommel. Die ruhigste Stufe hat jetzt ebenfalls einen leisen Beat.
+- Drei Fassungen über `klang`: A nur Schlagzeug und Bass (Vorgabe), B dazu selten eine leise, dunkle Fläche mit immer demselben Klang, C dazu Wind und Hallfahnen ohne Tonhöhe.
