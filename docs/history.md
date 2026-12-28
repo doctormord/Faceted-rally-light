@@ -804,6 +804,6 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
   - Fächer: `(cos 0,05t, sin 0,05t)·((n − 0,375)·0,9 + 0,30·sin 0,55t)`, alle nebeneinander, gemeinsam hin und her.
   - Schere: `0,42·sin(0,5t)·(cos 2w, 0,4·sin 2w + 0,3·cos w)`, Nachbarn schwenken gegeneinander.
   - Dazu ein leichtes Schweben von 0,02.
-  - Farbe: Farbton `h = fract(0,035t + 0,45n)`, ein Umlauf in 29 s. RGB = `(0,5 + 0,5·cos(2π(h + (0; 0,34; 0,67))))^1,6 · (1,5; 1,05; 1,7) + 0,05`, Helligkeit atmet um 12 %, nach oben nimmt sie mit `exp(−0,028·Höhe)` ab.
+  - Farbe: weißliches Licht mit Farbstich, keine satten Farben (Nutzer: satte Farben gibt es bei echten Himmelsstrahlern eher nicht). Farbton `h = fract(0,035t + 0,45n)`, ein Umlauf in 29 s. RGB = `0,88·(0,62·(0,78; 0,86; 1,0) + 0,38·(0,5 + 0,5·cos(2π(h + (0; 0,34; 0,67)))))`. Die Helligkeit atmet um 12 %, nach oben nimmt sie mit `exp(−0,028·Höhe)` ab.
 - Nutzer: „was ist mit dem feuerwerk geworden?“ Es lief, aber nur bei der Tageszeit Nacht. WP 4 startet im Abendrot, dort war es deshalb nie zu sehen. Es zündet jetzt auch in der Blauen Stunde und am Spätabend, auf WP 2, 4 und 8, weiter 5 bis 6 s an einem festen Ort und ohne die Straße zu beleuchten. Geprüft mit Bildern aus der Fahrsicht auf allen drei Strecken.
 - Fackeln werfen in der Browserversion keine Schatten (`flareLights` sind Punktlichter ohne Schattenkarte).
