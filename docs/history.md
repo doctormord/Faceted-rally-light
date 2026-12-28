@@ -705,3 +705,4 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Gefunden in `musik_dsp.js`: Der Randschlag war ein reiner Ton bei 1175 Hz mit Echo auf drei Sechzehnteln, also immer neben dem Schlag. Dazu kamen der Metallanteil im Anschlag des E-Pianos und hohe Einzeltöne der Melodie auf ungeraden Sechzehnteln.
 - Randschlag jetzt dumpf (440 Hz, sehr kurz) und ohne Echo, E-Piano ohne Metallanteil, Einzeltöne gestrichen, Ride weniger tonal, Echo auf Vierteln.
 - Ordnung für alle Stimmen: große Trommel 0 und 10, kleine Trommel immer 4 und 12, Akkorde nur 0, 8 und 10, Bass nur auf Achteln. Stufen wechseln nur am Anfang eines Doppeltakts. Swing 0,04 statt 0,07.
+- Auch die hohen Flächentöne schwebten durch ihre Verstimmung etwa fünfmal je Sekunde, unabhängig vom Takt. Hohe Töne sind jetzt weniger verstimmt und schweben nur noch etwa zweimal je Sekunde, der oberste Ton ist leiser.
