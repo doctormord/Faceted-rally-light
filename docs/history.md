@@ -807,3 +807,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
   - Farbe: weißliches Licht mit Farbstich, keine satten Farben (Nutzer: satte Farben gibt es bei echten Himmelsstrahlern eher nicht). Farbton `h = fract(0,035t + 0,45n)`, ein Umlauf in 29 s. RGB = `0,88·(0,62·(0,78; 0,86; 1,0) + 0,38·(0,5 + 0,5·cos(2π(h + (0; 0,34; 0,67)))))`. Die Helligkeit atmet um 12 %, nach oben nimmt sie mit `exp(−0,028·Höhe)` ab.
 - Nutzer: „was ist mit dem feuerwerk geworden?“ Es lief, aber nur bei der Tageszeit Nacht. WP 4 startet im Abendrot, dort war es deshalb nie zu sehen. Es zündet jetzt auch in der Blauen Stunde und am Spätabend, auf WP 2, 4 und 8, weiter 5 bis 6 s an einem festen Ort und ohne die Straße zu beleuchten. Geprüft mit Bildern aus der Fahrsicht auf allen drei Strecken.
 - Fackeln werfen in der Browserversion keine Schatten (`flareLights` sind Punktlichter ohne Schattenkarte).
+
+### Nachtrag: Hände halten das Lenkrad richtig (2026-12-28)
+
+- Nutzer: So hält man sein Lenkrad nur mit gebrochenen Händen. Die Mittelhand stand parallel zur Lenkachse, das Handgelenk lag über dem Kranz, und der Unterarm knickte dort um rund 60° nach unten ab.
+- Neue Haltung für beide Autos: Griff kurz über 9 und 3 Uhr (0,30 rad), die Mittelhand läuft 0,56 rad schräg nach unten, der Unterarm liegt fast in ihrer Verlängerung und zeigt zum Ellbogen unten außen. Die Finger gehen vorn um den Kranz, ihre Glieder sind auf dem Umfang gleich lang (40, 29 und 23 mm), beim dünnen Kranz des Trabants reichen sie also weiter herum. Der Daumen liegt innen am Kranz entlang.
+- Im schmalen Trabant liegen Handgelenk und Ellbogen enger am Körper, sonst ragte die linke Hand durch die Tür. Beim Einlenken geht der Ellbogen zum Teil mit, damit das Handgelenk gerade bleibt. Geprüft in beiden Autos geradeaus und mit Einschlag nach links und rechts.
+- `src/cockpit/*.glb` neu exportiert, Maße der Haltung stehen dort in `LIESMICH.md`.
