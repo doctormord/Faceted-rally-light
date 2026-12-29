@@ -837,3 +837,4 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Eine neue Ansage brach die laufende ab. Außerdem galt „es redet“ erst nach dem Dekodieren, in dieser Lücke konnte die nächste Ansage die erste ganz verdrängen. Jetzt kommt eine neue immer hinter die laufende, `VO.redet` gilt ab dem Aufruf. Nur `VO.still()` bricht ab (Neustart, Hörprobe im Menü).
 - Der Funk reicht jetzt bis etwa 4600 Hz. Bei 3400 Hz war das „s“ von „links“ und „sechs“ kaum noch da.
 - Deutsche Ansagen neu: Berta komplett neu aufgenommen ohne gerolltes R (757 Fassungen), Emil neu geschnitten und ergänzt (854). Vorher fehlte oft das letzte „s“. Schnittregeln: `tools/rally-game/src/SPRECHANLAGE.md`.
+- Englische Ansagen ebenso neu geschnitten und ergänzt: Berta 674, Emil 639 Fassungen, Emil deutsch jetzt 888. Stichprobe aus den fertigen Dateien: Bei 154 von 160 verstand die Spracherkennung Richtung und Zahl wörtlich.
