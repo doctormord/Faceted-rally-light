@@ -1,5 +1,5 @@
 schale             Körper 1 gültig True Vol  211.1 cm³  165.0 x 78.8 x 100.1 mm
-frontrahmen        Körper 1 gültig True Vol  124.2 cm³  165.0 x 30.5 x 115.1 mm
+frontrahmen        Körper 1 gültig True Vol  103.8 cm³  165.0 x 28.2 x 115.1 mm
 scheibe            Körper 1 gültig True Vol   30.7 cm³  141.0 x 3.0 x 91.0 mm
 klemmrahmen        Körper 1 gültig True Vol   12.1 cm³  165.0 x 2.0 x 115.0 mm
 auflage            Körper 1 gültig True Vol   64.2 cm³  165.0 x 57.3 x 11.4 mm
@@ -7,29 +7,31 @@ niederhalter       Körper 1 gültig True Vol  226.4 cm³  165.0 x 78.5 x 111.5 
 stempel            Körper 1 gültig True Vol  672.0 cm³  129.8 x 110.7 x 78.9 mm
 kuehlkoerper_alu   Körper 1 gültig True Vol  222.9 cm³  165.0 x 75.0 x 40.0 mm
 led_2833_200W      Körper 44 gültig True Vol    2.5 cm³  33.5 x 27.8 x 8.0 mm
-unklare Strahlen je Teil: {'schale': 19, 'frontrahmen': 1, 'scheibe': 0, 'klemmrahmen': 0, 'auflage': 0, 'niederhalter': 0, 'stempel': 1, 'kuehlkoerper_alu': 0, 'led_2833_200W': 0} von 2553
+unklare Strahlen je Teil: {'schale': 19, 'frontrahmen': 6, 'scheibe': 0, 'klemmrahmen': 0, 'auflage': 0, 'niederhalter': 0, 'stempel': 1, 'kuehlkoerper_alu': 0, 'led_2833_200W': 0} von 2613
 Lampe, größte Überschneidung längs y (mm): keine
 Formen, größte Überschneidung längs y (mm): keine
 Einkleben, Stempel 5 / 20 / 60 mm offen gegen Schale: [0.0, 0.0, 0.0]
   -2 mm neben der Spiegelkante, Spalt längs y stempel/schale: 0.24 .. 0.28 .. 0.31 mm
    2 mm neben der Spiegelkante, Spalt längs y niederhalter/schale: 0.20 .. 0.26 .. 0.29 mm
-   2 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.07 .. 0.84 .. 1.11 mm
+   2 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.17 .. 1.07 .. 2.35 mm
  3.5 mm neben der Spiegelkante, Spalt längs y niederhalter/schale: 0.20 .. 0.20 .. 0.20 mm
- 3.5 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.19 .. 0.22 .. 0.23 mm
+ 3.5 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.29 .. 0.32 .. 1.85 mm
    7 mm neben der Spiegelkante, Spalt längs y niederhalter/schale: 0.20 .. 0.20 .. 0.20 mm
-   7 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.25 .. 0.25 .. 0.25 mm
+   7 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.05 .. 1.90 .. 1.90 mm
    9 mm neben der Spiegelkante, Spalt längs y niederhalter/schale: 0.20 .. 0.20 .. 0.20 mm
-   9 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.25 .. 0.25 .. 0.25 mm
+   9 mm neben der Spiegelkante, Spalt längs y frontrahmen/schale: 0.05 .. 0.05 .. 0.05 mm
 Schraube (21.2135, -88.1912) Schale [(21.8, 25.3)] Rahmen []
 Schraube (55.7274, -63.1694) Schale [(12.1, 15.5)] Rahmen []
 Schraube (73.9983, -24.3958) Schale [(3.6, 7.1)] Rahmen []
-Rahmen unter der Scheibennut: dünnste Stelle 4.30 mm längs y
+Dichtnut Rahmen/Schale: Raum für die Schnur 1.85 .. 1.90 .. 1.90 mm, Pressung 24 .. 26 %, Rahmen darüber mindestens 5.05 mm, ohne Wert: 0
+Rahmen unter der Scheibennut: dünnste Stelle 1.70 mm längs y
 
 Dehnung im Teil bei freiem Nachfließen: Median 2.2 %, 95 % 4.5 %, 99 % 5.1 %, max 11.2 %; Stauchung 5 % -2.9 %, max -5.4 %
 Zuschnitt 178.6 x 123.7 mm
-[191.1 s] Schraube x 21.2 z -88.2: Rahmendicke 10.9 mm, Klemmlänge mit Klemmrahmen 13.2 mm
-[191.1 s] Schraube x 55.7 z -63.2: Rahmendicke 20.7 mm, Klemmlänge mit Klemmrahmen 23.0 mm
-[191.1 s] Schraube x 74.0 z -24.4: Rahmendicke 29.1 mm, Klemmlänge mit Klemmrahmen 31.4 mm
-[191.1 s] Schraube x -74.0 z -24.4: Rahmendicke 29.1 mm, Klemmlänge mit Klemmrahmen 31.4 mm
-[191.1 s] Schraube x -55.7 z -63.2: Rahmendicke 20.7 mm, Klemmlänge mit Klemmrahmen 23.0 mm
-[191.1 s] Schraube x -21.2 z -88.2: Rahmendicke 10.9 mm, Klemmlänge mit Klemmrahmen 13.2 mm
+Schraube 21.2 -88.2: Schale y 35.3, Klemmlänge 10.7
+Schraube 55.7 -63.2: Schale y 25.5, Klemmlänge 20.5
+Schraube 74.0 -24.4: Schale y 17.1, Klemmlänge 28.9
+Schraube -74.0 -24.4: Schale y 17.1, Klemmlänge 28.9
+Schraube -55.7 -63.2: Schale y 25.5, Klemmlänge 20.5
+Schraube -21.2 -88.2: Schale y 35.3, Klemmlänge 10.7
+Rundschnur Rahmen/Schale: 256 mm in der Draufsicht, mit Höhenverlauf rund 260 mm

@@ -9,8 +9,11 @@ os.environ.setdefault('OUT', os.path.join(ROOT, 'cad/variante_geteilt/step'))
 from step_build_pressblech import *
 import step_build_pressblech as PB
 
-VOR = 5.0                      # Front weiter nach vorn
-FUGE = 0.25                    # Rahmen über dem Sitz der Schale: 0,10 Blech + 0,15 Dichtmasse
+VOR = 2.5                      # Front weiter nach vorn
+FUGE = 0.05                    # Rahmen liegt außen hart auf dem Flansch (Rechenspalt)
+BLECH_S, FREI = 4.7, 0.35      # so weit reicht der Blechrand unter den Rahmen; dort ist der Rahmen freigestellt, damit er nicht auf dem Blech aufsitzt
+NUT_B, NUT_T = 3.2, 1.85       # Nut im Rahmen für Rundschnur 2,5 mm, rund 24 % Pressung
+NUT_S, NUT_O = 6.8, GROOVE_C   # Nutmitte neben der Spiegelkante; oben schwenkt sie auf die Nut zum Kühlkörper ein, damit sich beide Schnüre treffen
 XA, ZA, ZO = 100.0, 112.0, 14.0   # Rechengebiet der Trennfläche; ZO = Oberkante Klemmrand
 RAND_NH = 0.25                 # Luft Stempel im Niederhalter
 Y_NH = 52.0                    # Vorderkante Niederhalter
@@ -42,9 +45,21 @@ def roh():
 def bau_schale(fest, F):
     s = fest.cut(ueber_aussen(SITZ).cut(D_innen(75, 40.0))); log('außen', len(s.Solids())); s = s.cut(ueber_innen(F, SITZ)).cut(box(-R - 6, R + 6, 20, 75, 5.0, 40)); log('Schale getrennt', len(s.Solids()))
     return s.cut(fuse([q for x, z, y in schrauben(F) for q in (ycyl(x, z, y - INSERT_L, y + 3, INSERT_D), ycyl(x, z, y - 10, y, 3.4))]))      # hinter der Mutter 3,5 mm Freiraum für die Schraubenspitze
+def nutlinie(n=161):
+    """Mittellinie der Dichtnut (x, z): Halbellipse im Abstand NUT_S, in den obersten 16 mm auf NUT_O einschwenkend, dann senkrecht bis zum Kühlkörper"""
+    t = np.linspace(np.pi, 2*np.pi, n); x, z = R*np.cos(t), RZ*np.sin(t); nx, nz = x/R**2, z/RZ**2; h = np.hypot(nx, nz); u = np.clip((-2.0 - z)/14.0, 0, 1); a = NUT_O + (NUT_S - NUT_O)*u*u*(3 - 2*u)
+    P = np.c_[x + a*nx/h, z + a*nz/h]; o = ZP + .5; return np.r_[[[P[0, 0], o]], P, [[P[-1, 0], o]]]
+def band(L, ia, ib, y0, y1):      # Streifen zwischen zwei Parallelen der Linie als Prisma längs y
+    d_ = np.gradient(L, axis=0); d_ /= np.hypot(*d_.T)[:, None]; N = np.c_[d_[:, 1], -d_[:, 0]]; A, B = L + ia*N, L + ib*N
+    e = lambda Q: cq.Edge.makeSpline([V(a, y0, b) for a, b in Q[::2]]); w = cq.Wire.assembleEdges([e(A), cq.Edge.makeLine(V(A[-1, 0], y0, A[-1, 1]), V(B[-1, 0], y0, B[-1, 1])), e(B[::-1]), cq.Edge.makeLine(V(B[0, 0], y0, B[0, 1]), V(A[0, 0], y0, A[0, 1]))])
+    return prism(w, (0, y1 - y0, 0))
+def unter_aussen(r): return teil(box(-XA, XA, -60, 70, -ZA, 30.0), glatt(r)[1], False)
 def bau_rahmen(fest, F):
     s = fest.intersect(ueber_aussen(SITZ + FUGE)); log('Rahmen getrennt', len(s.Solids()))
     s = s.cut(S.ell_cyl(R, RZ, -60, 70).intersect(box(-R - 1, R + 1, -60, 70, -RZ - 1, S.Z_CEIL))).cut(box(-R, R, -60, S.yF - S.FRONT_CLOSE, S.Z_CEIL - .01, ZP + 1))      # Öffnung unter dem Balken, Raum hinter dem Balken
+    innen = fuse([S.ell_cyl(R + BLECH_S, RZ + BLECH_S, 0, 60).intersect(box(-XA, XA, -1, 61, -ZA, 0.0)), box(-R - BLECH_S, R + BLECH_S, 0, 60, -.01, ZP + .5)])
+    s = s.cut(innen.intersect(unter_aussen(SITZ + FREI))); log('Blechrand freigestellt', len(s.Solids()))
+    s = s.cut(band(nutlinie(), -NUT_B/2, NUT_B/2, 0, 60).intersect(unter_aussen(SITZ + FUGE + NUT_T))); log('Dichtnut', len(s.Solids()), f'Schnur {np.hypot(*np.diff(nutlinie(), axis=0).T).sum():.0f} mm (Draufsicht)')
     return s.cut(fuse([ycyl(x, z, y - 1, S.yF + 1, 3.4) for x, z, y in schrauben(F)]))
 def _teil(a):
     n, fn = a; F = flansch(); fest = cq.Shape.importBrep(fn); S.yF += 0 if S.FRONT_T > 9 else VOR

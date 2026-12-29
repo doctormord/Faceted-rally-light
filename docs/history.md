@@ -616,3 +616,5 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 
 - Nutzer: Blech gleich in die Lampe drücken statt eigener Matrize? In die einteilige Lampe geht das nicht (Balken über der Spiegelkante, Seitenwand gut 20 mm hoch). Neue Variante `cad/variante_geteilt/`: Frontrahmen getrennt, Schale mit flachem Klemmflansch ist zugleich Matrize. Druckvolumen aller Teile rund 1,3 statt 2,7 l (voll gerechnet). Front 5 mm länger. Ungetestet.
 - Falle: Prozess-Fork nach OCC-Aufrufen hängt, `spawn` verwenden. Trennfläche in genaues Feld (bis 4 mm neben der Spiegelkante) und glatten Rand aufteilen, sonst laufen die Booleschen Operationen minutenlang.
+
+- Nachtrag gleicher Tag: Nutzer will kein Silikon und weniger Tiefe. Rundschnur 2,5 mm in Nut am Frontrahmen (24 bis 26 % Pressung), trifft oben auf die Kühlkörperschnur. Front nur noch 2,5 statt 5 mm länger.
