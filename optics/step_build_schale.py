@@ -16,6 +16,7 @@ NUT_B, NUT_T = 3.2, 1.85       # Nut im Rahmen für Rundschnur 2,5 mm, rund 24 %
 NUT_S, NUT_O = 6.8, GROOVE_C   # Nutmitte neben der Spiegelkante; oben schwenkt sie auf die Nut zum Kühlkörper ein, damit sich beide Schnüre treffen
 XA, ZA, ZO = 100.0, 112.0, 14.0   # Rechengebiet der Trennfläche; ZO = Oberkante Klemmrand
 RAND_NH = 0.25                 # Luft Stempel im Niederhalter
+Y_ST = 86.0                    # Oberkante Stempel
 Y_NH = 52.0                    # Vorderkante Niederhalter
 
 def flansch():
@@ -42,8 +43,13 @@ def roh():
     klotz = lambda *a: [box(-1, 1, 10, 12, -20, -18)]
     S.cav_cells, S.strip_cells = (lambda y_cap, need: (klotz(), 0.0)), klotz; S.y_max = max(S.y_max, sp0)
     _, _, fest = S.build_reflector(); fest = fuse([fest, flanschkoerper()]); log('Rohkörper mit verlängerter Front und Flansch', len(fest.Solids())); return fest
+def rillengrund():
+    """Grund der Schneidrille: Rundung neben der Spiegelkante ohne Facettenstufen, RILLE_T unter dem Blechsitz"""
+    a = np.arange(-XA - 6, XA + 6.1, .5); b = np.arange(-ZA - 6, 36.1, .5); X, Z = np.meshgrid(a, b, indexing='ij'); Zm = np.minimum(Z, 0); q = np.maximum(np.hypot(X/R, Zm/RZ), .75); xc, zc = X/q, Zm/q
+    t = np.clip(np.hypot(X, Zm)*(1 - 1/q), 0, BF.L_FL); Y = BF.flansch_hoehe(d, X, Z) + np.hypot(xc, zc)/(2*d.f)*(t - t*t/(2*BF.L_FL) - BF.L_FL/2); return Feld(a, b, Y + SITZ - RILLE_T).flaeche(0, -XA - 1, XA + 1, -ZA - 1, 31.0, 2.0)
 def bau_schale(fest, F):
     s = fest.cut(ueber_aussen(SITZ).cut(D_innen(75, 40.0))); log('außen', len(s.Solids())); s = s.cut(ueber_innen(F, SITZ)).cut(box(-R - 6, R + 6, 20, 75, 5.0, 40)); log('Schale getrennt', len(s.Solids()))
+    L = schnittlinie(); s = s.cut(band(L[1:-1], -.1, RILLE_B - .1, 0, 60).intersect(teil(box(-XA, XA, -60, 70, -ZA, 30.0), rillengrund(), True))); log('Schneidrille', len(s.Solids()))
     return s.cut(fuse([q for x, z, y in schrauben(F) for q in (ycyl(x, z, y - INSERT_L, y + 3, INSERT_D), ycyl(x, z, y - 10, y, 3.4))]))      # hinter der Mutter 3,5 mm Freiraum für die Schraubenspitze
 def nutlinie(n=161):
     """Mittellinie der Dichtnut (x, z): Halbellipse im Abstand NUT_S, in den obersten 16 mm auf NUT_O einschwenkend, dann senkrecht bis zum Kühlkörper"""
@@ -61,6 +67,23 @@ def bau_rahmen(fest, F):
     s = s.cut(innen.intersect(unter_aussen(SITZ + FREI))); log('Blechrand freigestellt', len(s.Solids()))
     s = s.cut(band(nutlinie(), -NUT_B/2, NUT_B/2, 0, 60).intersect(unter_aussen(SITZ + FUGE + NUT_T))); log('Dichtnut', len(s.Solids()), f'Schnur {np.hypot(*np.diff(nutlinie(), axis=0).T).sum():.0f} mm (Draufsicht)')
     return s.cut(fuse([ycyl(x, z, y - 1, S.yF + 1, 3.4) for x, z, y in schrauben(F)]))
+RILLE_B, RILLE_T = 0.6, 0.6      # Schneidrille in der Schale unter der Schnittlinie: führt die Klingenspitze, bleibt innerhalb der Dichtschnur
+SCH_H, SCH_B = 10.0, 14.0      # Schneidschablone: Höhe der Führungswand, Ringbreite nach innen
+def schnittlinie(n=161):
+    """Blechrand (x, z): 4 mm neben der Spiegelkante, oben mit der Dichtnut auf 1,1 mm auslaufend, Ende bei z = -0,3"""
+    t = np.linspace(np.pi, 2*np.pi, n)[1:-1]; x, z = R*np.cos(t), RZ*np.sin(t); nx, nz = x/R**2, z/RZ**2; h = np.hypot(nx, nz); u = np.clip((-2.0 - z)/14.0, 0, 1)
+    m = np.minimum(S_FEIN - .02, NUT_O + (NUT_S - NUT_O)*u*u*(3 - 2*u) - NUT_B/2 - .4); P = np.c_[x + m*nx/h, z + m*nz/h]; P = P[P[:, 1] < -1.2]
+    return np.r_[[[P[0, 0], -.3]], P, [[P[-1, 0], -.3]]]
+def bau_schablone(F):
+    """Sitzt formschlüssig im gepressten Blech, die Außenwand ist die Schnittkante samt Aussparung für den LED-Anschluss"""
+    L = schnittlinie(); y0, y1 = -40.0, 60.0; a, b = L[0], L[-1]; q = [(b[0], -.3), (AUS[1], -.3), (AUS[1], AUS[2]), (AUS[0], AUS[2]), (AUS[0], -.3), (a[0], -.3)]
+    w = cq.Wire.assembleEdges([cq.Edge.makeSpline([V(u, y0, v) for u, v in L[::2]])] + [cq.Edge.makeLine(V(c[0], y0, c[1]), V(e[0], y0, e[1])) for c, e in zip(q[:-1], q[1:])])
+    voll = prism(w, (0, y1 - y0, 0)); loch = S.ell_cyl(R - SCH_B, RZ - SCH_B, y0 - 1, y1 + 1).intersect(box(-R, R, y0 - 2, y1 + 2, -RZ, -20.0))
+    ring = teil(voll.cut(loch), glatt(SCH_H + STUFE, 2.0)[1], False); log('Schablone Ring', len(ring.Solids()))
+    steg = box(-R + 6, R - 6, 0.0, 26.0, -54.0, -40.0).intersect(S.ell_cyl(R - 4, RZ - 4, -5, 40)); s = teil(fuse([ring, steg]), F.flaeche(STEMP, -R - 6, R + 6, -RZ - 6, 1.5, .4), True); log('Schablone', len(s.Solids())); return s
+def bau_stempel(F):
+    """Voller Stempel ohne Aussparung (die sitzt in der Schneidschablone), oben bis z = 0, damit überall Druck ankommt"""
+    st = teil(D_prisma(-.1, -35, Y_ST), F.flaeche(STEMP, -R - 6, R + 6, -RZ - 6, 1.5, .4), True); return st.cut(fuse([ycyl(s*40, -20, Y_ST - INSERT_L, Y_ST + 1, INSERT_D) for s in (-1, 1)]))
 def _teil(a):
     n, fn = a; F = flansch(); fest = cq.Shape.importBrep(fn); S.yF += 0 if S.FRONT_T > 9 else VOR
     if S.FRONT_T < 9: S.FRONT_T += VOR; S.FRONT_CLOSE += VOR
@@ -81,7 +104,7 @@ def bau_W():
     au = au.cut(fuse([ycyl(s*75.0, 8.5, ya - INSERT_L, 60, INSERT_D) for s in (-1, 1)])); log('Auflage')
     ring = aussen.intersect(box(-XA, XA, -40, Y_NH, -ZA, ZO)).cut(D_prisma(RAND_NH, -60, 100)).cut(box(-R - RAND_NH, R + RAND_NH, -60, 100, -.1, ZO - 14 + .25))
     nh = fuse([ring.intersect(ueber_aussen(STEMP)).cut(D_innen(75, 40.0)), ring.intersect(ueber_innen(F, STEMP, 70.0, ZO + 1))]); nh = nh.cut(loch(-40, 100, 3.4)).cut(fuse([ycyl(s*75.0, 8.5, -40, 100, 3.4) for s in (-1, 1)])); log('Niederhalter')
-    ausgabe(dict(auflage=au, niederhalter=nh))
+    ausgabe(dict(auflage=au, niederhalter=nh, schneidschablone=bau_schablone(F), stempel=bau_stempel(F)))
 
 if __name__ == '__main__':
     for k in (sys.argv[1:] or ['L', 'W']): {'L': bau_L, 'W': bau_W}[k]()

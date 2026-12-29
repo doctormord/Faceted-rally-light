@@ -9,15 +9,16 @@ Einteiler ohne Umschaltung wie `cad/variante_blecheinleger/`, aber der Frontrahm
 | `scheibe`, `klemmrahmen` | wie v15b, sitzen 2,5 mm weiter vorn |
 | `auflage` | Werkzeug: stützt das Blech oben, sitzt beim Pressen anstelle des Kühlkörpers auf der Schale (2 × M3) |
 | `niederhalter` | Werkzeug: klemmt den Blechrand (6 × M3 in die Schale, 2 × M3 in die Auflage) |
-| `../variante_blecheinleger/step/stempel` | Werkzeug: Stempel und Andrückform, unverändert |
+| `stempel` | Werkzeug: Stempel und Andrückform, voll ohne Aussparung (die sitzt nur in der Schablone), oben bis z = 0 |
+| `schneidschablone` | Werkzeug: Ring in Form der Pressung, die Außenwand (10 mm hoch) ist die Schnittkante samt Aussparung 27 × 8 mm |
 
 `dxf/zuschnitt_alu_0.1mm.dxf`: Blechzuschnitt 179 × 124 mm, 1:1. Kühlkörper und LED aus `cad/v15b/`.
 
 ## Ablauf
 1. Flächen von Schale und Stempel füllern und schleifen. Auflage auf die Schale schrauben, Schale mit der planen Rückseite auf den Tisch stellen.
 2. Blech mit Schutzfolie auflegen, Niederhalter leicht anziehen (das Blech muss nachrutschen), Stempel zudrücken. **Ohne Kleber.**
-3. Blech abnehmen. Oben entlang der Stempelkante schneiden, samt Aussparung 27 × 8 mm für LED-Anschluss und Kabel (Kurzschlussgefahr). Unten und seitlich 2 bis 4 mm Rand stehen lassen, in den obersten 16 mm links und rechts schräg auslaufend auf 0 bis 1 mm: Dort schwenkt die Rundschnur nach innen, und das Blech darf nicht unter ihr liegen. Kein Absatz, die Schnittkante verdeckt der Frontrahmen.
-4. Auflage und Niederhalter ab, Kleber dünn auf den Sitz, Blech mit dem Stempel andrücken.
+3. Stempel und Niederhalter abnehmen, **Blech in der Schale lassen**. Schneidschablone einlegen, sie zentriert sich in den Facetten. Am Steg festhalten und mit dem Skalpell außen an der Wand entlang schneiden, lieber mehrmals leicht als einmal fest. Unten und seitlich läuft die Spitze in einer Rille der Schale (0,6 mm breit, etwa 0,5 mm tief). Oben gerade durchschneiden, samt Aussparung für LED-Anschluss und Kabel (Kurzschlussgefahr). Der Rand steht dann 4 mm über, oben links und rechts auf 1,1 mm auslaufend, und bleibt neben der Dichtschnur.
+4. Rand, Schablone und Blech herausnehmen, Auflage ab. Kleber dünn auf den Sitz, die Rille frei lassen, Blech mit dem Stempel andrücken.
 5. Rundschnur Silikon Ø2,5 mm (rund 260 mm) in die Nut hinten am Frontrahmen legen. Beide Enden oben etwa 0,5 mm über den Grund der Kühlkörpernut stehen lassen: Die Schnur unter dem Kühlkörper drückt dann von oben darauf. Rahmen aufsetzen, er liegt außen hart auf dem Flansch auf. Kein Silikon aus der Tube nötig.
 6. Scheibe und Klemmrahmen: Schrauben gehen durch den Rahmen in die Schale, unten 2 × M3 × 16, schräg 2 × M3 × 25, seitlich 2 × M3 × 35; oben 4 kurze M3 in den Rahmen. Danach Rundschnur und Kühlkörper.
 7. Dichtheit vor dem Einbau der LED mit Wasser prüfen, vor allem an den zwei Punkten oben, wo sich die Schnüre treffen.

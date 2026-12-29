@@ -618,3 +618,5 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Falle: Prozess-Fork nach OCC-Aufrufen hängt, `spawn` verwenden. Trennfläche in genaues Feld (bis 4 mm neben der Spiegelkante) und glatten Rand aufteilen, sonst laufen die Booleschen Operationen minutenlang.
 
 - Nachtrag gleicher Tag: Nutzer will kein Silikon und weniger Tiefe. Rundschnur 2,5 mm in Nut am Frontrahmen (24 bis 26 % Pressung), trifft oben auf die Kühlkörperschnur. Front nur noch 2,5 statt 5 mm länger.
+
+- Nachtrag gleicher Tag (Hinweise des Nutzers): Blechrand ist freihändig nicht sauber zu schneiden, neue Schneidschablone in Form der Pressung, geschnitten wird in der Schale mit Schneidrille innerhalb der Dichtschnur. Stempel der geteilten Lampe jetzt ohne Kerbe am LED-Anschluss, damit dort Druck ankommt.
