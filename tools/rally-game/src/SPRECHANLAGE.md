@@ -23,7 +23,7 @@ Reihenfolge der Kette:
 5. **Filter:** Hochpass 330 Hz (Q 0,8 dB) und 300 Hz (0,6 dB), Glocke 1500 Hz, Q 1,1, +7 dB.
 6. **Gemeinsam verdichten** (`komp`): Schwelle −22 dB, Knie 6 dB, 6:1, Ansprechen 4 ms, Rücklauf 180 ms. Hier drückt die Stimme das Fahrgeräusch weg, in den Pausen kommt es zurück.
 7. **Übersteuern:** Faktor 0,62, dann `tanh(2,2·x + 0,12) − tanh(0,12)`, zweifach überabgetastet.
-8. **Tiefpass** 3300 Hz (0,8 dB) und 3500 Hz (0,6 dB).
+8. **Tiefpass** 4600 Hz (0,8 dB) und 5000 Hz (0,6 dB). Bei 3300 und 3500 Hz verschwand das „s“ in „links“.
 9. **Leitung dazu:** Rauschen (Bandpass 1700 Hz, Q 0,7, Faktor 0,02) und Lichtmaschine (Dreieck, Grundton Drehzahl/60 × 2,7 × 6 Hz mit 0,7 und doppelter Ton mit 0,3, Tiefpass 3 kHz, Faktor 0,02). Beides liegt ohne Stimme bei 0,4 und schwillt mit ihr auf 1 (Zeitkonstante 0,25 s hin, 0,7 s zurück).
 10. **Mischung** nach Regler „Funkklang“ f (ab Werk 0,8): Funkweg × 0,88 × (1 − (1 − f)²), klare Stimme nach Schritt 3 × (1 − f)².
 
