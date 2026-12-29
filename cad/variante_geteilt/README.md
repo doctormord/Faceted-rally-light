@@ -16,7 +16,7 @@ Einteiler ohne Umschaltung wie `cad/variante_blecheinleger/`, aber der Frontrahm
 ## Ablauf
 1. Flächen von Schale und Stempel füllern und schleifen. Auflage auf die Schale schrauben, Schale mit der planen Rückseite auf den Tisch stellen.
 2. Blech mit Schutzfolie auflegen, Niederhalter leicht anziehen (das Blech muss nachrutschen), Stempel zudrücken. **Ohne Kleber.**
-3. Blech abnehmen. Oben entlang der Stempelkante schneiden, samt Aussparung 27 × 8 mm für LED-Anschluss und Kabel (Kurzschlussgefahr). Unten und seitlich 2 bis 4 mm Rand stehen lassen, **in den obersten 20 mm links und rechts bündig mit dem Stempel**: Das Blech darf nicht unter die Rundschnur reichen.
+3. Blech abnehmen. Oben entlang der Stempelkante schneiden, samt Aussparung 27 × 8 mm für LED-Anschluss und Kabel (Kurzschlussgefahr). Unten und seitlich 2 bis 4 mm Rand stehen lassen, in den obersten 16 mm links und rechts schräg auslaufend auf 0 bis 1 mm: Dort schwenkt die Rundschnur nach innen, und das Blech darf nicht unter ihr liegen. Kein Absatz, die Schnittkante verdeckt der Frontrahmen.
 4. Auflage und Niederhalter ab, Kleber dünn auf den Sitz, Blech mit dem Stempel andrücken.
 5. Rundschnur Silikon Ø2,5 mm (rund 260 mm) in die Nut hinten am Frontrahmen legen. Beide Enden oben etwa 0,5 mm über den Grund der Kühlkörpernut stehen lassen: Die Schnur unter dem Kühlkörper drückt dann von oben darauf. Rahmen aufsetzen, er liegt außen hart auf dem Flansch auf. Kein Silikon aus der Tube nötig.
 6. Scheibe und Klemmrahmen: Schrauben gehen durch den Rahmen in die Schale, unten 2 × M3 × 16, schräg 2 × M3 × 25, seitlich 2 × M3 × 35; oben 4 kurze M3 in den Rahmen. Danach Rundschnur und Kühlkörper.
