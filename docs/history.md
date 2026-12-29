@@ -838,3 +838,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Der Funk reicht jetzt bis etwa 4600 Hz. Bei 3400 Hz war das „s“ von „links“ und „sechs“ kaum noch da.
 - Deutsche Ansagen neu: Berta komplett neu aufgenommen ohne gerolltes R (757 Fassungen), Emil neu geschnitten und ergänzt (854). Vorher fehlte oft das letzte „s“. Schnittregeln: `tools/rally-game/src/SPRECHANLAGE.md`.
 - Englische Ansagen ebenso neu geschnitten und ergänzt: Berta 674, Emil 639 Fassungen, Emil deutsch jetzt 888. Stichprobe aus den fertigen Dateien: Bei 154 von 160 verstand die Spracherkennung Richtung und Zahl wörtlich.
+
+## 2026-12-29: Nichts mehr abgeschnitten
+- Ladebild und Streckenbilder: Rand für den Startpunkt (vorher lief er über das Bild hinaus). Knöpfe verkleinern ihre Schrift jetzt auch, wenn ein Wort nur in den Rand läuft („Logarithmisch“). Streckennamen laufen im Hochformat nicht mehr unter das Bild.
+- Motorsound, Autopilot, Bildrate und Ergebnis bleiben als Fenster ganz auf dem Schirm und rollen innen. Uhr ab zehn Minuten kleiner, damit sie nicht unter die Tempoanzeige läuft. Lichttest: Bildrate steht unten statt auf der Tabelle.
+- Geprüft bei 360 × 655, 412 × 892, 780 × 360, 640 × 330 und 1280 × 720.
