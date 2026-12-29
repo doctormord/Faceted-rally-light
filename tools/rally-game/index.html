@@ -314,6 +314,7 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
         <label class="reg"><span>Sitzposition</span><output id="oSitzO"></output><input type="range" id="oSitz" min="-20" max="8" step="1"></label>
         <label class="reg"><span>Kopfbewegung</span><output id="oKopfO"></output><input type="range" id="oKopf" min="0" max="100" step="5"></label>
         <label class="sw"><span>Bildrate anzeigen</span><input type="checkbox" id="oFps"></label>
+        <label class="sw"><span>Feine Darstellung</span><input type="checkbox" id="oFein"></label>
         <label class="reg"><span>Bloom</span><output id="oBloomO"></output><input type="range" id="oBloom" min="0" max="100" value="4"></label></div>
         <div class="lbl">Extras</div>
         <div class="btns eng"><button class="go alt klein" id="autoBtn">AUTOPILOT</button><button class="go alt klein" id="menuProt">BILDRATE</button></div>
@@ -366,7 +367,8 @@ body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.inn
     <div id="prTxt" style="font-size:14px;margin-bottom:10px"></div>
     <canvas id="prC" style="display:block;width:100%;height:190px"></canvas>
     <table class="prT"><thead><tr><th>Abschnitt</th><th>Ø</th><th>Max.</th><th>CPU</th><th>Draw Calls</th><th>Dreiecke</th></tr></thead><tbody id="prListe"></tbody></table>
-    <div class="btns"><button class="go" id="prSend">SPEICHERN</button><button class="go alt" id="prKopie">KOPIEREN</button><button class="go alt" id="prZu">ZURÜCK</button></div>
+    <table class="prT hidden" id="kostT"><thead><tr><th>Ohne</th><th>Ersparnis</th><th>Bildzeit</th></tr></thead><tbody id="kostL"></tbody></table>
+    <div class="btns"><button class="go" id="prSend">SPEICHERN</button><button class="go alt" id="prKopie">KOPIEREN</button><button class="go alt" id="prKost">AUFWAND MESSEN</button><button class="go alt" id="prZu">ZURÜCK</button></div>
   </div>
 </div>
 
@@ -1796,7 +1798,7 @@ const EN = {
   // Autopilot und Bildrate
   'Durchgänge': 'Runs', 'TV-Kamera': 'TV camera', 'Wie im Menü': 'As in menu', 'Lernstand löschen': 'Reset training', 'Gelöscht': 'Reset', 'ALLE': 'ALL', 'Ergebnis': 'Results', 'ERNEUT SPEICHERN': 'SAVE AGAIN', 'STOPP': 'STOP', 'Lauf': 'Run', 'Bilder': 'Photos', 'Speichern …': 'Saving …', 'Gespeichert': 'Saved', 'Offline, wird später gespeichert': 'Offline, will be saved later', 'Festgefahren': 'Stuck', 'Abgebrochen': 'Aborted',
   'Start': 'Start', 'Ziel': 'Finish', 'Furt': 'Water splash', 'Halber Baum': 'Fallen tree', 'Schneewehe': 'Snowdrift', 'Galerie': 'Gallery', 'Kreuzung': 'Junction', 'Tankstelle': 'Gas station', 'Maut': 'Toll booth', 'Insel': 'Island', 'Strecke': 'Stage', 'Bildrate niedrig': 'Low frame rate',
-  'Noch keine Daten': 'No data yet', 'unter 60 fps': 'below 60 fps', 'Abschnitt': 'Section', 'Dreiecke': 'Triangles', 'Mio.': 'M', 'SPEICHERN': 'SAVE', 'Nicht verfügbar': 'Not available', 'KOPIEREN': 'COPY', 'Kopiert': 'Copied', 'Kopieren fehlgeschlagen': 'Copy failed',
+  'Noch keine Daten': 'No data yet', 'Feine Darstellung': 'Detailed surfaces', 'AUFWAND MESSEN': 'MEASURE COST', 'Ohne': 'Without', 'Ersparnis': 'Saving', 'Bildzeit': 'Frame time', 'Messung läuft …': 'Measuring …', 'unter 60 fps': 'below 60 fps', 'Abschnitt': 'Section', 'Dreiecke': 'Triangles', 'Mio.': 'M', 'SPEICHERN': 'SAVE', 'Nicht verfügbar': 'Not available', 'KOPIEREN': 'COPY', 'Kopiert': 'Copied', 'Kopieren fehlgeschlagen': 'Copy failed',
   // Tasten
   'Bremse, im Stand rückwärts': 'Brake, reverse at standstill', 'Bremse': 'Brake', 'Handbremse': 'Handbrake', 'Leertaste': 'Space', 'Zurück auf Strecke': 'Back on track', 'Schalten': 'Shift' };
 let LANG = store.get('lang', null) ?? ((navigator.language || 'de').startsWith('de') ? 'de' : 'en');
@@ -3447,9 +3449,9 @@ function updateWeather(dt) { wxT += dt; WU.zeit.value = wxT % 3600; skyU.wz.valu
 // Alles hängt am Schalter FEIN im Shader. Fahrrad, Lichttest und eine Prüfung ohne geladenes Paket übersetzen dieselben Programme wie ohne. Scheinwerfer und Lampen fasst nichts davon an:
 // Lichtkarte und Bodenkontakt wirken nur auf Himmelslicht und Sonne, die Oberflächen haben im Mittel den Faktor 1
 const FEINB = { an: false, da: new Set(), fertig: null, T: null, n: 0, B: null, sKZ: '', mittel: [], w: [null, null],
-  u: { uFFa: { value: null }, uFRe: { value: null }, uFLi: { value: null }, uFM: { value: new THREE.Vector4(1, 1, 1, 0) }, uFMi: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3(1, 1, 1)) }, uFA: { value: [new THREE.Matrix4(), new THREE.Matrix4()] }, uFB: { value: [new THREE.Vector4(), new THREE.Vector4()] },
+  u: { uFRe: { value: null }, uFLi: { value: null }, uFM: { value: new THREE.Vector4(1, 1, 1, 0) }, uFMi: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3(1, 1, 1)) }, uFA: { value: [new THREE.Matrix4(), new THREE.Matrix4()] }, uFB: { value: [new THREE.Vector4(), new THREE.Vector4()] }, uFO: { value: [new THREE.Vector3(), new THREE.Vector3()] },
     uFRu: { value: new THREE.Color(0) }, uFSo: { value: new THREE.Color(0) }, uFSd: { value: new THREE.Vector3(0, 1, 0) }, uFHi: { value: null }, uFHk: { value: new THREE.Vector4(0, 0, 1, 1) }, uFHs: { value: 0 }, uFHt: { value: new THREE.Vector4(1, 1, 1, 0) } },
-  dran: () => OPT.veh === 'car' && !GS.testAlt && !!TRACKS.car.find(t => t.id === OPT.track)?.daten,
+  dran: () => OPT.fein && OPT.veh === 'car' && !GS.testAlt && !!TRACKS.car.find(t => t.id === OPT.track)?.daten,
   // je Landschaft: Farbanteil des Felsens, Lage des Bodens (1 Sand, 3 Gras und Laub), nur jenseits des Schotterrands, Maß in m, Farbanteil, Mauern in Sandsteinton
   ART: { kueste: [0.30, 1, 0, 3.2, 0.5, 1], steppe: [0.35, 1, 0, 3.6, 0.4, 0], gipfel: [0.22, 1, 0, 3.2, 0.25, 0], alp: [0.05, 3, 1, 2.6, 0.35, 0], pass: [0.05, 3, 1, 2.4, 0.4, 0], wald: [0.05, 3, 1, 2.4, 0.4, 0] },
   // Paket laden; ohne Prüfung aus den Daten (Fahrrad) die Texturen wieder freigeben
@@ -3458,8 +3460,10 @@ const FEINB = { an: false, da: new Set(), fertig: null, T: null, n: 0, B: null, 
   async lade() { const J = await loadScript('fein_bundle.js', 'NACHTRALLY_FEIN'), g = TOUCH ? 512 : J.g, L = J.schichten.length + 1, cv = document.createElement('canvas'), c = cv.getContext('2d', { willReadFrequently: true });
     const bild = async (b, w, h) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b), z => z.charCodeAt(0))], { type: 'image/webp' })); cv.width = w; cv.height = h; c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, w, h); i.close(); return c.getImageData(0, 0, w, h).data; };
     const F = new Uint8Array(g*g*L*4), N = new Uint8Array(g*g*L*4); for (const [k, q] of J.schichten.entries()) { F.set(await bild(q.f, g, g), k*g*g*4); N.set(await bild(q.n, g, g), k*g*g*4); this.u.uFMi.value[k].fromArray(q.mittel); }
-    this.mauerwerk(F, N, g, L - 1); const feld = (d, srgb) => { const t = new THREE.DataArrayTexture(d, g, g, L); t.format = THREE.RGBAFormat; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = TOUCH ? 2 : 6; t.needsUpdate = true; return t; };
-    const hw = TOUCH ? 1024 : 2048, h = new THREE.DataTexture(new Uint8Array(await bild(J.himmel.f, hw, hw/4)), hw, hw/4); h.wrapS = THREE.RepeatWrapping; h.minFilter = h.magFilter = THREE.LinearFilter; h.needsUpdate = true; this.H = J.himmel; this.T = { f: feld(F, true), n: feld(N, false), h }; Object.assign(this.u.uFFa, { value: this.T.f }); this.u.uFRe.value = this.T.n; this.u.uFHi.value = h; },
+    this.mauerwerk(F, N, g, L - 1); // Eine Abtastung liefert alles: R und G Neigung, B Helligkeit im Verhältnis zum Mittel, A Farbstich (rot gegen blau, beim Gras rot gegen grün)
+    { const lin = Float32Array.from({ length: 256 }, (_, i) => i < 11 ? i/255/12.92 : ((i/255 + 0.055)/1.055)**2.4), n = g*g; for (let k = 0; k < L; k++) { const m = this.u.uFMi.value[k], o = k*n*4, gr = k === 3, W = new Float32Array(n); let s = 0; for (let i = 0; i < n; i++) { const q = o + i*4, a = lin[F[q]]/m.x, b = lin[F[q + 1]]/m.y, c = lin[F[q + 2]]/m.z; W[i] = Math.min(3, 0.3*a + 0.6*b + 0.1*c); s += W[i]; const z = gr ? b : c; N[q + 3] = 127.5 + 127.5*(a - z)/(a + z + 1e-4); } s /= n; for (let i = 0; i < n; i++) N[o + i*4 + 2] = Math.min(255, W[i]/s*85); } }
+    const feld = (d, srgb) => { const t = new THREE.DataArrayTexture(d, g, g, L); t.format = THREE.RGBAFormat; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = TOUCH ? 2 : 6; t.needsUpdate = true; return t; };
+    const hw = TOUCH ? 1024 : 2048, h = new THREE.DataTexture(new Uint8Array(await bild(J.himmel.f, hw, hw/4)), hw, hw/4); h.wrapS = THREE.RepeatWrapping; h.minFilter = h.magFilter = THREE.LinearFilter; h.needsUpdate = true; this.H = J.himmel; this.T = { n: feld(N, false), h }; this.u.uFRe.value = this.T.n; this.u.uFHi.value = h; },
   // Bruchsteinmauer rechnen statt laden: Lagen verschiedener Höhe, versetzte Steine mit runden, unregelmäßigen Kanten, Mörtel liegt tiefer. Kachelt in beide Richtungen
   mauerwerk(F, N, g, lage) { const R = rng(7707), hz = (x, y, p) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u*u*(3 - 2*u), b = v*v*(3 - 2*v), q = (m, n) => { const z = Math.sin(((m%p + p)%p)*127.1 + ((n%p + p)%p)*311.7 + p*17.3)*43758.5453; return z - Math.floor(z); }; return (q(i, j)*(1 - a) + q(i + 1, j)*a)*(1 - b) + (q(i, j + 1)*(1 - a) + q(i + 1, j + 1)*a)*b; };
     const rows = []; let y = 0; const roh = Array.from({ length: 11 }, () => 0.7 + 0.75*R()), sum = roh.reduce((a, b) => a + b); for (const h of roh) { const st = []; let x = 0; while (x < 0.985) { let b = h/sum*(1.05 + 1.5*R()); if (x + b > 0.93) b = 1 - x; const warm = R(), hell = 0.62 + 0.62*R(); st.push([x, x + b, [hell*(0.98 + 0.10*warm), hell*(0.97 + 0.03*warm), hell*(1.0 - 0.16*warm)], R()*0.35, (R() - 0.5)*0.5, (R() - 0.5)*0.5]); x += b; } rows.push([y, y + h/sum, st, R()]); y += h/sum; } rows.at(-1)[1] = 1;
@@ -3471,7 +3475,7 @@ const FEINB = { an: false, da: new Set(), fertig: null, T: null, n: 0, B: null, 
   // Schalter vor dem Bau der Prüfung: beim Verlassen gemeinsame Materialien zurückstellen
   schalte() { this.an = this.dran() && !!this.T; this.w = [null, null]; this.n = 0; const s = sky.material; if (this.an !== (s.defines?.FEIN !== undefined)) { s.defines = this.an ? { FEIN: '' } : {}; for (const k of ['uFHi', 'uFHk', 'uFHs', 'uFHt']) s.uniforms[k] = this.u[k]; s.needsUpdate = true; }
     if (!this.an) { for (const m of this.da) { for (const k in m.defines) if (k.startsWith('FEIN')) delete m.defines[k]; m.needsUpdate = true; } this.da.clear(); } },
-  anwenden(o) { const W = WORLD.mats, T = TK.tr.T, L = this.ART[T.land || (T.open ? 'steppe' : 'wald')], A = new Map([[W.groundM, 2], [W.roadM, 4], [BM.felswand, 1], [BM.felsen, 1], [BM.mauer, 3]]); o.traverse(q => { for (const m of q.material ? [].concat(q.material) : []) { if (!m.isMeshStandardMaterial || m.defines?.FEIN !== undefined) continue; if (!m.userData.fein) { m.userData.fein = 1; haenge(m, 'fein', sh => { Object.assign(sh.uniforms, this.u); }); } m.defines = { ...m.defines, FEIN: '', FEIN_ART: A.get(m) || 0 }; if (A.get(m)) Object.assign(m.defines, { FEIN_FB: L[0].toFixed(2), FEIN_BL: L[1].toFixed(1), FEIN_UE: L[2], FEIN_BM: L[3].toFixed(1), FEIN_BB: L[4].toFixed(2), FEIN_SAND: L[5] }); m.needsUpdate = true; this.da.add(m); } }); },
+  anwenden(o) { const W = WORLD.mats, T = TK.tr.T, L = this.ART[T.land || (T.open ? 'steppe' : 'wald')], A = new Map([[W.groundM, 2], [W.roadM, 4], [BM.felswand, 1], [BM.felsen, 1], [BM.mauer, 3]]); o.traverse(q => { for (const m of q.material ? [].concat(q.material) : []) { if (!m.isMeshStandardMaterial || m.defines?.FEIN !== undefined) continue; if (!m.userData.fein) { m.userData.fein = 1; haenge(m, 'fein', sh => { Object.assign(sh.uniforms, this.u); }); } m.defines = { ...m.defines, FEIN: '', FEIN_ART: A.get(m) || (o === car.obj || o === RV.obj ? 9 : 0) }; if (A.get(m)) Object.assign(m.defines, { FEIN_FB: L[0].toFixed(2), FEIN_BL: L[1].toFixed(1), FEIN_UE: L[2], FEIN_BM: L[3].toFixed(1), FEIN_BB: L[4].toFixed(2), FEIN_SAND: L[5] }); m.needsUpdate = true; this.da.add(m); } }); },
   // Lichtkarte aus dem Höhenraster: R Anteil des sichtbaren Himmels, G Sonne, B Abdunklung unter Bäumen und Büschen. Einmal beim Laden, im Spiel nur eine Abtastung
   licht(tr, trees, arten) { const g = TOUCH ? 512 : 768, e = tr.ge, z = 2*e/g, H = this.Hk = new Float32Array(g*g), O = new Float32Array(g*g).fill(1), D = this.D = new Uint8Array(g*g*4), rk = [3, 7, 15, 32, 70, 150]; this.g = g; this.z = z; this.e = e; for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) H[j*g + i] = rasterY(tr, (i + 0.5)*z - e, (j + 0.5)*z - e);
     this.P = []; const setz = (x, y0, r, h, st) => { this.P.push([x, y0, r, h]); const R = r*1.35, a0 = Math.max(0, Math.floor((x - R + e)/z)), a1 = Math.min(g - 1, Math.ceil((x + R + e)/z)), b0 = Math.max(0, Math.floor((y0 - R + e)/z)), b1 = Math.min(g - 1, Math.ceil((y0 + R + e)/z)); for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) { const d = Math.hypot((a + 0.5)*z - e - x, (b + 0.5)*z - e - y0)/R; if (d < 1) O[b*g + a] *= 1 - st*(1 - d*d); } };
@@ -3482,7 +3486,9 @@ const FEINB = { an: false, da: new Set(), fertig: null, T: null, n: 0, B: null, 
   // Sonne: Strahl über das Gelände, weicher Rand; dazu die Schatten der Bäume außerhalb der Schattenkarte
   sonne() { if (!this.an || !this.D || this.sKZ === KZ) return; this.sKZ = KZ; const { g, z, e, Hk: H, D } = this, l = Math.hypot(MOON_DIR.x, MOON_DIR.z), dx = MOON_DIR.x/l, dz = MOON_DIR.z/l, tn = MOON_DIR.y/l, B = new Float32Array(g*g).fill(1);
     for (const [x, y, r, h] of this.P) { if (h < 1.5) continue; const L = Math.min(h/tn, 45), R = Math.max(r*0.8, z*0.7); for (let s = 0; s < L; s += z) { const a = Math.floor((x - dx*s + e)/z), b = Math.floor((y - dz*s + e)/z); if (a < 1 || b < 1 || a >= g - 1 || b >= g - 1) break; const k = Math.min(0.55, 0.4*R/z)*(1 - 0.5*s/L); B[b*g + a] *= 1 - k; } }
-    for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) { const h0 = H[j*g + i] + 0.5; let f = 1; for (let r = z*1.5; r < 420 && f > 0; r *= 1.22) { const a = Math.round(i + dx*r/z), b = Math.round(j + dz*r/z); if (a < 0 || b < 0 || a >= g || b >= g) break; f = Math.min(f, ((h0 + tn*r - H[b*g + a])/r + 0.012)/0.03); } D[(j*g + i)*4 + 1] = 255*clamp(f, 0, 1)*Math.max(B[j*g + i], 0.3); } this.u.uFLi.value.needsUpdate = true; },
+    for (let j = 0; j < g; j++) for (let i = 0; i < g; i++) { const h0 = H[j*g + i] + 0.5; let f = 1; for (let r = z*1.5; r < 420 && f > 0; r *= 1.22) { const a = Math.round(i + dx*r/z), b = Math.round(j + dz*r/z); if (a < 0 || b < 0 || a >= g || b >= g) break; f = Math.min(f, ((h0 + tn*r - H[b*g + a])/r + 0.012)/0.03); } D[(j*g + i)*4 + 1] = 255*clamp(f, 0, 1)*Math.max(B[j*g + i], 0.3); } { const r = 5, T = new Float32Array(g*g), zeile = (von, nach, schritt, quer) => { for (let j = 0; j < g; j++) { const k = i => j*quer + clamp(i, 0, g - 1)*schritt; let s = 0; for (let i = -r; i <= r; i++) s += von(k(i)); for (let i = 0; i < g; i++) { nach(k(i), s/(2*r + 1)); s += von(k(i + r + 1)) - von(k(i - r)); } } };
+      zeile(k => D[k*4 + 1], (k, v) => { T[k] = v; }, 1, g); zeile(k => T[k], (k, v) => { D[k*4 + 3] = v; }, g, 1); }   // A: Sonne ringsum, für das Licht, das der Boden zurückwirft
+    this.u.uFLi.value.needsUpdate = true; },
   // Farben der Umgebung zum Foto hin, Helligkeit des Himmelslichts etwas zurück, dafür mehr Sonne: Licht und Schatten statt gleichmäßiger Aufhellung
   klima(M, k, wi, stern) { const L = a => a[0]*0.2126 + a[1]*0.7152 + a[2]*0.0722, ton = (a, b, t, f = 1) => { const q = L(a)/L(b); return a.map((x, i) => (x*(1 - t) + b[i]*q*t)*f); }; M.foto = 0; M.rueck = [0, 0, 0]; M.fhell = 1; M.fton = [1, 1, 1, 0];
     if (k === 'blau' && !stern && wi < 2) { M.foto = wi ? 0.55 : 0.8; const q = L(M.hor); M.fhell = 0.8*q/L(this.H.hor); M.fton = [...M.hor.map(x => x/q), 0.75]; M.hemi *= 0.85; M.sonne *= 1.5; return; }   // Wolken aus dem Foto, Farbe der blauen Stunde
@@ -3490,39 +3496,39 @@ const FEINB = { an: false, da: new Set(), fertig: null, T: null, n: 0, B: null, 
     M.foto = wi ? 0.7 : 1; const t = 0.8*M.foto, F = this.H; M.fhell = 0.85*L(M.hor)/L(F.hor); M.hor = ton(M.hor, [1.10, 0.98, 0.90], t); M.zen = ton(M.zen, F.zen, t); M.nebel = ton(M.nebel, [0.92, 0.98, 1.08], t, 0.9); M.glut = M.glut.map(x => x*(1 - 0.5*t)); M.gegen = M.gegen.map(x => x*(1 - t)); M.hemiC = ton(M.hemiC, [0.74, 0.93, 1.20], t, 1 - 0.55*t); M.hemiG = ton(M.hemiG, [1.05, 0.95, 0.80], t, 1 - 0.50*t); M.env *= 1 - 0.3*t;
     M.sonneF = [1, 0.62, 0.34]; M.sonne *= wi ? 1.8 : 4.4; M.rueck = M.sonneF.map((x, i) => x*[0.34, 0.27, 0.19][i]*M.sonne*0.13); },
   stelle(M) { const u = this.u; u.uFHs.value = M.foto; u.uFM.value.w = KZ === 'nacht' ? 0.45 : 1; u.uFHt.value.fromArray(M.fton); u.uFHk.value.set(this.H.sonne - Math.atan2(skyU.sunDir.value.z, skyU.sunDir.value.x)/(2*Math.PI), clamp((Math.asin(clamp(MOON_DIR.y, 0, 1))*180/Math.PI - 4.7)/90, 0, 0.07), M.fhell/this.H.gain, this.H.stufen); u.uFRu.value.setRGB(...M.rueck); u.uFSd.value.copy(MOON_DIR); u.uFSo.value.setRGB(...M.sonneF).multiplyScalar(M.sonne*(KZ === 'nacht' ? 0.6 : 2)); },
-  takt() { if (!this.an) return; const n = this.n++; if (n === 0 || n === 60) this.anwenden(scene); else if (n % 90 === 0) for (const o of [car.obj, RV.an && RV.obj]) if (o) this.anwenden(o);   // die ganze Welt nur zweimal durchgehen, auf langen Strecken sind das über 13 000 Teile
-    [car.obj, RV.an ? RV.obj : null].forEach((o, k) => { const b = this.u.uFB.value[k]; if (!o || !o.visible) { b.w = 0; return; } if (this.w[k] !== o) { this.w[k] = o; this.anwenden(o); } o.updateMatrixWorld(); this.u.uFA.value[k].copy(o.matrixWorld).invert(); const h = isTrabi() !== !!k ? TRABI.hubs : null; b.set(h ? 0.63 : 0.73, h ? 1.07 : 1.26, h ? -1.07 : -1.26, 1); }); },
+  takt() { if (!this.an) return; const n = this.n++; if (n === 0 || n % 90 === 0) for (const o of [car.obj, RV.an && RV.obj]) if (o) this.anwenden(o); if (n === 0 || n === 60) this.anwenden(scene);   // die ganze Welt nur zweimal durchgehen, auf langen Strecken sind das über 13 000 Teile
+    [car.obj, RV.an ? RV.obj : null].forEach((o, k) => { const b = this.u.uFB.value[k]; if (!o || !o.visible) { b.w = 0; return; } if (this.w[k] !== o) { this.w[k] = o; this.anwenden(o); } o.updateMatrixWorld(); this.u.uFA.value[k].copy(o.matrixWorld).invert(); this.u.uFO.value[k].setFromMatrixPosition(o.matrixWorld); const h = isTrabi() !== !!k ? TRABI.hubs : null; b.set(h ? 0.63 : 0.73, h ? 1.07 : 1.26, h ? -1.07 : -1.26, 1); }); },
   chunks() { const C = THREE.ShaderChunk, vor = (n, t) => { C[n] = t + '\n' + C[n]; }, nach = (n, t) => { C[n] += '\n' + t; };
     vor('lights_physical_pars_fragment', `#ifdef FEIN
  #define FEIN_L(a, b) a
- uniform highp sampler2DArray uFFa, uFRe; uniform sampler2D uFLi; uniform vec4 uFM, uFB[2]; uniform vec3 uFMi[5], uFRu, uFSo, uFSd; uniform mat4 uFA[2]; vec3 feinN = vec3(0.0); float feinK = 1.0;
+ uniform highp sampler2DArray uFRe; uniform sampler2D uFLi; uniform vec4 uFM, uFB[2]; uniform vec3 uFO[2], uFRu, uFSo, uFSd; uniform mat4 uFA[2]; vec3 feinN = vec3(0.0); float feinK = 1.0;
  ${FEIN_HIMMEL}
  vec3 feinOrt() { return cameraPosition - vViewPosition*mat3(viewMatrix); }
  float feinSicht(vec3 w) { return texture2D(uFLi, (w.xz + uFM.x)*uFM.y).g; }
- vec3 feinZu(vec3 c, float l, float bunt) { vec3 m = uFMi[int(l)]; return mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))/dot(m, vec3(0.3, 0.6, 0.1))), c/m, bunt); }
-#if FEIN_ART > 0
+#if FEIN_ART > 0 && FEIN_ART < 9
+ vec3 feinZu(vec2 c, float l, float bunt) { float h = c.x*3.0, w = (c.y*2.0 - 1.0)*bunt; return h*(l > 2.5 && l < 3.5 ? vec3(1.0 + w, 1.0 - w, 1.0) : vec3(1.0 + w, 1.0, 1.0 - w)); }
  // von oben; zweite, gedrehte Lage gegen Wiederholung
- vec3 feinOben(vec2 p, vec2 dx, vec2 dy, float l, float m, float bunt, float re) { float z = smoothstep(0.35, 0.65, vn(p*0.19 + 3.0)); vec3 c = vec3(0.0); vec2 b = vec2(0.0); mat2 q = mat2(0.6, 0.8, -0.8, 0.6);
-  if (z < 0.98) { c += (1.0 - z)*textureGrad(uFFa, vec3(p/m, l), dx/m, dy/m).rgb; b += (1.0 - z)*(textureGrad(uFRe, vec3(p/m, l), dx/m, dy/m).xy*2.0 - 1.0)*vec2(1.0, -1.0); }
-  if (z > 0.02) { float n = m*1.37; vec2 u = q*p/n + 0.37; c += z*textureGrad(uFFa, vec3(u, l), q*dx/n, q*dy/n).rgb; b += z*((textureGrad(uFRe, vec3(u, l), q*dx/n, q*dy/n).xy*2.0 - 1.0)*vec2(1.0, -1.0)*q); }
+ vec3 feinOben(vec2 p, vec2 dx, vec2 dy, float l, float m, float bunt, float re) { float z = smoothstep(0.42, 0.58, vn(p*0.19 + 3.0)); vec2 c = vec2(0.0), b = vec2(0.0); mat2 q = mat2(0.6, 0.8, -0.8, 0.6);
+  if (z < 0.99) { vec4 t = textureGrad(uFRe, vec3(p/m, l), dx/m, dy/m)*(1.0 - z); c += t.zw; b += (t.xy*2.0 - (1.0 - z))*vec2(1.0, -1.0); }
+  if (z > 0.01) { float n = m*1.37; vec4 t = textureGrad(uFRe, vec3(q*p/n + 0.37, l), q*dx/n, q*dy/n)*z; c += t.zw; b += ((t.xy*2.0 - z)*vec2(1.0, -1.0))*q; }
   feinN += vec3(b.x, 0.0, b.y)*re; return feinZu(c, l, bunt); }
- // seitlich und von oben, je nach Neigung der Fläche
- vec3 feinRund(vec3 p, vec3 N, float l, float m, float bunt, float re) { vec3 dx = dFdx(p)/m, dy = dFdy(p)/m, w = pow(abs(N), vec3(6.0)), c = vec3(0.0), n = vec3(0.0); p /= m; w /= w.x + w.y + w.z; w = max(w - 0.06, 0.0); w /= w.x + w.y + w.z;
-  if (w.x > 0.0) { c += w.x*textureGrad(uFFa, vec3(p.z, -p.y, l), vec2(dx.z, -dx.y), vec2(dy.z, -dy.y)).rgb; vec2 b = textureGrad(uFRe, vec3(p.z, -p.y, l), vec2(dx.z, -dx.y), vec2(dy.z, -dy.y)).xy*2.0 - 1.0; n += w.x*vec3(0.0, b.y, b.x); }
-  if (w.z > 0.0) { c += w.z*textureGrad(uFFa, vec3(p.x, -p.y, l), vec2(dx.x, -dx.y), vec2(dy.x, -dy.y)).rgb; vec2 b = textureGrad(uFRe, vec3(p.x, -p.y, l), vec2(dx.x, -dx.y), vec2(dy.x, -dy.y)).xy*2.0 - 1.0; n += w.z*vec3(b.x, b.y, 0.0); }
-  if (w.y > 0.0) { c += w.y*textureGrad(uFFa, vec3(p.xz, l), dx.xz, dy.xz).rgb; vec2 b = textureGrad(uFRe, vec3(p.xz, l), dx.xz, dy.xz).xy*2.0 - 1.0; n += w.y*vec3(b.x, 0.0, -b.y); }
+ // seitlich und von oben, je nach Neigung der Fläche; meist genügt eine Richtung
+ vec3 feinRund(vec3 p, vec3 N, float l, float m, float bunt, float re) { vec3 dx = dFdx(p)/m, dy = dFdy(p)/m, w = pow(abs(N), vec3(8.0)), n = vec3(0.0); vec2 c = vec2(0.0); p /= m; w /= w.x + w.y + w.z; w = max(w - 0.12, 0.0); w /= w.x + w.y + w.z;
+  if (w.x > 0.0) { vec4 t = textureGrad(uFRe, vec3(p.z, -p.y, l), vec2(dx.z, -dx.y), vec2(dy.z, -dy.y)); c += w.x*t.zw; n += w.x*vec3(0.0, t.yx*2.0 - 1.0); }
+  if (w.z > 0.0) { vec4 t = textureGrad(uFRe, vec3(p.x, -p.y, l), vec2(dx.x, -dx.y), vec2(dy.x, -dy.y)); c += w.z*t.zw; n += w.z*vec3(t.xy*2.0 - 1.0, 0.0); }
+  if (w.y > 0.0) { vec4 t = textureGrad(uFRe, vec3(p.xz, l), dx.xz, dy.xz); c += w.y*t.zw; n += w.y*vec3(t.x*2.0 - 1.0, 0.0, 1.0 - t.y*2.0); }
   feinN += n*re; return feinZu(c, l, bunt); }
 #endif
  // Unterboden und Reifen halten Himmelslicht und Sonne ab. Lage im Auto, damit der Schatten auch am Hang und beim Einfedern sitzt
- float feinStand(vec3 w) { float k = 1.0; for (int i = 0; i < 2; i++) if (uFB[i].w > 0.0) { vec3 p = (uFA[i]*vec4(w, 1.0)).xyz; if (abs(p.x) > 2.5 || abs(p.z) > 4.0) continue; float h = 1.0 - smoothstep(0.03, 0.30, p.y); h *= 1.0 - smoothstep(0.10, 0.90, -p.y);
+ float feinStand(vec3 w) { float k = 1.0; for (int i = 0; i < 2; i++) if (uFB[i].w > 0.0 && distance(w, uFO[i]) < 5.0) { vec3 p = (uFA[i]*vec4(w, 1.0)).xyz; if (abs(p.x) > 2.5 || abs(p.z) > 4.0) continue; float h = 1.0 - smoothstep(0.03, 0.30, p.y); h *= 1.0 - smoothstep(0.10, 0.90, -p.y);
    vec2 q = vec2(abs(p.x), p.z - 0.5*(uFB[i].y + uFB[i].z)), r = vec2(uFB[i].x - 0.02, 0.5*(uFB[i].y - uFB[i].z) + 0.52); float d = length(max(vec2(q.x, abs(q.y)) - r, 0.0)); k *= 1.0 - h*(0.80*exp(-d*d*9.0) + 0.10*exp(-d*2.2));
    vec2 t = vec2(q.x - uFB[i].x, min(abs(p.z - uFB[i].y), abs(p.z - uFB[i].z))); k *= 1.0 - 0.75*h*exp(-dot(t*t, vec2(45.0, 22.0))); } return k; }
 #else
  #define FEIN_L(a, b) b
 #endif`);
     nach('color_fragment', `#ifdef FEIN
- #if FEIN_ART > 0
- { vec3 fW = feinOrt(), fG = inverseTransformDirection(normalize(vNormal), viewMatrix); 
+ #if FEIN_ART > 0 && FEIN_ART < 9
+ { vec3 fW = feinOrt(), fG = inverseTransformDirection(normalize(vNormal), viewMatrix); float fNah = 1.0 - smoothstep(110.0, 160.0, length(vViewPosition)); if (fNah > 0.0) { vec3 fAlt = diffuseColor.rgb;
  #if FEIN_ART == 1
   diffuseColor.rgb *= mix(vec3(1.0), feinRund(fW, fG, 0.0, 4.5, FEIN_FB, 0.9), 0.85);
  #elif FEIN_ART == 2
@@ -3544,16 +3550,19 @@ const FEINB = { an: false, da: new Set(), fertig: null, T: null, n: 0, B: null, 
  #endif
   if (fa > 0.01) c = mix(c, feinOben(fW.xz, dx, dy, 2.0, 2.6, 0.3, 0.35*fa*(1.0 - gPf)), 0.55*fa); if (ue > 0.01) c = mix(c, mix(vec3(1.0), feinOben(fW.xz, dx, dy, FEIN_BL, FEIN_BM, FEIN_BB, 0.8*ue), 0.75), ue); diffuseColor.rgb *= mix(c, vec3(1.0), uSchnee); }
  #endif
- feinN *= 1.0 - 0.7*uSchnee; }
+ diffuseColor.rgb = mix(fAlt, diffuseColor.rgb, fNah); feinN *= (1.0 - 0.7*uSchnee)*fNah; } }
  #endif
 #endif`);
     vor('lights_physical_fragment', `#ifdef FEIN
- #if FEIN_ART > 0
+ #if FEIN_ART > 0 && FEIN_ART < 9
  normal = normalize(normal + (viewMatrix*vec4(feinN, 0.0)).xyz);
  #endif
 #endif`);
     vor('lights_fragment_begin', `#ifdef FEIN
- vec2 feinU = (feinOrt().xz + uFM.x)*uFM.y; vec4 feinL = mix(vec4(1.0/max(uFM.z, 0.01), 1.0, 1.0, 1.0), texture2D(uFLi, clamp(feinU, 0.002, 0.998)), smoothstep(0.0, 0.03, min(min(feinU.x, feinU.y), min(1.0 - feinU.x, 1.0 - feinU.y)))); feinK = feinStand(feinOrt());
+ vec2 feinU = (feinOrt().xz + uFM.x)*uFM.y; vec4 feinL = mix(vec4(1.0/max(uFM.z, 0.01), 1.0, 1.0, 1.0), texture2D(uFLi, clamp(feinU, 0.002, 0.998)), smoothstep(0.0, 0.03, min(min(feinU.x, feinU.y), min(1.0 - feinU.x, 1.0 - feinU.y)))); 
+ #if FEIN_ART == 2 || FEIN_ART == 4 || FEIN_ART == 9
+ feinK = feinStand(feinOrt());
+ #endif
  #define FEIN_S feinL.g
 #else
  #define FEIN_S 1.0
@@ -3561,11 +3570,11 @@ const FEINB = { an: false, da: new Set(), fertig: null, T: null, n: 0, B: null, 
     C.lights_fragment_begin = C.lights_fragment_begin.replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n#ifdef FEIN\n directLight.color *= mix(1.0, feinK, 0.85);\n#endif');
     nach('lights_fragment_end', `#ifdef FEIN
  { vec3 fN = inverseTransformDirection(normal, viewMatrix); float fl = feinL.r*uFM.z;
- #if FEIN_ART > 0
+ #if FEIN_ART > 0 && FEIN_ART < 9
   fl *= feinL.b;
  #endif
  fl = mix(1.0, fl, uFM.w);
- reflectedLight.indirectDiffuse *= clamp(fl, 0.25, 1.5); reflectedLight.indirectDiffuse += diffuseColor.rgb*uFRu*(textureLod(uFLi, (feinOrt().xz + uFM.x)*uFM.y, 3.5).g*(0.7 - 0.5*fN.y)); reflectedLight.indirectDiffuse *= feinK; reflectedLight.indirectSpecular *= feinK*clamp(fl, 0.25, 1.0); }
+ reflectedLight.indirectDiffuse *= clamp(fl, 0.25, 1.5); reflectedLight.indirectDiffuse += diffuseColor.rgb*uFRu*(feinL.a*(0.7 - 0.5*fN.y)); reflectedLight.indirectDiffuse *= feinK; reflectedLight.indirectSpecular *= feinK*clamp(fl, 0.25, 1.0); }
 #endif`); } };
 let sTakt = 0; const sRe = new THREE.Vector3(), sHo = new THREE.Vector3(); const sOrt = new THREE.Vector3(1e9, 0, 0), bodenS = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 5, 6, 10).rotateX(-Math.PI/2), new THREE.MeshBasicMaterial({ transparent: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor })); bodenS.renderOrder = 1; bodenS.visible = false; bodenS.frustumCulled = false; scene.add(bodenS);
 bodenS.material.map = canvasTex(64, 128, (g, w, h) => { const d = g.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const x = Math.max(0, Math.abs(i/w*2 - 1)*1.25 - 0.74)/0.51, y = Math.max(0, Math.abs(j/h*2 - 1)*2.5 - 1.9)/0.6, a = Math.max(0, 1 - Math.hypot(x, y)); { const k = Math.max(0, 1 - Math.hypot((Math.abs(i/w*2 - 1)*1.25 - 0.74)/0.26, (Math.abs(j/h*2 - 1)*2.5 - 1.26)/0.42)), g0 = 0.88*a*a*(3 - 2*a), g1 = 0.7*k*k*(3 - 2*k); d.data[(j*w + i)*4 + 3] = 255*(1 - (1 - g0)*(1 - g1)); } } g.putImageData(d, 0, 0); }, false);
@@ -4425,7 +4434,7 @@ setInterval(() => { if (AU.sfx && VO.duck !== VO.redet) { VO.duck = VO.redet; AU
 const say = (...T) => VO.sag(...T);
 
 // =================== Spielzustand ===================
-const OPT = { veh: store.get('veh', 'car'), track: null, kit: null, voice: true, music: true, gfx: store.get('gfx', matchMedia('(pointer: coarse)').matches ? 1 : 2), hq: true, schaden: store.get('schaden', 'leicht'), arcade: store.get('arcade', true), gegner: store.get('gegner', 'pass'), tod: TOD[store.get('tod2', 'auto')] ? store.get('tod2', 'auto') : 'abendrot', wx: store.get('wx2', 'wet'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), ambS: store.get('ambS', 20), kam: store.get('kam', 5.8), woelb: store.get('woelb', 12), film: store.get('film', 50), kino: store.get('kino', false), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
+const OPT = { veh: store.get('veh', 'car'), fein: store.get('fein', true), track: null, kit: null, voice: true, music: true, gfx: store.get('gfx', matchMedia('(pointer: coarse)').matches ? 1 : 2), hq: true, schaden: store.get('schaden', 'leicht'), arcade: store.get('arcade', true), gegner: store.get('gegner', 'pass'), tod: TOD[store.get('tod2', 'auto')] ? store.get('tod2', 'auto') : 'abendrot', wx: store.get('wx2', 'wet'), mist: store.get('mist2', 2), bloom: store.get('bloom2', 4), amb: store.get('amb2', 50), ambS: store.get('ambS', 20), kam: store.get('kam', 5.8), woelb: store.get('woelb', 12), film: store.get('film', 50), kino: store.get('kino', false), flux: store.get('flux', 3000), tiltA: store.get('tiltA', null) };   // Standard: Dunst 2 %, Grundlicht 1,3 lx, Bloom 4 %
 const keys = {}; addEventListener('keydown', e => { keys[e.code] = true; onKey(e); if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); }); addEventListener('keyup', e => { keys[e.code] = false; });
 let LAMPS = {}; const car = { obj: null };
 const GS = { mode: 'menu', t: 0, started: false, cnt: 0, score: 0, combo: 1, comboT: 0, driftT: 0, air: 0, maxAir: 0, hits: 0, deerHits: 0, deerDodged: 0, cpi: 0, splits: [], hb: false, cam: 0, noteIdx: 0, penalty: 0, cleanSince: 0, ghost: [], ghostRec: [], maxV: 0, driftTotal: 0, spotDist: [] };
@@ -5632,6 +5641,24 @@ const PL = { gz: 0, gx: undefined, gq: null, gl: false, an: store.get('fps', tru
     const b = Math.max(1, (w - L - R)*10/e); for (const r of z) { const f1 = 1000/Math.max(r[2], 1); g.fillStyle = r[1] < 30 ? '#ff4d6a' : r[1] < 57 ? '#ffb24d' : '#5bd16b'; g.fillRect(X(r[0]), Y(r[1]), b, h - U - Y(r[1])); g.fillStyle = '#fff'; g.fillRect(X(r[0]), Y(f1), b, 1.5); } },
   text() { const D = this.daten(), { z, lang, ...k } = D; return JSON.stringify(k) + '\n' + D.spalten + '\n' + z.map(r => r.join()).join('\n') + '\nLange Bilder (m,ms,cpu_ms,Anlass)\n' + lang.map(r => r.join()).join('\n'); },
   async sende() { const b = $('prSend'); b.disabled = true; b.textContent = tx('Speichern …'); try { const db = await Promise.race([window.claude?.use?.('db') ?? null, new Promise(r => setTimeout(r, 12000, null))]); if (!db) throw 0; const D = this.daten(); await db.collection('fps').doc(D.wann.replace(/[^0-9]/g, '')).set({ ...D, z: JSON.stringify(D.z), lang: JSON.stringify(D.lang) }); b.textContent = tx('Gespeichert'); } catch (e) { console.warn('Protokoll nicht gespeichert', e); b.textContent = tx('Nicht verfügbar'); } b.disabled = false; } };
+// Aufwand je Bildteil: Auto an die langsamste Stelle der letzten Fahrt stellen, Teile des Bildes einzeln weglassen und jeweils warten, bis die Grafikkarte fertig ist.
+// Vor und nach jedem Teil wird das volle Bild gemessen: Laufen nebenbei andere Programme, trifft es beide gleich. Zwei Runden, es zählt der Median
+const KOST = { an: false,
+  teile() { const W = WORLD.mats, G = { boden: new Set([W.groundM]), strasse: new Set([W.roadM]), pflanzen: new Set(), auto: new Set(), rest: new Set() }, autos = new Set(); for (const o of [car.obj, RV.an && RV.obj]) if (o) o.traverse(q => { for (const m of q.material ? [].concat(q.material) : []) { autos.add(m); G.auto.add(m); } });
+    scene.traverse(q => { for (const m of q.material ? [].concat(q.material) : []) { if (autos.has(m) || m === W.groundM || m === W.roadM || m === sky.material) continue; (m.alphaTest > 0 || m.alphaToCoverage || q.isInstancedMesh ? G.pflanzen : G.rest).add(m); } });
+    const weg = n => { let alt; return [() => { alt = [...G[n]].map(m => [m, m.visible]); for (const m of G[n]) m.visible = false; }, () => alt.forEach(([m, v]) => { m.visible = v; })]; }, setz = (o, k, v) => { let alt; return [() => { alt = o[k]; o[k] = v; }, () => { o[k] = alt; }]; }, S = setz(OPT, 'film', 0), pr = renderer.getPixelRatio(), aa = rtMain.samples, fein = v => () => { OPT.fein = v; FEINB.schalte(); applyConditions(); FEINB.takt(); };
+    return { 'Feine Darstellung': FEINB.an ? [fein(false), fein(true)] : null, 'Halbe Bildpunkte': [() => { renderer.setPixelRatio(pr*0.7071); resize(); }, () => { renderer.setPixelRatio(pr); resize(); }], 'Kantenglättung': [() => { rtMain.samples = 0; rtMain.dispose(); }, () => { rtMain.samples = aa; rtMain.dispose(); }], 'Schattenkarten zeichnen': setz(renderer.shadowMap, 'autoUpdate', false), 'Alle Sonnenschatten': setz(moon, 'castShadow', false), 'Lampenschatten': setz(spots[0], 'castShadow', false),
+      'Dunst und Umgebungsschatten': hazePass.material.defines.VOR ? setz(VOR, 'zeichne', () => {}) : null, 'Kamerafilter und Kino': S, 'Pflanzen und Kleinteile': weg('pflanzen'), 'Boden': weg('boden'), 'Straße': weg('strasse'), 'Autos': weg('auto'), 'Übriges': weg('rest'), 'Himmel': setz(sky.material, 'visible', false) }; },
+  zeit(n) { const g = renderer.getContext(), px = new Uint8Array(4), T = []; for (let i = 0; i < n; i++) { const t = performance.now(); renderer.info.reset(); renderAll(); renderer.setRenderTarget(null); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); T.push(performance.now() - t); } return T.slice(1).sort((a, b) => a - b)[(n - 1) >> 1]; },
+  los() { if (this.an || !TK.tr) return; this.an = true; const z = PL.daten().z.filter(r => r[0] > 100), s = z.length ? z.sort((a, b) => a[1] - b[1])[0][0] : 700, b = $('prKost'); b.disabled = true;
+    closeSnd(); GS.paused = null; DYN.init(); LADE.los(() => { $('prot').classList.add('hidden'); startStage(); $('count').classList.add('hidden'); GS.cnt = 1e6; const tr = TK.tr, i = clamp(Math.round(s/tr.len*tr.N), 8, tr.N - 9); Object.assign(V, { x: tr.X[i], z: tr.Z[i], y: tr.Y[i], psi: tr.H[i], si: i, s, lat: 0, needSettle: true });
+      setTimeout(() => this.messe(s).catch(e => console.warn('Messung abgebrochen', e)).finally(() => { this.an = false; b.disabled = false; GS.mode = 'menu'; GS.cnt = 0; $('count').classList.add('hidden'); applyConditions(); showMenu(); $('prot').classList.remove('hidden'); }), 2500); }); },
+  async messe(s) { const ruhe = ms => new Promise(f => setTimeout(f, ms)), T = this.teile(), E = {}, voll = [], n = this.n || 9, g = renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'), I = renderer.info.render;
+    this.zeit(3); const dr = [I.calls, I.triangles]; for (let runde = 0; runde < (this.r || 2); runde++) for (const [k, p] of Object.entries(T)) { if (!p) continue; $('stage').textContent = `${tx('Messung läuft …')} ${k}`; const a = this.zeit(n); let m; try { p[0](); this.zeit(3); await ruhe(60); m = this.zeit(n); } finally { p[1](); } this.zeit(3); await ruhe(60); const c = this.zeit(n); voll.push(a, c); (E[k] ||= []).push([(a + c)/2, m]); }
+    voll.sort((a, b) => a - b); const D = { art: 'aufwand', wann: new Date().toISOString(), wp: OPT.track, stelle: s, stufe: GFX[OPT.gfx].name, zeit: KZ, wetter: OPT.wx, gpu: x ? String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '', bild: `${rtMain.width}x${rtMain.height}`, aufrufe: dr[0], dreiecke: dr[1], voll_ms: +voll[voll.length >> 1].toFixed(2), voll_von_bis: `${voll[0].toFixed(1)} bis ${voll.at(-1).toFixed(1)}`, teile: JSON.stringify(E, (k, v) => typeof v === 'number' ? +v.toFixed(2) : v) }; this.D = D;
+    const L = Object.entries(E).map(([k, v]) => [k, v.reduce((a, q) => a + q[0] - q[1], 0)/v.length]).sort((a, b) => b[1] - a[1]); $('kostT').classList.remove('hidden'); $('kostL').innerHTML = L.map(([k, d]) => `<tr><td>${k}</td><td>${komma(d.toFixed(1))} ms</td><td>${komma((D.voll_ms - d).toFixed(1))} ms</td></tr>`).join('') + `<tr><td>${s} m, ${D.bild}</td><td></td><td>${komma(D.voll_ms.toFixed(1))} ms</td></tr>`;
+    try { const db = await AF.ablage('db'); if (db) { await db.collection('fps').doc(D.wann.replace(/[^0-9]/g, '') + 'a').set(D); this.da = true; } } catch (e) { console.warn('Messung nicht gespeichert', e); } } };
+$('prKost').onclick = () => KOST.los();
 $('prZu').onclick = () => $('prot').classList.add('hidden'); $('prSend').onclick = () => PL.sende(); $('prKopie').onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(PL.text()); b.textContent = tx('Kopiert'); } catch { b.textContent = tx('Kopieren fehlgeschlagen'); } setTimeout(() => { b.textContent = tx('KOPIEREN'); }, 2500); };
 $('finProt').onclick = $('menuProt').onclick = () => { $('prSend').textContent = tx('SPEICHERN'); PL.zeige(); };
 $('hzRow').style.display = TOUCH ? '' : 'none'; OPT.takt = store.get('takt', store.get('hz120', false) ? 120 : 60); OPT.hz120 = OPT.takt === 120; GS.cam = store.get('cam', 0); Object.assign(OPT, { cockpit: store.get('cockpit', true), kopf: store.get('kopf', 50), innenW: store.get('innenW', 0), sitz: store.get('sitz', 0), lenk: store.get('lenk', 1), weg: store.get('weg', 50), pedal: store.get('pedal', TOUCH ? 'eins' : 'zwei'), pedK: store.get('pedK', 2) });
@@ -5948,7 +5975,8 @@ function showMenu() {
   $('tasten').innerHTML = T([['←→', tx('Lenken')], ['↑', tx('Gas')], ['↓', tx(auto ? 'Bremse, im Stand rückwärts' : 'Bremse')], [leer, tx('Handbremse')], ...(auto ? [['E / Q', tx('Schalten')], ['G', tx('Handschaltung')]] : []), ['R', tx('Zurück auf Strecke')], ['H', tx('Fernlicht')], ['L', tx('Scheinwerfer wechseln')], ['C', tx('Kamera wechseln')], ['F', tx('Freie Kamera')], ['P', tx('Foto')], ['O', tx('Bildeinstellungen')], ['T', tx('Tageszeit')], ['N', tx('Wetter')], ['M', tx('Musik')], ['B', tx('Lichttest')], ['V', tx('Abstandsmarken')], ['Esc', tx('Menü')]]).join('');
 }
 $('oUmg').value = OPT.umg = store.get('umg', 70); $('oUmgO').textContent = OPT.umg + ' %'; $('oUmg').oninput = e => { OPT.umg = +e.target.value; $('oUmgO').textContent = OPT.umg + ' %'; store.set('umg', OPT.umg); };
-$('oWeg').oninput = e => { OPT.weg = +e.target.value; $('oWegO').textContent = OPT.weg + ' %'; store.set('weg', OPT.weg); }; $('oHand').checked = OPT.hand = store.get('hand', false); $('oHand').onchange = e => { OPT.hand = e.target.checked; store.set('hand', OPT.hand); }; $('oTiere').checked = OPT.tiere = store.get('tiere', true); $('oTiere').onchange = e => { OPT.tiere = e.target.checked; store.set('tiere', OPT.tiere); };
+$('oWeg').oninput = e => { OPT.weg = +e.target.value; $('oWegO').textContent = OPT.weg + ' %'; store.set('weg', OPT.weg); }; $('oHand').checked = OPT.hand = store.get('hand', false); $('oHand').onchange = e => { OPT.hand = e.target.checked; store.set('hand', OPT.hand); }; $('oFein').checked = OPT.fein; $('oFein').onchange = e => { OPT.fein = e.target.checked; store.set('fein', OPT.fein); };   // wirkt ab dem nächsten Start
+$('oTiere').checked = OPT.tiere = store.get('tiere', true); $('oTiere').onchange = e => { OPT.tiere = e.target.checked; store.set('tiere', OPT.tiere); };
 // Tasten: sofort sichtbarer Druck und ein kurzer Stups, auch wenn danach gerechnet wird
 { const los = e => { const b = e.target.closest?.('button,.sw,#auto label,.tb'); if (!b || b.disabled) return; b.classList.add('druck'); setTimeout(() => b.classList.remove('druck'), 170); if (e.pointerType !== 'mouse') navigator.vibrate?.(b.matches('.go') ? 22 : 12); }; addEventListener('pointerdown', los, { capture: true, passive: true }); }
 // Beschriftung passt sich der Taste an: Schrift verkleinern, bis sie hineinpasst
@@ -6029,7 +6057,7 @@ loadScript('klang_bundle.js', 'NACHTRALLY_KLANG').then(() => { if (car.obj && OP
 { const T = TRACKS[OPT.veh].find(t => t.id === OPT.track) || TRACKS[OPT.veh][0]; const tr = genTrack(OPT.veh, T); buildWorld(tr); car.obj = OPT.veh === 'car' ? makeCar() : makeBike(); scene.add(car.obj);
 loadCarModels();
   Object.assign(V, { x: tr.X[8], z: tr.Z[8], y: tr.Y[8], psi: tr.H[8], si: 8, s: 8 }); applyBeam(); GS.mode = 'menu'; }
-window.__game = { FEINB, streckenBild, BB, SPIEGEL, INNEN, sicht, ampel, notes, finish, pop, kennlinie, KB, MUS, VO, sprechanlage, KINO, VOR, feldAus, NL, ENG, rebuildCar, PF, TS, LADE, PASST, WEHE, SPUR, WH, LACK, BR, FR_, richtung, nearest, FEHLT, sprache, reiter, FERNLICHT, gehwegY, get LAMPS() { return LAMPS; }, RV, PUB, BM, FW, BAN, FILM, VD, DACHP, dachY, LERN, store, get deer() { return deer; }, AFD, ORT, AF, SK, KL, AU, beule, besatzungSchritt, MASS, FREI, sicht, leuchtentest, testEnde, onKey, foto, gerade, schalte, PL, DYN, SZ, SD, WETTER, KLIMA: () => KLIMA, LEB: () => LEB, lebenSchritt, stelleGrafik, groundAt, roadY, hazePass, updateWeather, stelleKlima, klima, streu, moon, hemi, DYN, loftBody, RALLY_BODY, TRABI_BODY, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
+window.__game = { FEINB, KOST, streckenBild, BB, SPIEGEL, INNEN, sicht, ampel, notes, finish, pop, kennlinie, KB, MUS, VO, sprechanlage, KINO, VOR, feldAus, NL, ENG, rebuildCar, PF, TS, LADE, PASST, WEHE, SPUR, WH, LACK, BR, FR_, richtung, nearest, FEHLT, sprache, reiter, FERNLICHT, gehwegY, get LAMPS() { return LAMPS; }, RV, PUB, BM, FW, BAN, FILM, VD, DACHP, dachY, LERN, store, get deer() { return deer; }, AFD, ORT, AF, SK, KL, AU, beule, besatzungSchritt, MASS, FREI, sicht, leuchtentest, testEnde, onKey, foto, gerade, schalte, PL, DYN, SZ, SD, WETTER, KLIMA: () => KLIMA, LEB: () => LEB, lebenSchritt, stelleGrafik, groundAt, roadY, hazePass, updateWeather, stelleKlima, klima, streu, moon, hemi, DYN, loftBody, RALLY_BODY, TRABI_BODY, frame, TS, THREE, renderAll, camera, scene, car, makeCar, buildWorld, genTrack, TRACKS, WORLD: () => WORLD, updateLampUniforms, applyBeam, updateCamera, ENG, CAR, applyEngineToCar, settleCar, SUS, GS, V, keys, OPT, startStage, renderer, bloom, TK, applyBeam, applyConditions, stepCar, vertical };
 requestAnimationFrame(frame);
 </script>
 </body>

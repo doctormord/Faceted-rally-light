@@ -859,3 +859,10 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Außerhalb des Höhenrasters ist die Lichtkarte neutral, vorher zogen sich dort die Randwerte weiter.
 - Lichttest und Fahrrad nutzen weiter die einfache Darstellung, dort gibt es keine Streckendaten oder es wird gemessen.
 - Gemessen (Nacht, nur Lampen, ausgeleuchtete Fläche neu zu alt): WP 1 0,995, WP 4 1,001, WP 5 0,99 bis 1,03, WP 9 0,999. Bildrate auf Handy und Mac nicht gemessen.
+
+## 2026-12-29: Feine Darstellung sparsamer, Schalter und Aufwandsmessung
+- Anlass: Fahrten am Mac auf Hoch, WP 8 im Schnitt 54 fps (Wald 30 bis 45), WP 6 im Schnitt 42, auf Niedrig 60. Nebenbei lief ein Unreal-Bau, die Werte gelten also nicht für das Spiel allein. Ältere Messungen vom Mac gibt es nicht.
+- Oberflächen: eine Textur statt zwei (R G Neigung, B Helligkeit im Verhältnis zum Mittel, A Farbstich), weniger überlappende Lagen, jenseits von 110 bis 160 m keine Einzelheiten. Kontaktschatten nur auf Straße, Boden und Autos im Umkreis von 5 m. Bild an derselben Stelle auf WP 8 im Mittel gleich (Farbmittel auf 0,1 Stufen), Lampenlicht nachts gleich auf 1 %.
+- Schalter „Feine Darstellung“ unter „Bild“ (`OPT.fein`, voreingestellt an), wirkt ab dem nächsten Start.
+- `KOST` („AUFWAND MESSEN“ im Bildraten-Protokoll): stellt das Auto an die langsamste Stelle der letzten Fahrt, lässt Teile des Bildes einzeln weg und misst die Bildzeit bis zum Ende der Grafikarbeit, zwei Runden, volles Bild vor und nach jedem Teil. Ergebnis in der Ablage `fps`.
+- Der Gewinn auf einer echten Grafikkarte ist nicht gemessen.
