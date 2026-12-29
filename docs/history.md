@@ -832,3 +832,7 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: „Überall die neue“. Alle Ansagen von Berta und Emil, deutsch und englisch, sind mit Chatterbox Multilingual V3 (MIT) neu gesprochen, ruhig, angespannt und gerufen. Tonhöhe und Tempo sind nicht nachträglich verändert. Namen, Schlüssel und Aufbau der vier Dateien in `ansage/` sind gleich geblieben.
 - Einzeln gesprochene kurze Ansagen lässt das Modell ausufern. Darum je fünf Ansagen in einem Satz, getrennt an der Textausrichtung des Modells. Jede Aufnahme hat eine Spracherkennung geprüft, falsch verstandene oder zu lange wurden neu gesprochen. Angehört hat sie dabei niemand.
 - `VO.dauer`: Hinweise mit Seite („Achtung, Steine links“) gelten jetzt als 0,25 s länger, weil die neuen Aufnahmen länger sind. Die übrigen sind im Mittel etwas kürzer als angenommen, kommen also nicht zu spät.
+
+## 2026-12-29: Ansagen laufen immer zu Ende
+- Eine neue Ansage brach die laufende ab. Außerdem galt „es redet“ erst nach dem Dekodieren, in dieser Lücke konnte die nächste Ansage die erste ganz verdrängen. Jetzt kommt eine neue immer hinter die laufende, `VO.redet` gilt ab dem Aufruf. Nur `VO.still()` bricht ab (Neustart, Hörprobe im Menü).
+- Der Funk reicht jetzt bis etwa 4600 Hz. Bei 3400 Hz war das „s“ von „links“ und „sechs“ kaum noch da.
