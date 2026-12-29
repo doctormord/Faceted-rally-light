@@ -132,5 +132,6 @@ Die beiden 3D-Fahrzeuge in Nachtrally stehen unter [CC BY 4.0](http://creativeco
 - **Subaru:** This work is based on ["Subaru Impreza 22B Super Drift Style"](https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by [Goss_Bross](https://sketchfab.com/Adam_Bross) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
   Änderungen: Flächen gerundet, Radläufe rund, Textur ohne Logos neu gezeichnet; das unveränderte Modell liegt in `tools/rally-game/models/subaru/`.
 - **Hände:** Handmodell „generic-hand“ aus [webxr-input-profiles](https://github.com/immersive-web/webxr-input-profiles), MIT, Copyright 2019 Amazon
+- **Oberflächen und Himmel von WP 7a** (`tools/rally-game/fein_bundle.js`): alle CC0 von [Poly Haven](https://polyhaven.com), verkleinert übernommen aus [rainline](https://github.com/marginsystems/rainline). Fels „Cliff Side“ (James Ray Cock, Jenelle van Heerden, Dario Barresi), Boden „Coast Sand 01“ (Rob Tuytel), „Asphalt 04“, Himmel „Kloppenheim 06 (Pure Sky)“ (Greg Zaal, Jarod Guest)
 
 Lizenztexte: `tools/rally-game/models/trabant/license.txt`, `tools/rally-game/models/subaru_fein/license.txt`.

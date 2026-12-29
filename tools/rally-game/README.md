@@ -11,6 +11,7 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 - `verdeckt_bundle.js`: welche Baumgruppen vom Fahrbild aus nie zu sehen sind (`src/verdeckt_backen.cjs`, `src/verdeckt_packen.py`); nach Änderungen an Strecke oder Bäumen neu erzeugen
 - `szene_bundle.js` (Strecken, Bauten; gebaut mit `src/szene_bauen.py`) und `klang_bundle.js` (Geräusche, Besatzung; `src/klang_bauen.py`). Die Quelldaten stammen aus der Unreal-Fassung und liegen nicht im Repo.
 - `pflanzen_bundle.js`, `pflanzen_pass_bundle.js`: Pflanzen von WP 7 und WP 9 (gebaut mit `src/pflanzen_bauen.py <Ordner> kueste|pass` aus den Zweigkarten der Unreal-Fassung, selbst erzeugt)
+- `fein_bundle.js`: Oberflächen und Abendhimmel für WP 7a (gebaut mit `src/fein_bauen.py` aus CC0-Vorlagen, 1,4 MB), wird nur dort geladen
 - `musik_dsp.js`: Spannungswert aus Tempo und Risiko für die mitgehende Musik, reines Rechnen ohne Browser
 - `musik/`: nicht im Repo. Musik ist „Argent“ von thodd (https://thodd.itch.io/argent). Reihenfolge: Warm Waves, Poolside, Powder, It's 5 PM, Come Sit With Me, als `argent_1.mp3` bis `argent_5.mp3`. Ohne die Dateien läuft das Spiel ohne Musik
 
@@ -44,5 +45,6 @@ Die beiden 3D-Fahrzeuge in Nachtrally stehen unter [CC BY 4.0](http://creativeco
 - **Subaru:** This work is based on ["Subaru Impreza 22B Super Drift Style"](https://sketchfab.com/3d-models/subaru-impreza-22b-super-drift-style-dd8db5a1d29848fdb60a3b252a27d74d) by [Goss_Bross](https://sketchfab.com/Adam_Bross) licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/).
   Änderungen: Flächen gerundet, Radläufe rund, Textur ohne Logos neu gezeichnet, eigene Räder, Lampen und Anbauteile.
 - **Hände:** Handmodell „generic-hand“ aus [webxr-input-profiles](https://github.com/immersive-web/webxr-input-profiles), MIT, Copyright 2019 Amazon
+- **Oberflächen und Himmel von WP 7a** (`fein_bundle.js`): alle CC0 von [Poly Haven](https://polyhaven.com), verkleinert übernommen aus [rainline](https://github.com/marginsystems/rainline). Fels „Cliff Side“ (James Ray Cock, Jenelle van Heerden, Dario Barresi), Boden „Coast Sand 01“ (Rob Tuytel), „Asphalt 04“, Himmel „Kloppenheim 06 (Pure Sky)“ (Greg Zaal, Jarod Guest)
 
 Lizenztexte: `models/trabant/license.txt`, `models/subaru/license.txt`.

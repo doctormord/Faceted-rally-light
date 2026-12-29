@@ -843,3 +843,11 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Ladebild und Streckenbilder: Rand für den Startpunkt (vorher lief er über das Bild hinaus). Knöpfe verkleinern ihre Schrift jetzt auch, wenn ein Wort nur in den Rand läuft („Logarithmisch“). Streckennamen laufen im Hochformat nicht mehr unter das Bild.
 - Motorsound, Autopilot, Bildrate und Ergebnis bleiben als Fenster ganz auf dem Schirm und rollen innen. Uhr ab zehn Minuten kleiner, damit sie nicht unter die Tempoanzeige läuft. Lichttest: Bildrate steht unten statt auf der Tabelle.
 - Geprüft bei 360 × 655, 412 × 892, 780 × 360, 640 × 330 und 1280 × 720.
+
+## 2026-12-29: WP 7a, WP 7 mit feinerer Darstellung
+- Nutzer: WP 7 als 7a zum Vergleichen, kleine Scans, sonst gerechnete Oberflächen, Auto mit mehr Glanz und festem Stand, Scheinwerfer müssen weiter richtig leuchten. WP 7 bleibt unverändert, 7a nutzt dieselben Streckendaten (`stammId`).
+- `WP7A` in `index.html`: alles hängt am Schalter `FEIN` in den Shadern, ohne ihn entstehen dieselben Programme wie vorher. Beim Verlassen von 7a nimmt `schalte()` ihn überall zurück.
+- Oberflächen: Fels, Boden, Asphalt und Himmel aus CC0-Vorlagen (`fein_bundle.js`, 1,4 MB, `src/fein_bauen.py`). Das Bruchsteinmauerwerk rechnet das Spiel beim Laden (`mauerwerk`). Alle wirken als Verhältnis zu ihrer Durchschnittsfarbe.
+- Lichtkarte beim Laden aus dem Höhenraster: sichtbarer Himmel, Sonne mit Baumschatten, Abdunklung unter Bäumen. Sie wirkt nur auf Himmelslicht und Sonne. Bei Abendrot und Spätabend weniger Himmelslicht, mehr und wärmere Sonne, Rückstreulicht vom besonnten Boden.
+- Auto: Klarlack spiegelt das Himmelsfoto mit scharfen Umrissen, weniger Staub, Glanzpunkt der Sonne. Unterboden und Reifen dunkeln Himmelslicht und Sonne am Boden ab, auch nachts und beim Gegner.
+- Gemessen (Nacht, nur Lampen, gleiche Stelle, Bildhelligkeit 7a zu 7): Straße 0,99 bis 1,01, Mauer 0,98, Hang 0,99. Selbstfahrt auf beiden 2,38 km in 80 s. Bildrate auf Handy und Mac nicht gemessen.
