@@ -9,8 +9,8 @@ import numpy as np
 RATE, ZIEL = 24000, 10**(-15/20)
 
 def schneiden(x, sr):
-    n = int(sr*0.01); r = np.sqrt(np.convolve(x**2, np.ones(n)/n, 'same')); a = np.flatnonzero(r > 0.012*r.max())
-    return x[max(0, a[0] - int(0.02*sr)):a[-1] + int(0.05*sr)]
+    n = int(sr*0.01); r = np.sqrt(np.convolve(x**2, np.ones(n)/n, 'same')); a = np.flatnonzero(r > 0.004*r.max())
+    return x[max(0, a[0] - int(0.02*sr)):a[-1] + int(0.08*sr)]
 
 def verdichten(x, sr):
     n = int(sr*0.012); r = np.sqrt(np.convolve(x**2, np.ones(n)/n, 'same')) + 1e-6; s = 10**(-24/20)

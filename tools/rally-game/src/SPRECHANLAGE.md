@@ -53,3 +53,8 @@ Nicht nach Entfernung, sondern nach dem Bremspunkt (`VO.tempo`, `VO.voraus`, `VO
 ## Gemessen
 
 Dauerton 1 kHz, Funkklang 80 %, Schwankung am Ausgang (Effektivwert): w 0,25 Tonhöhe 0,8 %, Pegel 3 %; w 0,5 Tonhöhe 1,6 %, Pegel 11 %; w 1 Tonhöhe 2,6 %, Pegel 33 %.
+
+## Schnitt und Prüfung (seit 29.12.2026)
+- Fünf Ansagen werden als ein Satz aufgenommen. Geschnitten wird nur in echten Pausen ab 0,08 s. Folgt nach einer Pause nur ein kurzer Rest oder ein Zischlaut, der nicht zur nächsten Ansage passt, gehört er noch zur vorigen. Der erste Schnitt lag oft in der stummen Stelle vor dem „s“ von „links“, das „s“ fehlte dann.
+- Jede Aufnahme wird einzeln abgehört, nicht im Satz. Richtung, Zahl und „lang“ müssen wörtlich stimmen.
+- Bertas Aussprache im Deutschen folgt einer Muttersprachlerin (kein gerolltes R), die Klangfarbe bleibt gleich: Der Sprachteil von Chatterbox bekommt eine andere Vorlage als der Klangteil.
