@@ -31,8 +31,10 @@ def design(delta=None):
 
 def grenzen(d): return -d.R + IX[0]*d.dx, -d.R + (IX[-1] + 1)*d.dx, -d.Rz + IZ[0]*d.dz, 0.0
 
-def feld(d, rampe=RAMPE, sig=SIG, g=0.1, ext=26.0, y_kappe=None, bereich='schale'):
-    """Sollfläche y(x, z) der Spiegelseite über Lichtöffnung + Ziehrand; Rampen je zur Hälfte aufgetragen/abgetragen."""
+L_FL = 3.0                                  # Flansch: Länge der Rundung an der Spiegelkante
+def feld(d, rampe=RAMPE, sig=SIG, g=0.1, ext=26.0, y_kappe=None, bereich='schale', flansch=False):
+    """Sollfläche y(x, z) der Spiegelseite über Lichtöffnung + Ziehrand; Rampen je zur Hälfte aufgetragen/abgetragen.
+    flansch: außerhalb der Spiegelkante flach auslaufend (Klemmrand der geteilten Lampe) statt weiter wie das Paraboloid."""
     x0, x1, z0, z1 = (-d.R, d.R, -d.Rz, 0.0) if bereich == 'schale' else grenzen(d); nx = int(round((x1 - x0 + 2*ext)/g)); nz = int(round((z1 - z0 + 2*ext)/g))
     x = np.linspace(x0 - ext, x1 + ext, nx + 1); z = np.linspace(z0 - ext, z1 + ext, nz + 1); X, Z = np.meshgrid(x, z, indexing='ij')
     if bereich == 'block': Xc, Zc = np.clip(X, x0 + EPS, x1 - EPS), np.clip(Z, z0 + EPS, z1 - EPS)      # Auslauf schon ab der Schlittenkante
@@ -40,6 +42,9 @@ def feld(d, rampe=RAMPE, sig=SIG, g=0.1, ext=26.0, y_kappe=None, bereich='schale
     B = lambda X, Z: (X**2 + np.minimum(Z, 0)**2)/(4*d.f) - d.f
     r = np.hypot(X - Xc, Z - Zc); w = np.exp(-(r/5)**2); m = float(np.mean(d.delta[d.act]))
     Y = d.Y(Xc, Zc); Y = np.where(r > 0, w*(Y + B(X, Z) - B(Xc, Zc)) + (1 - w)*(B(X, Z) + m), Y)
+    if flansch:                                                                                      # Steigung an der Kante läuft auf L_FL gegen null, Facettenstufen klingen auf 4 mm ab
+        p = np.hypot(Xc, np.minimum(Zc, 0))/(2*d.f)*(r > 0); t = np.minimum(np.hypot(X - Xc, np.minimum(Z, 0) - np.minimum(Zc, 0)), L_FL); w = np.exp(-(r/1.6)**2)
+        B0 = B; H = B0(Xc, Zc) + p*(t - t*t/(2*L_FL)); Y = np.where(r > 0, w*(d.Y(Xc, Zc) - B0(Xc, Zc)) + (1 - w)*m + H, Y); B = lambda X, Z: H
     if rampe:
         k = np.tan(np.radians(rampe)); n = int(np.ceil(2.4/k/g)) + 2; u = np.arange(-n, n + 1)*g
         W = -k*np.hypot(*np.meshgrid(u, u, indexing='ij')); Q = Y - B(X, Z)
@@ -47,6 +52,11 @@ def feld(d, rampe=RAMPE, sig=SIG, g=0.1, ext=26.0, y_kappe=None, bereich='schale
     if sig: Y = gaussian_filter(Y, sig/g, mode='nearest')
     if y_kappe is not None: Y = np.minimum(Y, y_kappe)
     return x, z, Y
+
+def flansch_hoehe(d, X, Z):
+    """Glatte Höhe des Klemmrands (ohne Rundung und Facettenstufen), auch nach innen und über z = 0 fortgesetzt"""
+    Zm = np.minimum(Z, 0.0); q = np.maximum(np.hypot(X/d.R, Zm/d.Rz), .75); xc, zc = X/q, Zm/q; m = float(np.mean(d.delta[d.act]))
+    return (xc**2 + zc**2)/(4*d.f) - d.f + m + np.hypot(xc, zc)/(2*d.f)*L_FL/2
 
 def versatz(Y, g, r):
     """Parallelfläche im Abstand r (r < 0: ins Material hinein), Kugel als Strukturelement, auf feinerem Gitter ausgewertet."""

@@ -55,6 +55,7 @@ static inline double Ysurf(int c, double x, double z){
   return y + DY[c];          /* Verschiebung einzelner Facetten längs der Achse (beweglicher Block) */
 }
 static double GB[3]={-1e9,1e9,-1e9};   /* GBLK: Bereich, der mit GDY verschoben wird (x0 x1 z0) */
+static double WAND=1.6;   /* Gehäusewand als (x/R)²+(z/Rz)²; Umgebungsvariable WAND=1.0: Wand direkt an der Spiegelkante bis yfront */
 static double SL=0,GAP=0,GS=0,GX0,GZ0,GX1,GZ1; static int GNX,GNZ; static float *GR=0; static double GDY=0;
 static inline int ingrid(double x,double z){return GR && x>GX0&&x<GX1&&z>GZ0&&z<GZ1;}
 static inline double gy(double x,double z){double u=(x-GX0)/GS,v=(z-GZ0)/GS;int i=(int)u,j=(int)v; if(i>GNX-2)i=GNX-2; if(j>GNZ-2)j=GNZ-2; if(i<0)i=0; if(j<0)j=0; u-=i;v-=j;
@@ -70,7 +71,7 @@ static inline int inside(double x, double y, double z, int *cc){
 
 int main(int argc, char **argv){
   FILE *fp = fopen(argv[1],"r");
-  if(getenv("SLOPE"))SL=atof(getenv("SLOPE"))*M_PI/180; if(getenv("GAP"))GAP=atof(getenv("GAP")); if(getenv("GDY"))GDY=atof(getenv("GDY")); if(getenv("GBLK"))sscanf(getenv("GBLK"),"%lf %lf %lf",GB,GB+1,GB+2);
+  if(getenv("WAND"))WAND=atof(getenv("WAND")); if(getenv("SLOPE"))SL=atof(getenv("SLOPE"))*M_PI/180; if(getenv("GAP"))GAP=atof(getenv("GAP")); if(getenv("GDY"))GDY=atof(getenv("GDY")); if(getenv("GBLK"))sscanf(getenv("GBLK"),"%lf %lf %lf",GB,GB+1,GB+2);
   if(getenv("GRID")){FILE*g=fopen(getenv("GRID"),"rb");double hd[5];if(fread(hd,8,5,g)!=5)return 9;GX0=hd[0];GZ0=hd[1];GS=hd[2];GNX=hd[3];GNZ=hd[4];GX1=GX0+(GNX-1)*GS;GZ1=GZ0+(GNZ-1)*GS;GR=malloc((size_t)GNX*GNZ*4);if(fread(GR,4,(size_t)GNX*GNZ,g)!=(size_t)GNX*GNZ)return 9;fclose(g);}
   double srcoff, rho; long nrays; long seed; int dies; double die, pitch; int nbox=0; double BX[8][5];
   if (fscanf(fp, "%lf %lf %lf %d %d %lf %lf %ld %ld %d %lf %lf", &f0,&R,&yfront,&nx,&nz,&srcoff,&rho,&nrays,&seed,&dies,&die,&pitch) != 12) return 3;
@@ -105,7 +106,7 @@ int main(int argc, char **argv){
         px = x+ux*tn; py = y+uy*tn; pz = z+uz*tn;
         if (py > yfront) { break; }                                     // Fenster
         if (pz > 1e-6 && bounces>0) { e_top += w; dead=1; break; }      // Kühlkörper oben
-        if ((px/R)*(px/R) + (pz/Rz)*(pz/Rz) > 1.6) { e_wall += w; e_dom += w; dead=1; break; }  // Gehäuse
+        if ((px/R)*(px/R) + (pz/Rz)*(pz/Rz) > WAND) { e_wall += w; e_dom += w; dead=1; break; }  // Gehäuse
         int cc;
         if (inside(px,py,pz,&cc)) {
           double a=t, b=tn;

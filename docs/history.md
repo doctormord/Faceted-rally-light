@@ -611,3 +611,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 
 - Nutzer: von Hand in der Fuge schneiden wird nichts. Entscheidung: zuerst der Einteiler ohne Umschaltung mit Blech am Stück, danach vielleicht eine verschiebbare Gesamtoptik (Raytrace: ganze Schale −6 mm gibt Fern-Spitze 17,6 statt 16,4 kcd/klm mit Schlitten).
 - Stempel hat jetzt eine Aussparung für LED-Anschluss und Kabel und dient als Schneidschablone. Vorher lag das Blech rechnerisch 0,2 mm neben dem LED-Anschluss.
+
+### Nachtrag: geteilte Lampe (2026-12-29)
+
+- Nutzer: Blech gleich in die Lampe drücken statt eigener Matrize? In die einteilige Lampe geht das nicht (Balken über der Spiegelkante, Seitenwand gut 20 mm hoch). Neue Variante `cad/variante_geteilt/`: Frontrahmen getrennt, Schale mit flachem Klemmflansch ist zugleich Matrize. Druckvolumen aller Teile rund 1,3 statt 2,7 l (voll gerechnet). Front 5 mm länger. Ungetestet.
+- Falle: Prozess-Fork nach OCC-Aufrufen hängt, `spawn` verwenden. Trennfläche in genaues Feld (bis 4 mm neben der Spiegelkante) und glatten Rand aufteilen, sonst laufen die Booleschen Operationen minutenlang.
