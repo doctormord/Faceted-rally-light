@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Baut fein_bundle.js: kleine Oberflächen und Abendhimmel für WP 7a.
+"""Baut fein_bundle.js: kleine Oberflächen und Abendhimmel für die feine Darstellung.
 Aufruf: python3 -I fein_bauen.py <Ordner public/ aus github.com/marginsystems/rainline> <Ziel fein_bundle.js> 4 6.7
 (4 und 6.7: Verstärkung und Blendenstufen, mit denen der Himmel dort gespeichert ist)
 Alle Vorlagen sind CC0 von Poly Haven, dort schon verkleinert (Nachweise: README.md, „Quellen und Lizenzen“)."""
@@ -9,11 +9,12 @@ from PIL import Image
 
 Q, ZIEL = sys.argv[1].rstrip('/') + '/', sys.argv[2]
 N = 1024
-# Name, Farbe, Relief. Das Mauerwerk rechnet das Spiel selbst (WP7A.mauerwerk)
+# Name, Farbe, Relief. Das Mauerwerk rechnet das Spiel selbst (FEINB.mauerwerk)
 SCHICHTEN = [
     ('fels', 'mirage/land/sandstone-colour.webp', 'mirage/land/sandstone-normal.webp'),
     ('boden', 'textures/road_shoulder_diff.jpg', 'textures/road_shoulder_nor_gl.jpg'),
     ('asphalt', 'textures/asphalt_diff.jpg', 'textures/asphalt_nor_gl.jpg'),
+    ('gras', 'textures/grass_diff.jpg', 'textures/grass_nor_gl.jpg'),
 ]
 
 

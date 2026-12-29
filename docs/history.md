@@ -851,3 +851,11 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Lichtkarte beim Laden aus dem Höhenraster: sichtbarer Himmel, Sonne mit Baumschatten, Abdunklung unter Bäumen. Sie wirkt nur auf Himmelslicht und Sonne. Bei Abendrot und Spätabend weniger Himmelslicht, mehr und wärmere Sonne, Rückstreulicht vom besonnten Boden.
 - Auto: Klarlack spiegelt das Himmelsfoto mit scharfen Umrissen, weniger Staub, Glanzpunkt der Sonne. Unterboden und Reifen dunkeln Himmelslicht und Sonne am Boden ab, auch nachts und beim Gegner.
 - Gemessen (Nacht, nur Lampen, gleiche Stelle, Bildhelligkeit 7a zu 7): Straße 0,99 bis 1,01, Mauer 0,98, Hang 0,99. Selbstfahrt auf beiden 2,38 km in 80 s. Bildrate auf Handy und Mac nicht gemessen.
+
+## 2026-12-29: Feine Darstellung auf allen neun Autoprüfungen
+- Nutzer: „das übernehmen wir für alles“. WP 7a entfällt, WP 7 ist jetzt die feine Fassung. Das Modul heißt `FEINB` (vorher `WP7A`).
+- `FEINB.ART`: je Landschaft Farbanteil des Felsens, Bodenlage (Sand oder Gras und Laub), Maß und Farbe. Wald, Alpen und Felsenpass bekommen Gras und Laub erst hinter dem Schotterrand, der Asphalt nur die asphaltierten Teile. `fein_bundle.js` ist damit 2,2 MB groß.
+- Nachts wirkt die Lichtkarte nur zu 45 %, sonst wird es im Wald zu dunkel. Blaue Stunde: Wolken aus dem Foto in der Farbe der blauen Stunde. Bei Regen, Schnee und Nacht bleibt der gerechnete Himmel.
+- Außerhalb des Höhenrasters ist die Lichtkarte neutral, vorher zogen sich dort die Randwerte weiter.
+- Lichttest und Fahrrad nutzen weiter die einfache Darstellung, dort gibt es keine Streckendaten oder es wird gemessen.
+- Gemessen (Nacht, nur Lampen, ausgeleuchtete Fläche neu zu alt): WP 1 0,995, WP 4 1,001, WP 5 0,99 bis 1,03, WP 9 0,999. Bildrate auf Handy und Mac nicht gemessen.
