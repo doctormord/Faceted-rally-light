@@ -2,7 +2,7 @@
 """Baut aus einzelnen Aufnahmen die Ansagen des Beifahrers: je Stimme eine JSON-Datei {Schlüssel: [[ruhig ...], [angespannt ...], [gerufen ...]]}, jede Fassung als Ogg Opus (mono, 24 kbit/s) in Base64.
 ansage_bauen.py <aufnahmen.json> <ausgabeordner>
 aufnahmen.json: {"de_frau": [["Links 3", Lage 0 bis 2, "datei.wav"], ...], ...}, gleiche Schlüssel sind weitere Fassungen. Wortlaute und Vorsätze: ansage_texte.py. Den Funkklang macht erst das Spiel
-Jede Ansage: Stille ab, Tiefen unter 130 Hz weg, Präsenz um 3 kHz etwas angehoben, verdichtet, alle auf dieselbe Lautheit gebracht. Die Stimmen sind mit Supertonic 3 (OpenRAIL-M) erzeugt."""
+Jede Ansage: Stille ab, Tiefen unter 130 Hz weg, Präsenz um 3 kHz etwas angehoben, verdichtet, alle auf dieselbe Lautheit gebracht. Die Stimmen sind mit Chatterbox Multilingual (MIT) erzeugt, siehe SPRECHANLAGE.md."""
 import base64, json, os, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np

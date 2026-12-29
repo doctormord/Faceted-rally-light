@@ -826,3 +826,9 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: Die Außenspiegel passen nicht, gerade am Subaru. Ursache: Das Automodell hatte ein rundes Gehäuse ohne Glas, der Innenraum setzte eine eigene rechteckige Platte daneben. Am Trabant schwebte rechts eine Platte ohne Halterung, das Modell hat dort gar keinen Spiegel.
 - `SPIEGEL`: je Seite ein Spiegel für innen und außen. Der alte Kopf wird aus dem Netz genommen. Subaru: Gehäuse und Fuß in Wagenfarbe (Teil der Karosserie, gleicher Lack), schwarzes Dreieck in der Fensterecke, Glas mit Dichtung. Trabant: schwarzes, eckiges Gehäuse an der vorhandenen Stange, nur auf der Fahrerseite.
 - Das Glas ist auf das Auge des Fahrers ausgerichtet und zeigt Himmel, Baumsaum, Boden und innen die eigene Flanke. Das ist gerechnet, kein zweites Bild der Szene, andere Autos sieht man darin nicht.
+
+### Nachtrag: Alle Ansagen mit neuer Stimme (2026-12-28)
+
+- Nutzer: „Überall die neue“. Alle Ansagen von Berta und Emil, deutsch und englisch, sind mit Chatterbox Multilingual V3 (MIT) neu gesprochen, ruhig, angespannt und gerufen. Tonhöhe und Tempo sind nicht nachträglich verändert. Namen, Schlüssel und Aufbau der vier Dateien in `ansage/` sind gleich geblieben.
+- Einzeln gesprochene kurze Ansagen lässt das Modell ausufern. Darum je fünf Ansagen in einem Satz, getrennt an der Textausrichtung des Modells. Jede Aufnahme hat eine Spracherkennung geprüft, falsch verstandene oder zu lange wurden neu gesprochen. Angehört hat sie dabei niemand.
+- `VO.dauer`: Hinweise mit Seite („Achtung, Steine links“) gelten jetzt als 0,25 s länger, weil die neuen Aufnahmen länger sind. Die übrigen sind im Mittel etwas kürzer als angenommen, kommen also nicht zu spät.

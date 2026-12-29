@@ -4247,7 +4247,7 @@ const VO = { laut: store.get('ansageLaut', 80), wer: store.get('ansageWer', 'fra
         if (vor && !vor.dir && /^(Sprung|Kuppe|Senke)/.test(vor.txt) && m.s - vor.s < 150) t = Math.min(t, T[Math.max(0, Math.round(vor.s) - a)]); }   // hinter einem Sprung zählt der Absprung
       R.push([t, am]); } return R; },
   // So lange dauert das Sprechen ungefähr
-  dauer(x) { return 0.85 + (/^[>~]/.test(x) ? 0.3 : 0) + (/Achtung|Spitzkehre|lang$/.test(x) ? 0.35 : 0); },
+  dauer(x) { return 0.85 + (/^[>~]/.test(x) ? 0.3 : 0) + (/Achtung|Spitzkehre|lang$/.test(x) ? 0.35 : 0) + (/Achtung.* (links|rechts)$/.test(x) ? 0.25 : 0); },
   // Los geht es, wenn gerade noch Zeit ist, alles zu sagen und 1,2 s vor dem Bremspunkt fertig zu sein. Käme die nächste Ansage danach zu spät, gehört sie mit dazu: „Rechts 4, in Links 1“ kommt also vor oder in der Rechts 4
   hinweis() { const tr = TK.tr, N = tr.notes, v = Math.hypot(V.u, V.v); let p = GS.sagIdx || 0; while (N[p] && N[p].s < V.s + 3) p++; GS.sagIdx = p; const n = N[p]; if (!n || n.s - V.s > 600 || this.redet) return;
     const Z = this.voraus(tr, p, v); if (!Z.length) return; const ruhe = 1.2, ende = m => m.dir ? Math.max(m.s, (tr.corners.find(c => Math.abs(c.s - m.s) < 12) || { s1: m.s }).s1) : m.s, L = [n.txt]; let sum = this.dauer(n.txt), start = Z[0][0] - ruhe - sum, k = p + 1;

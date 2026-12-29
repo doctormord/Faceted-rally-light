@@ -8,6 +8,7 @@ Zum Nachbauen in einer anderen Engine. Code: `sprechanlage()` und `VO` in `index
 
 - `{Schlüssel: [[ruhig], [angespannt], [dringend]]}`, je Lage mehrere Fassungen, Ogg Opus mono 24 kbit/s in Base64. Vorsätze der Schlüssel: `> ` „in“, `~ ` „folgt“, `! ` Zuruf (`wild`, `schnell`, `baum`, `wdh` „Ich wiederhole“, `knapp` „Das war knapp“).
 - Auswahl: je Schlüssel und Lage alle Fassungen in zufälliger Folge durchspielen, erst dann neu mischen, nie zweimal hintereinander dieselbe. Bei weniger als drei Fassungen die Nachbarlage dazunehmen. Abspieltempo zufällig ±1,5 %.
+- Stimmen: Chatterbox Multilingual V3 (MIT, resemble-ai), „Berta“ und „Emil“, für alle Ansagen in beiden Sprachen. Je fünf Ansagen in einem Satz gesprochen und an der Textausrichtung getrennt, jede von einer Spracherkennung geprüft; einzeln gesprochen fängt das Modell bei so kurzen Texten an zu plappern. Lage 2 und Zurufe sind wirklich gerufen, nichts ist nachträglich in Tonhöhe oder Tempo verändert.
 - Schon enthalten: Betonung und Sprechtempo je Lage, Hochpass 130 Hz, +4 dB bei 3 kHz, −2 dB bei 300 Hz, Verdichtung 2,5:1 ab −24 dB, gleiche Lautheit (−15 dBFS der gesprochenen Teile), Stille abgeschnitten.
 - Nicht enthalten: alles aus dem nächsten Abschnitt.
 
