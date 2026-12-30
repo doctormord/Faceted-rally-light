@@ -16,6 +16,7 @@ H / L       Fernlicht / Lampe
 C           Kamera
 T / N       Tageszeit / Wetter
 G           Handschaltung (E hoch, Q runter)
+B           Lichttest
 R           zurücksetzen
 M           Musik
 Esc         Menü
