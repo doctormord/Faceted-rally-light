@@ -12,6 +12,7 @@ Lies zuerst `docs/handover.md` (aktueller Stand, offene Punkte) und `docs/backlo
 ## Projektstruktur
 - `tools/*/index.html`: einzelne HTML-Dateien, Daten relativ (`lamps.json`, `beams.*`). Start mit `python3 -m http.server` im Repo-Root.
 - `tools/rally-game/index.html` enthält den 9-Layer-Motor-DSP und die Menü-Simulation **eingebettet** (klassisches `<script>` vor dem Modul). Die Quellen stehen zusätzlich in `tools/rally-game/src/` (`rally_dsp.js` = Klasse aus dem Soundgenerator, `engine_sim.js` = Demo-Fahrlogik). Bei Änderungen beides synchron halten.
+- `tools/blechspiegel/`: Animation (`index.html`, `film.js`) und 3D-Ansicht (`ansicht.html`) zur geteilten Lampe. Die `*.json` sind aus dem CAD erzeugt: nach Änderungen an `cad/variante_geteilt/` die Skripte in `erzeugen/` neu laufen lassen.
 - `optics/`: Skripte erwarten Dateien im Arbeitsordner (flach lassen). `design.json` = v13 (CAD-Basis). Große Bild-Caches `*.npz` sind nicht im Repo und werden beim ersten Optimierer-Lauf erzeugt (je Geometrie 0,3–1 GB).
 - Lichtverteilungen fürs Spiel/die Lichttest-Strecke: `lamps.json`, Tabellen als Base64-Uint16 (normiert, × `cdPerKlm`·lm/1000 oder × `Imax`), Raster h −59,75…59,75° (0,5°), v −29,875…20° (0,25°).
 

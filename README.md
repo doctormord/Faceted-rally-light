@@ -2,7 +2,7 @@
 
 Eigenbau-Scheinwerfer mit **facettiertem Reflektor** (Prinzip wie Supernova M99) für eine **200-W-COB-LED**, mit Abblend- und Fernlicht aus **einer** LED: Für das Fernlicht fährt ein Facettenblock im Reflektor 6 mm zurück und verändert so das Lichtbild (Bi-Funktion ohne zweite LED, ohne Blende).
 
-Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und vier Browser-Werkzeuge, mit denen sich die gerechneten Lichtverteilungen ansehen, vergleichen und im Fahrbetrieb erleben lassen, bis hin zum Nacht-Rallye-Spiel „Nachtrally“.
+Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und fünf Browser-Werkzeuge, mit denen sich die gerechneten Lichtverteilungen ansehen, vergleichen und im Fahrbetrieb erleben lassen, bis hin zum Nacht-Rallye-Spiel „Nachtrally“.
 
 Stand: 30.12.2026
 
@@ -14,9 +14,9 @@ Stand: 30.12.2026
 |---|---|
 | Optik | **v15b** (gewählt): Öffnung 130 × 80 mm, Facettenblock 8 × 5 fährt für das Fernlicht 6 mm zurück. Größere Öffnungen (W1s 200 × 90, M1 170 × 85) gerechnet: kaum mehr Reichweite, deutlich größer → verworfen |
 | CAD | **v15b als STEP** in `cad/v15b/step/`: Reflektor mit flacher Tasche, Facettenblock, Kühlkörper (Rippen 25 mm), Spacer 10/20/35 mm, Deckel (Hubmagnet ab Spacer 35 oder Zugstange M3), Block als Schlitten auf zwei eingeklebten Stangen, Einbau von vorn, Baugruppen je Höhe, Stückliste, Schraubenlängen. Kollisionen, Hub und Dichtnuten geprüft |
-| Spiegel aus Blech | Zwei Varianten ohne Fernlicht-Umschaltung, der Spiegel ist ein am Stück gepresstes Alublech (0,1 mm): Einteiler und geteilte Lampe. Konstruiert und im CAD geprüft, **noch nicht gedruckt oder gepresst**. Liegt im Branch [`variante-blech`](https://github.com/doctormord/Faceted-rally-light/tree/variante-blech/cad), nicht auf `main` |
+| Spiegel aus Blech | Zwei Varianten ohne Fernlicht-Umschaltung, der Spiegel ist ein am Stück gepresstes Alublech (0,1 mm): Einteiler und geteilte Lampe. Konstruiert und im CAD geprüft, **noch nicht gedruckt oder gepresst**. Ablauf und Dateien: [Spiegel aus gepresstem Blech](#spiegel-aus-gepresstem-blech-ungetestet) |
 | Nachtrally | Spiel im Browser und als Android-App: neun Autoprüfungen, zwei Fahrrad-Trails, Gegner, Wetter, Schäden, Beifahrer mit Ansagen |
-| Weitere Werkzeuge | Lichttest-Strecke, Reflektor-Simulation, Sound-Generator: im Browser und als kleine Android-Apps |
+| Weitere Werkzeuge | Lichttest-Strecke, Reflektor-Simulation, Sound-Generator: im Browser und als kleine Android-Apps. Dazu die Animation zum Blechspiegel (nur Browser) |
 | Vergleich | Benchmark gegen Lazer Sentinel 7" Elite bei gleicher Leistung: `docs/benchmark_lazer.md` |
 | Nächste Schritte | `docs/backlog.md`, Übergabe: `docs/handover.md`, Verlauf: `docs/history.md` |
 
@@ -48,6 +48,7 @@ tools/
   light-test-track/    Lichttest-Strecke: Lampen A/B im Vergleich, Falschfarben, Lux im Luftraum
   reflector-sim/       Reflektor mit Facettenblock interaktiv: Abblend/Fernlicht, Blockstellung, 3D-Lichtkegel
   sound-generator/     Rallye 9-Layer DSP Soundgenerator (Mixer, 4 Motoren, Turbo Surge/BOV)
+  blechspiegel/        Animation und drehbare 3D-Ansicht: vom flachen Blech zur leuchtenden Lampe
   android/             baut die drei anderen Werkzeuge als Android-Apps
 optics/                Raytracer (trace.c), Geometrie, Optimierer, Auswertung, Lichtbild, Thermik, CAD-Erzeugung
   designs/archive/     ältere Facetten-Designs (v1 … v12, Parameterstudien)
@@ -63,14 +64,15 @@ cad/
   checks/              Stückliste Schrauben/Normteile, Prüfung Einschraubtiefen und Wandstärken
   alternative_blockverschiebung_v14/   erste Konstruktion mit verschiebbarem Facettenblock
   archive_v12/         ältere Reflektorstände
-  variante_blecheinleger/, variante_geteilt/   nur im Branch variante-blech: Spiegel aus gepresstem Blech
+  variante_geteilt/    Spiegel aus gepresstem Blech, geteilte Lampe: Teile, Presswerkzeug, Schneidschablone, Zuschnitt (ungetestet)
+  variante_blecheinleger/   dasselbe als Einteiler mit eigener Matrize (ungetestet)
 benchmark/             Vergleich gegen Lazer Sentinel 7" Elite (Modell aus Herstellerdaten), Kennzahlen Fläche/Reichweite
 docs/                  history.md, handover.md, backlog.md, benchmark_lazer.md, Bilder
 ```
 
 ## Werkzeuge starten
 
-Alle Werkzeuge sind HTML-Seiten und laden ihre Daten relativ. Nachtrally startet auch per Doppelklick auf `tools/rally-game/index.html`, dann ohne Ansagen; vollständig ist die ZIP unter [Releases](https://github.com/doctormord/Faceted-rally-light/releases/latest). Lichttest-Strecke und Reflektor-Simulation brauchen einen lokalen Webserver (wegen `fetch`). three.js kommt vom CDN, dafür ist Internet nötig:
+Alle Werkzeuge sind HTML-Seiten und laden ihre Daten relativ. Nachtrally startet auch per Doppelklick auf `tools/rally-game/index.html`, dann ohne Ansagen; vollständig ist die ZIP unter [Releases](https://github.com/doctormord/Faceted-rally-light/releases/latest). Lichttest-Strecke, Reflektor-Simulation und Blechspiegel brauchen einen lokalen Webserver (wegen `fetch`). three.js kommt vom CDN, dafür ist Internet nötig:
 
 ```bash
 python3 -m http.server 8000
@@ -79,6 +81,7 @@ python3 -m http.server 8000
 #   http://localhost:8000/tools/light-test-track/
 #   http://localhost:8000/tools/reflector-sim/
 #   http://localhost:8000/tools/sound-generator/
+#   http://localhost:8000/tools/blechspiegel/
 ```
 
 | Lichttest-Strecke | Reflektor-Simulation |
@@ -135,8 +138,6 @@ BLOCKZ=2-6 BLOCKX=2-9 python3 evbi2.py design_neu.json
 
 Stückliste, Hubmagnet, Montage, Druckanleitung: [`cad/v15b/README.md`](cad/v15b/README.md).
 
-Wer statt Verchromen ein gepresstes Spiegelblech versuchen will: [Einteiler mit Blech](https://github.com/doctormord/Faceted-rally-light/tree/variante-blech/cad/variante_blecheinleger) und [geteilte Lampe](https://github.com/doctormord/Faceted-rally-light/tree/variante-blech/cad/variante_geteilt), beide nur Abblendlicht und ungetestet.
-
 Reflektor-Simulation (Fernlicht, Schnitt):
 
 ![Reflektor-Simulation v15b](docs/images/tool_reflektor_sim_v15b.png)
@@ -144,6 +145,33 @@ Reflektor-Simulation (Fernlicht, Schnitt):
 Älterer Stand v13:
 
 ![Baugruppe](docs/images/baugruppe.png)
+
+### Spiegel aus gepresstem Blech (ungetestet)
+
+Statt den Druck zu verchromen, wird ein 0,1 mm dünnes, weiches Alublech in Facettenform gepresst und als Spiegel eingeklebt. Der Spiegel ist ein Stück ohne Schnitt in der Fläche, das ganze Werkzeug kommt aus dem 3D-Drucker. Gedacht ist das zuerst nur für Abblendlicht, ohne beweglichen Facettenblock. Standard bleibt v15b.
+
+![Ablauf vom Blech zur Lampe](docs/images/blech_ablauf.jpg)
+
+So läuft es bei der **geteilten Lampe** (`cad/variante_geteilt/`), bei der die Lampenschale selbst die Matrize ist:
+
+1. **Einlegen:** Blech mit Schutzfolie (Zuschnitt 179 × 124 mm als DXF) auf die Schale legen. Eine gedruckte Auflage stützt es oben.
+2. **Klemmen:** Der Niederhalter biegt das Blech in die Mulde und hält den Rand, 8 × M3 nur leicht angezogen, damit das Blech nachrutscht.
+3. **Pressen:** Der Stempel drückt alle Facetten in einem Hub, noch ohne Kleber.
+4. **Schneiden:** Das Blech bleibt in der Schale. Eine Schneidschablone in Form der Pressung führt das Skalpell, unten und seitlich läuft die Spitze in einer Rille.
+5. **Einkleben:** Kleber dünn auf den Sitz, Blech mit demselben Stempel andrücken, danach Folie abziehen.
+6. **Zusammenbauen:** Frontrahmen mit Silikon-Rundschnur 2,5 mm, Scheibe, Klemmrahmen, dann LED und Kühlkörper.
+
+| | v15b | geteilte Lampe mit Blech |
+|---|---|---|
+| Licht | Abblend- und Fernlicht | nur Abblendlicht |
+| Abblendlicht Spitze (gerechnet, 85 % Reflexion) | 13,4 kcd je 1000 lm | rund 12 kcd je 1000 lm |
+| Tiefe des Gehäuses | 85 mm | 87,5 mm |
+| Dehnung des Blechs (gerechnet) | | 95 % der Fläche unter 4,5 %, örtlich bis 11 % |
+
+**Stand:** im CAD ohne Überschneidungen geprüft, aber weder gedruckt noch gepresst. Falten, Rückfederung, Glanz nach dem Pressen und Dichtheit an den Schnurstößen sind offen.
+
+- Anleitung, STEP, DXF und Prüfprotokoll: [geteilte Lampe](cad/variante_geteilt/README.md), [Einteiler mit eigener Matrize](cad/variante_blecheinleger/README.md)
+- Animation und 3D-Ansicht: [`tools/blechspiegel/`](tools/blechspiegel/README.md)
 
 ## Quellen und Lizenzen
 

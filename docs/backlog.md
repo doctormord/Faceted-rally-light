@@ -11,6 +11,7 @@ Priorität von oben nach unten. Erledigtes in `history.md` eintragen und hier st
 - [ ] Ansteuerung bistabiler Magnet: Impuls-Schaltung (H-Brücke oder Relais-Umpolung) am Fernlicht-Schalter.
 - [ ] **Testdruck v15b** auswerten (`cad/v15b/README.md`): Passung Block/Öffnung (0,2 mm), Einschieben des Moduls, Presssitz der Stäbe, Bund-Anschlag (Überhang in der Tasche), Dichtheit, Facettenoberfläche vor dem Füllern.
 - [ ] Nach dem Testdruck: Spalt/Presssitz ggf. an Drucker anpassen (`CL`, Pressbohrung in `build_m1.py`).
+- [ ] **Blechspiegel** (`cad/variante_geteilt/`): Blechdicke festlegen, Werkzeug drucken, Probepressung auf Falten, Rückfederung und Glanz ansehen, Schnitt an der Schablone testen, Dichtheit mit Wasser prüfen.
 - [ ] Reflektorwerkstoff nach Zielleistung (Wärmebilanz `optics/thermal.py`).
 
 ## Messen

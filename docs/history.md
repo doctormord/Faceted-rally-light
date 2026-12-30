@@ -880,3 +880,43 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Nutzer: In der APK bleibt die Musik, aus der HTML-ZIP kommt sie heraus. Das Spiel soll erkennen, ob die Titel da sind.
 - Gemessen in Chrome bei `file://`: `fetch` auf die MP3 ist gesperrt, `createMediaElementSource` liefert Stille, ein Audio-Element allein lädt und spielt. `MUS.suche` prüft damit die fünf Originalnamen, `MUS.direkt` überträgt Einblenden, Regler und Spannung auf `el.volume`. Der Tiefpass bei ruhiger Fahrt fehlt dort. Fehlende Titel stehen im Menü unter „Ton“.
 - Geprüft mit fünf, zwei und null Titeln sowie über http wie bisher: Menümusik, Start, M aus/an, Wechsel am Titelende.
+
+## Variante Blecheinleger (2026-12-25)
+
+- Nutzer: Idee, statt Chromlack ein 100–200 µm dünnes Alublech zwischen zwei Stempeln in Facettenform zu pressen, auch für den Schlitten; ausdrücklich aus einem Stück. Der direkt gedruckte und beschichtete Reflektor bleibt als zweiter Weg.
+- `cad/variante_blecheinleger/`: Schlitten als Matrizenkern, Rahmen, Niederhalter, Stempel, Zuschnitt, dazu derselbe Schlitten zum Beschichten. v15b unverändert.
+- Gerechnet: Dehnung im Einleger 95 % unter 4,8 %, örtlich bis 12 %. Facetten längs y verschoben (größte Stufe 2,09 → 1,31 mm), Rampen statt Wände. Raytrace gegen v15b: Fern-Spitze 19,5 → 17,2 kcd/klm, Abblend 13,7 → 12,2, Blendpunkt 0,04 → 0,31 kcd/klm (Streulicht der Kanten).
+- Empfindlichkeit: Welligkeit der Spiegelfläche 0,5° (Normale je Achse) kostet 13 % Fern-Spitze, 1° kostet 29 %, 2° kostet 55 %.
+
+### Nachtrag: zwei Werkzeuge, die formen und trennen (2026-12-25)
+
+- Nutzer: Nur den Schlitten zu pressen ergibt keinen Sinn; Mitte aus einem Gesamtblech herausschneiden ist ein Problem. Besser zwei Werkzeuge: das eine drückt das Schlittenblech gleich durch, das andere stanzt den eckigen Slot ins Außenteil.
+- Umgesetzt als Werkzeug A und B in `cad/variante_blecheinleger/` (Stand 2). Schnitt an flachen 0,5-mm-Stahlmessern, weil gedruckte Kanten 0,1 mm Alu nicht sauber trennen.
+- Außenfacetten auf 60 % Neigung und verschoben: größte Stufe der Schale 4,84 → 1,67 mm. Raytrace gegen v15b: Fern-Spitze 19,5 → 16,4 kcd/klm, Abblend 13,7 → 12,0, Seite ±30° 0,29 → 0,11, Blendpunkt 0,04 → 0,55 kcd/klm.
+- Dehnung bei freiem Nachfließen: 95 % unter 4,1 % (A) und 4,9 % (B), örtlich bis 10 und 12 %.
+
+### Nachtrag: Trennen ohne Stahlmesser (2026-12-25)
+
+- Nutzer: Stahlmesser sind nicht machbar, es muss mit gedruckten Teilen gehen. Stand 3: Blech wird beidseits geklemmt und über den 0,15-mm-Spalt abgerissen (5 mm Trennhub), Werkzeug B bekam dafür einen eigenen Kern. Dazu eine kleine ebene Trennprobe `p_*`. Ungetestet.
+
+### Nachtrag: ein Werkzeug, erst formen, dann schneiden (2026-12-25)
+
+- Nutzer: gestanztes Außenteil hält nicht (Steg an den Slot-Ecken nur 1,3 mm), besser alle Facetten in einem Arbeitsgang formen und danach schneiden. Stand 4: Matrize, Niederhalter, Stempel für ein durchgehendes Blech; Einkleben mit demselben Stempel über Reflektor und Schlitten, Schnitt erst danach in der 0,25-mm-Fuge. Werkzeuge A/B und Trennprobe entfallen. Ungetestet.
+
+### Nachtrag: erst der Einteiler (2026-12-25)
+
+- Nutzer: von Hand in der Fuge schneiden wird nichts. Entscheidung: zuerst der Einteiler ohne Umschaltung mit Blech am Stück, danach vielleicht eine verschiebbare Gesamtoptik (Raytrace: ganze Schale −6 mm gibt Fern-Spitze 17,6 statt 16,4 kcd/klm mit Schlitten).
+- Stempel hat jetzt eine Aussparung für LED-Anschluss und Kabel und dient als Schneidschablone. Vorher lag das Blech rechnerisch 0,2 mm neben dem LED-Anschluss.
+
+### Nachtrag: geteilte Lampe (2026-12-29)
+
+- Nutzer: Blech gleich in die Lampe drücken statt eigener Matrize? In die einteilige Lampe geht das nicht (Balken über der Spiegelkante, Seitenwand gut 20 mm hoch). Neue Variante `cad/variante_geteilt/`: Frontrahmen getrennt, Schale mit flachem Klemmflansch ist zugleich Matrize. Druckvolumen aller Teile rund 1,3 statt 2,7 l (voll gerechnet). Front 5 mm länger. Ungetestet.
+- Falle: Prozess-Fork nach OCC-Aufrufen hängt, `spawn` verwenden. Trennfläche in genaues Feld (bis 4 mm neben der Spiegelkante) und glatten Rand aufteilen, sonst laufen die Booleschen Operationen minutenlang.
+
+- Nachtrag gleicher Tag: Nutzer will kein Silikon und weniger Tiefe. Rundschnur 2,5 mm in Nut am Frontrahmen (24 bis 26 % Pressung), trifft oben auf die Kühlkörperschnur. Front nur noch 2,5 statt 5 mm länger.
+
+- Nachtrag gleicher Tag (Hinweise des Nutzers): Blechrand ist freihändig nicht sauber zu schneiden, neue Schneidschablone in Form der Pressung, geschnitten wird in der Schale mit Schneidrille innerhalb der Dichtschnur. Stempel der geteilten Lampe jetzt ohne Kerbe am LED-Anschluss, damit dort Druck ankommt.
+
+### Nachtrag: Blechspiegel auf main (2026-12-30)
+- Nutzer: Die Presse muss auf GitHub und in der README erwähnt sein. Branch `variante-blech` nach `main` übernommen, Ablauf in der README beschrieben, v15b bleibt Standard.
+- Neu im Repo: `tools/blechspiegel/` mit Animation, 3D-Ansicht und den Skripten, die ihre Daten erzeugen. Die Skripte sind einmal komplett aus dem Repo heraus gelaufen.

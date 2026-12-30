@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Blecheinleger 3D-Ansicht</title>
+<meta name="claude:search" content="Drehbare 3D-Ansicht einer geteilten Lampe, deren Schale zugleich die Pressform für den Blechspiegel ist und des Einbaus in eine LED-Lampe mit Facettenreflektor. Man fährt per Regler durch Formen, Schneiden und Einkleben, zieht die Lampe auseinander und blendet Teile ein oder aus. CAD-Viewer, dunkler Hintergrund.">
+<style>
+:root{color-scheme:dark;--bg:#141517;--ink:#f1f2f3;--dim:#a9adb3;--acc:#ff4f00;--line:#33363b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Geist,system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+header{padding:12px 16px 8px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+h1{font-size:20px;font-weight:600;margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#141517;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#v{position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#lade{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);pointer-events:none}
+footer{padding:8px 16px 14px;border-top:1px solid var(--line)}
+label.r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center;min-height:44px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+#teile{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+#teile button{flex:none;font-size:14px;padding:0 12px}#teile button[aria-pressed=false]{color:var(--dim);text-decoration:line-through}
+#txt{margin:4px 0 8px;color:var(--dim);font-size:15px;max-width:75ch}
+</style></head><body>
+<header><h1>Geteilte Lampe</h1><div class="tabs"><button id="t-formen" aria-pressed="true">Formen</button><button id="t-schneiden" aria-pressed="false">Schneiden</button><button id="t-kleben" aria-pressed="false">Einkleben</button><button id="t-lampe" aria-pressed="false">Lampe</button></div></header>
+<div id="v"><canvas id="c"></canvas><div id="lade">Lade Teile …</div></div>
+<footer><p id="txt"></p><label class="r"><span id="rl">Werkzeug</span><input id="weg" type="range" min="0" max="100" value="28"></label><div id="teile"></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),T=THREE;
+const mat=(c,m,r)=>new T.MeshStandardMaterial({color:c,metalness:m,roughness:r,side:T.DoubleSide,envMapIntensity:1});
+// Blech im Bild leicht nach vorn, sonst stechen die grob vernetzten Druckteile durch (im CAD liegen 0,15 mm dazwischen)
+const K={spiegel:Object.assign(mat(0xf4f5f6,1,.07),{polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-400}),alu:mat(0xb9bdc2,1,.42),rot:mat(0xc23a34,0,.6),rosa:mat(0xd9a0ac,0,.65),grau:mat(0x5a6068,0,.7),hell:mat(0xc9ccd0,0,.6),stahl:mat(0xa0a4aa,1,.3),led:mat(0xe9d66b,0,.5),orange:mat(0xff4f00,0,.55)};
+// Name, Dateien, Material, Wege längs y: offen, getrennt, entnommen (geschlossen = 0)
+const W=[0,55,70,100],stufe=v=>akt==='schneiden'?(v<3?'offen':v<50?'Schablone aufsetzen':v<=57?'schneiden':'Rand abheben'):akt==='kleben'?(v<3?'offen':v<50?'andrücken':v<=57?'geklebt':'Stempel raus'):v<3?'offen':v<50?'schließt':v<=57?'geformt':'öffnet';
+const S={formen:{txt:'Die Lampenschale ist selbst die Matrize. Der Niederhalter klemmt den Blechrand, der Stempel formt alle Facetten in einem Hub. Oben stützt eine kleine Auflage, dort sitzt später der Kühlkörper.',rl:'Ablauf',v:28,cam:[210,240,290],mitte:[0,50,-38],
+  teile:[['Stempel',['stempel'],'orange',130,45,130],['Niederhalter',['niederhalter'],'hell',75,20,75],['Blech',['f_teil'],'spiegel',35,8,35],['Blechrand',['f_rand2'],'alu',35,8,35],['Auflage',['auflage'],'grau',0,0,0],['Schale',['schale'],'rosa',0,0,0]]},
+ schneiden:{txt:'Das geformte Blech bleibt in der Schale. Die Schneidschablone hat die Form der Pressung, das Skalpell läuft an ihrer Wand entlang und mit der Spitze in einer Rille der Schale.',rl:'Ablauf',v:28,cam:[150,240,230],mitte:[0,10,-38],
+  teile:[['Schneidschablone',['schneidschablone'],'orange',90,0,0],['Blech',['f_teil'],'spiegel',0,0,0],['Blechrand',['f_rand2'],'alu',0,0,60],['Auflage',['auflage'],'grau',0,0,0],['Schale',['schale'],'rosa',0,0,0]]},
+ kleben:{txt:'Das zugeschnittene Blech wird mit dem Stempel in die Schale geklebt. Unten und seitlich bleibt etwas Rand stehen, den deckt später der Frontrahmen ab.',rl:'Ablauf',v:28,cam:[70,230,190],mitte:[0,10,-30],
+  teile:[['Stempel',['stempel'],'orange',110,130,190,0,1],['Blech',['f_teil'],'spiegel',45,0,0],['Schale',['schale'],'rosa',0,0,0]]},
+ lampe:{txt:'Der Frontrahmen mit Balken und Scheibensitz kommt zuletzt auf die Schale. In der Fuge dazwischen liegt eine Rundschnur. Kühlkörper und LED bleiben wie bei der v15b.',rl:'Auseinanderziehen',v:55,dreh:1,cam:[210,110,-300],mitte:[0,-5,-50],
+  teile:[['Blech',['f_teil'],'spiegel',50],['Schale',['schale'],'rosa',0],['Frontrahmen',['frontrahmen'],'orange',105],['Klemmrahmen',['klemmrahmen'],'alu',160],['Kühlkörper',['kuehler'],'rot',0,60],['LED',['led'],'led',0,35]]}};
+const ren=new T.WebGLRenderer({canvas:$('c'),antialias:true});ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.outputEncoding=T.sRGBEncoding;ren.toneMapping=T.ACESFilmicToneMapping;
+const sc=new T.Scene();sc.background=new T.Color(0x141517);
+const cam=new T.PerspectiveCamera(32,1,1,3000);
+const oc=new T.OrbitControls(cam,$('c'));oc.enableDamping=true;
+// Studio: dunkler Raum mit Lichtflächen, damit die Facetten einzeln aufblitzen
+{const e=document.createElement('canvas');e.width=1024;e.height=512;const g=e.getContext('2d'),b=g.createLinearGradient(0,0,0,512);b.addColorStop(0,'#70757c');b.addColorStop(.5,'#2a2d31');b.addColorStop(1,'#2c2e31');g.fillStyle=b;g.fillRect(0,0,1024,512);
+ g.fillStyle='#fff';[[80,60,150,90],[330,110,60,170],[520,40,200,60],[800,130,70,150],[640,220,50,120]].forEach(r=>g.fillRect(...r));g.fillStyle='#ff9a66';g.fillRect(930,170,40,120);
+ const t=new T.CanvasTexture(e);t.mapping=T.EquirectangularReflectionMapping;t.encoding=T.sRGBEncoding;const p=new T.PMREMGenerator(ren);sc.environment=p.fromEquirectangular(t).texture}
+const kl=new T.DirectionalLight(0xffffff,.7);kl.position.set(200,400,250);sc.add(kl);
+const b64=(s,A)=>{const q=atob(s),u=new Uint8Array(q.length);for(let i=0;i<q.length;i++)u[i]=q.charCodeAt(i);return new A(u.buffer)};
+const geo={},lade=n=>geo[n]??=fetch(n+'.json').then(r=>{if(!r.ok)throw Error(n);return r.json()}).then(m=>{const q=b64(m.v,Uint16Array),v=new Float32Array(q.length);for(let i=0;i<q.length;i++)v[i]=q[i]*m.s+m.lo[i%3];
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(v,3));g.setAttribute('normal',new T.BufferAttribute(b64(m.n,m.k===2?Int16Array:Int8Array),3,true));g.setIndex(new T.BufferAttribute(b64(m.f,Uint32Array),1));return g});
+let akt,grp,netze=[],lauf=0;
+const stell=()=>{const v=+$('weg').value;if(akt==='lampe'){netze.forEach(([m,t])=>m.position.set(0,t[3]*v/100,(t[4]||0)*v/100));return}
+ $('rl').textContent='Ablauf: '+stufe(v);let i=0;while(i<2&&v>W[i+1])i++;const f=(v-W[i])/(W[i+1]-W[i]);netze.forEach(([m,t])=>{const p=[t[3],0,t[4],t[5]];m.position.y=p[i]+(p[i+1]-p[i])*f;if(t[7])m.position.x=-1.3*Math.max(0,m.position.y-50);if(t[6])m.scale.setScalar(v>68?0:1)})};
+const blick=()=>{const w=$('v').clientWidth,h=$('v').clientHeight,s=S[akt],k=Math.max(1,1.15*h/w);cam.position.set(...s.cam.map((c,i)=>s.mitte[i]+c*1.35*k));oc.target.set(...s.mitte);oc.update()};
+async function zeig(n){akt=n;const l=++lauf,s=S[n];for(const k in S)$('t-'+k).setAttribute('aria-pressed',k===n);$('txt').textContent=s.txt;$('rl').textContent=s.rl;$('weg').value=s.v;$('lade').textContent='Lade Teile …';$('lade').hidden=false;$('lade').style.display='grid';
+ if(grp)sc.remove(grp);grp=new T.Group();if(s.dreh)grp.rotation.x=-Math.PI/2;sc.add(grp);netze=[];$('teile').replaceChildren();blick();let i=0;
+ try{await Promise.all(s.teile.map(async t=>{const g=await lade(t[1][0]);if(l!==lauf)return;const m=new T.Mesh(g,K[t[2]]);grp.add(m);netze.push([m,t]);stell();$('lade').textContent=`${++i} von ${s.teile.length} Teilen geladen`}))}catch(e){$('lade').textContent='Ein Teil ließ sich nicht laden. Bitte neu laden.';return}
+ if(l!==lauf)return;$('lade').style.display='none';
+ s.teile.forEach(t=>{const b=document.createElement('button'),m=netze.find(x=>x[1]===t)[0];b.textContent=t[0];b.setAttribute('aria-pressed','true');b.onclick=()=>{m.visible=!m.visible;b.setAttribute('aria-pressed',m.visible)};$('teile').append(b)})}
+$('weg').oninput=stell;for(const k in S)$('t-'+k).onclick=()=>zeig(k);
+const mass=()=>{const w=$('v').clientWidth,h=$('v').clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(mass);ro.observe($('v'));mass();
+const bild=()=>{requestAnimationFrame(bild);oc.update();ren.render(sc,cam)};zeig(S[location.hash.slice(1)]?location.hash.slice(1):'formen');bild();
+}
+</script></body></html>

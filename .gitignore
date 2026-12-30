@@ -1,6 +1,7 @@
 # Raytracer-Bildcaches (mehrere 100 MB je Geometrie, werden beim Optimieren erzeugt)
 optics/*.npz
 optics/trace
+optics/trace_feld
 optics/raster
 optics/_*.json
 optics/_*.bin

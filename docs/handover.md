@@ -10,6 +10,8 @@ Stand: 2026-12-23 (Spiel), 2026-12-20 (Optik, CAD: neuere Einträge in `history.
 
 **CAD.** Testdruck-Satz **`cad/v15b/`** (Stückliste, Druckanleitung, alle Prüfungen bestanden). Erzeugt mit `optics/build_m1.py` (Name historisch, gilt für alle Block-Varianten), Aufruf im README. Kern: Tasche hinten offen, Taschendeckel trägt Mechanik-Modul (Stäbe, Hubmagnet, Block). Kühlkörper-Rippen 25 mm. `cad/stl/` = alter v13-Stand, `cad/alternative_blockverschiebung_v14/` nicht montierbar (Archiv). Nutzer druckt am 2026-12-21 den ersten Test – Ergebnis abfragen.
 
+**Blechspiegel (Variante, ungetestet).** Spiegel aus einem gepressten 0,1-mm-Alublech statt Chrom, nur Abblendlicht: `cad/variante_geteilt/` (Schale ist selbst die Matrize, neuester Stand) und `cad/variante_blecheinleger/` (Einteiler mit eigener Matrize). Bau mit `optics/step_build_schale.py`, Prüfung `optics/step_check_schale.py`, Animation `tools/blechspiegel/`. **Offen:** Blechsorte und -dicke (danach `T_BLECH` in `optics/blech_feld.py` anpassen, erst dann Werkzeug drucken), erste Probepressung, Kleber.
+
 **Wärme.** Begrenzender Punkt ist der Reflektor-Hotspot unter der LED: verchromtes ASA ~20 W (Stand) / ~35 W (25 km/h), alu-bedampftes ASA ~45 / ~80 W. Darüber Aluminium-Reflektor. Kühlkörper allein trägt ~54 W im Stand bis ~240 W bei 100 km/h. Annahme 35 % der el. Leistung als Licht (~105 lm/W, nicht gemessen).
 
 **Werkzeuge.** Alle vier laufen (`python3 -m http.server`, dann `tools/<name>/`):
