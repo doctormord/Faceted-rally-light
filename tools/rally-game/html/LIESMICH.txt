@@ -1,0 +1,27 @@
+NACHTRALLY, Version @NR@
+
+Starten
+1. ZIP ganz entpacken (nicht aus der ZIP heraus starten).
+2. index.html doppelklicken. Chrome oder Edge, mit eingeschalteter Grafikbeschleunigung.
+Internet oder Installation sind nicht nötig.
+
+Tasten
+Pfeile      lenken, Gas, Bremse/rückwärts
+Leertaste   Handbremse
+H / L       Fernlicht / Lampe
+C           Kamera
+T / N       Tageszeit / Wetter
+G           Handschaltung (E hoch, Q runter)
+R           zurücksetzen
+M           Musik
+Esc         Menü
+
+Quellen
+Trabant: Declan McCulloch, Subaru Impreza 22B: Goss_Bross, beide CC BY 4.0, bearbeitet (lizenzen/)
+Musik: "Argent" von thodd, https://thodd.itch.io/argent
+Stimmen: Supertonic 3 (Supertone), Chatterbox (Resemble AI, MIT)
+Hände: generic-hand aus webxr-input-profiles, MIT, Copyright 2019 Amazon (lizenzen/)
+Oberflächen und Abendhimmel: Poly Haven, CC0
+three.js: MIT (lizenzen/)
+
+Quellcode: https://github.com/doctormord/Faceted-rally-light

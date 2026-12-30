@@ -19,7 +19,11 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 
 ## Starten
 
-`index.html` per Doppelklick öffnen genügt (die Lichtverteilungen liegen als `lamps.js` daneben). Internet wird für three.js vom CDN gebraucht.
+`index.html` per Doppelklick öffnen startet das Spiel, aber ohne Stimmen und Musik: Der Browser sperrt bei `file://` das Nachladen von `ansage/*.json` und `musik/*.mp3`. Mit `python3 -m http.server` im Ordner geht alles. Internet wird für three.js vom CDN gebraucht.
+
+## ZIP zum Spielen
+
+`html/bau.sh` baut eine ZIP, die entpackt per Doppelklick vollständig läuft, ohne Internet und ohne Server: three.js steckt als gewöhnliches Skript darin, Stimmen und Musik liegen als Skripte bereit (`html/start.js` lädt sie nach). Mit Musik rund 51 MB.
 
 ## Android-App
 
