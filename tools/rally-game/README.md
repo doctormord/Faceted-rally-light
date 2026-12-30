@@ -13,17 +13,17 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 - `pflanzen_bundle.js`, `pflanzen_pass_bundle.js`: Pflanzen von WP 7 und WP 9 (gebaut mit `src/pflanzen_bauen.py <Ordner> kueste|pass` aus den Zweigkarten der Unreal-Fassung, selbst erzeugt)
 - `fein_bundle.js`: Oberflächen und Abendhimmel für alle Autoprüfungen (gebaut mit `src/fein_bauen.py` aus CC0-Vorlagen, 2,2 MB)
 - `musik_dsp.js`: Spannungswert aus Tempo und Risiko für die mitgehende Musik, reines Rechnen ohne Browser
-- `musik/`: nicht im Repo. Musik ist „Argent“ von thodd (https://thodd.itch.io/argent). Reihenfolge: Warm Waves, Poolside, Powder, It's 5 PM, Come Sit With Me, als `argent_1.mp3` bis `argent_5.mp3`. Ohne die Dateien läuft das Spiel ohne Musik
+- `musik/`: nicht im Repo. Musik ist „Argent“ von thodd (https://thodd.itch.io/argent). Reihenfolge: Warm Waves, Poolside, Powder, It's 5 PM, Come Sit With Me, als `argent_1.mp3` bis `argent_5.mp3`. Bei Doppelklick (`file://`) zählen stattdessen die Originaldateien unter ihrem Originalnamen (`MUS.TITEL`), dort ohne Tiefpass, weil der Browser den Weg durch Web Audio sperrt. Ohne die Dateien läuft das Spiel ohne Musik
 
 `src/rally_dsp.js` (Motor-DSP aus dem Soundgenerator) und `src/engine_sim.js` (Demo-Fahrlogik fürs Sound-Menü) sind in `index.html` eingebettet; bei Änderungen beide Stellen pflegen.
 
 ## Starten
 
-`index.html` per Doppelklick öffnen startet das Spiel, aber ohne Stimmen und Musik: Der Browser sperrt bei `file://` das Nachladen von `ansage/*.json` und `musik/*.mp3`. Mit `python3 -m http.server` im Ordner geht alles. Internet wird für three.js vom CDN gebraucht.
+`index.html` per Doppelklick öffnen startet das Spiel, aber ohne Stimmen: Der Browser sperrt bei `file://` das Nachladen von `ansage/*.json`. Mit `python3 -m http.server` im Ordner geht alles. Internet wird für three.js vom CDN gebraucht.
 
 ## ZIP zum Spielen
 
-`html/bau.sh` baut eine ZIP, die entpackt per Doppelklick vollständig läuft, ohne Internet und ohne Server: three.js steckt als gewöhnliches Skript darin, Stimmen und Musik liegen als Skripte bereit (`html/start.js` lädt sie nach). Mit Musik rund 51 MB.
+`html/bau.sh` baut eine ZIP, die entpackt per Doppelklick vollständig läuft, ohne Internet und ohne Server: three.js steckt als gewöhnliches Skript darin, die Stimmen liegen als Skripte bereit (`html/start.js` lädt sie nach). Rund 30 MB, ohne Musik: Die fünf Titel von [Argent](https://thodd.itch.io/argent) lädt man selbst und legt sie unverändert in `musik/`. Das Spiel erkennt sie am Namen und zeigt im Menü unter „Ton“, welche fehlen (`html/MUSIK.txt`).
 
 ## Android-App
 

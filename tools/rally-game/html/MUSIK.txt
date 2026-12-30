@@ -1,0 +1,17 @@
+Musik einrichten
+
+1. https://thodd.itch.io/argent öffnen und die fünf Titel herunterladen (kostenlos).
+2. Die Dateien in diesen Ordner legen, Namen nicht ändern:
+
+   WarmWaves_mastered.mp3
+   Poolside_raw.mp3
+   Powder_raw.mp3
+   Its5PMandYouCanRelax_mastered.mp3
+   ComeSitWithMe_mastered.mp3
+
+3. Spiel neu laden.
+
+Welche Titel gefunden wurden, steht im Menü unter "Ton" bei der Musiklautstärke.
+Es geht auch mit einzelnen Titeln. Ganz ohne läuft das Spiel ohne Musik.
+
+Musik: "Argent" von thodd

@@ -875,3 +875,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ## 2026-12-30: ZIP zum Spielen am Rechner
 - `tools/rally-game/html/bau.sh` baut die Browser-Fassung als ZIP für den Doppelklick. Grund: Bei `file://` sperrt Chrome `fetch` und Module aus Nachbardateien, darum fehlten Stimmen und Musik, und three.js kam vom CDN. `index.html` bleibt unverändert, die Anpassung geschieht beim Bauen.
 - Geprüft aus der entpackten ZIP mit `file://` und gesperrtem Netz: alle neun Autoprüfungen starten und fahren an, Motor, Musik und Stimmen (deutsch und englisch) sind da, kein Netzzugriff. Nur in Chrome unter Linux mit Software-Grafik, Bildrate und Firefox/Safari sind nicht geprüft.
+
+### Nachtrag: Musik lädt man für die ZIP selbst (2026-12-30)
+- Nutzer: In der APK bleibt die Musik, aus der HTML-ZIP kommt sie heraus. Das Spiel soll erkennen, ob die Titel da sind.
+- Gemessen in Chrome bei `file://`: `fetch` auf die MP3 ist gesperrt, `createMediaElementSource` liefert Stille, ein Audio-Element allein lädt und spielt. `MUS.suche` prüft damit die fünf Originalnamen, `MUS.direkt` überträgt Einblenden, Regler und Spannung auf `el.volume`. Der Tiefpass bei ruhiger Fahrt fehlt dort. Fehlende Titel stehen im Menü unter „Ton“.
+- Geprüft mit fünf, zwei und null Titeln sowie über http wie bisher: Menümusik, Start, M aus/an, Wechsel am Titelende.

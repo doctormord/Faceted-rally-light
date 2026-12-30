@@ -5,6 +5,10 @@ Starten
 2. index.html doppelklicken. Chrome oder Edge, mit eingeschalteter Grafikbeschleunigung.
 Internet oder Installation sind nicht nötig.
 
+Musik
+Die Musik liegt nicht bei. Fünf Titel kostenlos herunterladen und in den Ordner
+musik legen, das Spiel erkennt sie am Namen. Anleitung: musik/MUSIK.txt
+
 Tasten
 Pfeile      lenken, Gas, Bremse/rückwärts
 Leertaste   Handbremse
@@ -19,7 +23,7 @@ Esc         Menü
 Quellen
 Trabant: Declan McCulloch, Subaru Impreza 22B: Goss_Bross, beide CC BY 4.0, bearbeitet (lizenzen/)
 Musik: "Argent" von thodd, https://thodd.itch.io/argent
-Stimmen: Supertonic 3 (Supertone), Chatterbox (Resemble AI, MIT)
+Stimmen: künstlich erzeugt, Supertonic 3 (Supertone), Chatterbox (Resemble AI, MIT)
 Hände: generic-hand aus webxr-input-profiles, MIT, Copyright 2019 Amazon (lizenzen/)
 Oberflächen und Abendhimmel: Poly Haven, CC0
 three.js: MIT (lizenzen/)
