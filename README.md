@@ -2,7 +2,9 @@
 
 Eigenbau-Scheinwerfer mit **facettiertem Reflektor** (Prinzip wie Supernova M99) für eine **200-W-COB-LED**, mit Abblend- und Fernlicht aus **einer** LED: Für das Fernlicht fährt ein Facettenblock im Reflektor 6 mm zurück und verändert so das Lichtbild (Bi-Funktion ohne zweite LED, ohne Blende).
 
-Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und vier Browser-Werkzeuge, mit denen sich die gerechneten Lichtverteilungen ansehen, vergleichen und im Fahrbetrieb erleben lassen, bis hin zu einem Nacht-Rallye-Spiel.
+Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und vier Browser-Werkzeuge, mit denen sich die gerechneten Lichtverteilungen ansehen, vergleichen und im Fahrbetrieb erleben lassen, bis hin zum Nacht-Rallye-Spiel „Nachtrally“.
+
+Stand: 30.12.2026
 
 ![Lichtbild Abblend-/Fernlicht](docs/images/lichtbild.png)
 
@@ -12,7 +14,9 @@ Dazu gehören ein eigener Raytracer mit Optimierer, CAD-Daten für den Druck und
 |---|---|
 | Optik | **v15b** (gewählt): Öffnung 130 × 80 mm, Facettenblock 8 × 5 fährt für das Fernlicht 6 mm zurück. Größere Öffnungen (W1s 200 × 90, M1 170 × 85) gerechnet: kaum mehr Reichweite, deutlich größer → verworfen |
 | CAD | **v15b als STEP** in `cad/v15b/step/`: Reflektor mit flacher Tasche, Facettenblock, Kühlkörper (Rippen 25 mm), Spacer 10/20/35 mm, Deckel (Hubmagnet ab Spacer 35 oder Zugstange M3), Block als Schlitten auf zwei eingeklebten Stangen, Einbau von vorn, Baugruppen je Höhe, Stückliste, Schraubenlängen. Kollisionen, Hub und Dichtnuten geprüft |
-| Werkzeuge | Lichttest-Strecke, Reflektor-Simulation, Nachtrally (Spiel), Sound-Generator: alle lauffähig |
+| Spiegel aus Blech | Zwei Varianten ohne Fernlicht-Umschaltung, der Spiegel ist ein am Stück gepresstes Alublech (0,1 mm): Einteiler und geteilte Lampe. Konstruiert und im CAD geprüft, **noch nicht gedruckt oder gepresst**. Liegt im Branch [`variante-blech`](https://github.com/doctormord/Faceted-rally-light/tree/variante-blech/cad), nicht auf `main` |
+| Nachtrally | Spiel im Browser und als Android-App: neun Autoprüfungen, zwei Fahrrad-Trails, Gegner, Wetter, Schäden, Beifahrer mit Ansagen |
+| Weitere Werkzeuge | Lichttest-Strecke, Reflektor-Simulation, Sound-Generator: im Browser und als kleine Android-Apps |
 | Vergleich | Benchmark gegen Lazer Sentinel 7" Elite bei gleicher Leistung: `docs/benchmark_lazer.md` |
 | Nächste Schritte | `docs/backlog.md`, Übergabe: `docs/handover.md`, Verlauf: `docs/history.md` |
 
@@ -40,10 +44,11 @@ Zum Vergleich ein H7-Fernlicht (Tabelle, Paar): 148 kcd, 1 lx bis 385 m. Ab etwa
 
 ```
 tools/
-  rally-game/          Nachtrally: Rallye-Spiel mit den echten Lichtverteilungen (three.js), 9-Layer-Motor-DSP
+  rally-game/          Nachtrally: Rallye-Spiel mit den gerechneten Lichtverteilungen (three.js), 9-Layer-Motor-DSP, Android-Hülle
   light-test-track/    Lichttest-Strecke: Lampen A/B im Vergleich, Falschfarben, Lux im Luftraum
   reflector-sim/       Reflektor mit Facettenblock interaktiv: Abblend/Fernlicht, Blockstellung, 3D-Lichtkegel
   sound-generator/     Rallye 9-Layer DSP Soundgenerator (Mixer, 4 Motoren, Turbo Surge/BOV)
+  android/             baut die drei anderen Werkzeuge als Android-Apps
 optics/                Raytracer (trace.c), Geometrie, Optimierer, Auswertung, Lichtbild, Thermik, CAD-Erzeugung
   designs/archive/     ältere Facetten-Designs (v1 … v12, Parameterstudien)
   tables/              Lichtstärketabellen (cd je 1000 lm) der wichtigsten Stände
@@ -58,13 +63,14 @@ cad/
   checks/              Stückliste Schrauben/Normteile, Prüfung Einschraubtiefen und Wandstärken
   alternative_blockverschiebung_v14/   erste Konstruktion mit verschiebbarem Facettenblock
   archive_v12/         ältere Reflektorstände
+  variante_blecheinleger/, variante_geteilt/   nur im Branch variante-blech: Spiegel aus gepresstem Blech
 benchmark/             Vergleich gegen Lazer Sentinel 7" Elite (Modell aus Herstellerdaten), Kennzahlen Fläche/Reichweite
 docs/                  history.md, handover.md, backlog.md, benchmark_lazer.md, Bilder
 ```
 
 ## Werkzeuge starten
 
-Alle Werkzeuge sind einzelne HTML-Seiten und laden ihre Daten relativ. Sie brauchen einen lokalen Webserver (wegen `fetch`), three.js kommt vom CDN:
+Alle Werkzeuge sind HTML-Seiten und laden ihre Daten relativ. Nachtrally läuft auch per Doppelklick auf `tools/rally-game/index.html`. Lichttest-Strecke und Reflektor-Simulation brauchen einen lokalen Webserver (wegen `fetch`). three.js kommt vom CDN, dafür ist Internet nötig:
 
 ```bash
 python3 -m http.server 8000
@@ -81,13 +87,25 @@ python3 -m http.server 8000
 
 ### Nachtrally
 
-Wertungsprüfungen bei Nacht mit den im Raytracer gerechneten Lichtverteilungen: Wer die Kurve zu spät sieht, landet im Wald. Rallyeauto (Allrad, Fahrwerk mit Federung, Handbremse, sequenzielles Getriebe) oder Trabant 800 RS (Frontantrieb, 720 kg), Downhill-Bike, fünf Prüfungen, Nacht/Dämmerung, Regen/Schnee, Lampenwechsel während der Fahrt (L), Fernlicht (H). Motorsound aus dem 9-Layer-DSP im Audio-Thread, Menü „Motor & Sound“ mit Mixer. Grafik „Hoch“/„Mobil“, Touch- und Neigungssteuerung.
+Wertungsprüfungen bei Nacht mit den im Raytracer gerechneten Lichtverteilungen: Wer die Kurve zu spät sieht, landet im Wald.
 
-![Vorher/Nachher Grafik](docs/images/game_vorher_nachher.png)
+![Ortsdurchfahrt bei Nacht](docs/images/game_ort_nacht.jpg)
 
-| Dämmerung | Nacht |
+| Fahrersicht | Feine Darstellung |
 |---|---|
-| ![](docs/images/game_daemmerung.png) | ![](docs/images/game_nacht.png) |
+| ![](docs/images/game_cockpit.jpg) | ![](docs/images/game_auto_fein.jpg) |
+
+- **Strecken:** WP 1 Schwarzwald, WP 2 Kammweg, WP 3 Kehren, WP 4 Steppe, WP 5 Bergrennen, WP 6 Seeserpentinen, WP 7 Weinküste, WP 8 Gipfelstraße, WP 9 Felsenpass, dazu zwei Fahrrad-Trails
+- **Fahrzeuge:** Subaru Impreza 22B (Allrad), Trabant 800 RS (Frontantrieb, 720 kg), Downhill-Bike
+- **Licht:** Lampenwechsel während der Fahrt (L), Fernlicht (H), Eigenbau v15b gegen Halogen, LED und Fahrradlampen, eigener Leuchtentest (B). Die feine Darstellung ändert das Lampenlicht auf der Straße in den Messungen um höchstens 3 %
+- **Welt:** Tageszeiten von Abendrot bis Nacht, Regen, Schnee und Gewitter, Schäden am Auto, Zuschauer, Gegner, Wiederholung nach dem Ziel
+- **Ton:** Motorsound aus dem 9-Layer-DSP, Beifahrer mit Ansagen über Sprechanlage (deutsch und englisch, je zwei Stimmen), Musik, die mit Tempo und Risiko mitgeht (Musikdateien liegen nicht im Repo)
+- **Feine Darstellung** (seit 29.12.2026, auf allen neun Autoprüfungen, unter „Bild“ abschaltbar): gescannte Oberflächen, vorberechnetes Licht im Gelände, Himmel aus Fotos
+- **Android-App:** Bau ohne Android Studio mit `tools/rally-game/android/bau.sh`. Fertige APKs liegen nicht im Repo
+
+Bildrate: Auf einem Mac mit M1 Pro in „Hoch“ zuletzt 46 Bilder je Sekunde auf WP 6. Pflanzen, Schatten und Kantenglättung sind seitdem sparsamer, neu gemessen ist das noch nicht. Tasten, Dateien und Bau: [`tools/rally-game/README.md`](tools/rally-game/README.md).
+
+Eine zweite Fassung des Spiels entsteht in Unreal Engine 5.9. Sie liegt nicht in diesem Repo.
 
 ## Optik rechnen
 
@@ -115,7 +133,11 @@ BLOCKZ=2-6 BLOCKX=2-9 python3 evbi2.py design_neu.json
 
 ![v15b Ansichten](docs/images/v15b_ansichten.png)
 
-Stückliste, Hubmagnet, Montage, Druckanleitung: [`cad/v15b/README.md`](cad/v15b/README.md). Reflektor-Simulation (Fernlicht, Schnitt):
+Stückliste, Hubmagnet, Montage, Druckanleitung: [`cad/v15b/README.md`](cad/v15b/README.md).
+
+Wer statt Verchromen ein gepresstes Spiegelblech versuchen will: [Einteiler mit Blech](https://github.com/doctormord/Faceted-rally-light/tree/variante-blech/cad/variante_blecheinleger) und [geteilte Lampe](https://github.com/doctormord/Faceted-rally-light/tree/variante-blech/cad/variante_geteilt), beide nur Abblendlicht und ungetestet.
+
+Reflektor-Simulation (Fernlicht, Schnitt):
 
 ![Reflektor-Simulation v15b](docs/images/tool_reflektor_sim_v15b.png)
 
@@ -133,5 +155,8 @@ Die beiden 3D-Fahrzeuge in Nachtrally stehen unter [CC BY 4.0](http://creativeco
   Änderungen: Flächen gerundet, Radläufe rund, Textur ohne Logos neu gezeichnet; das unveränderte Modell liegt in `tools/rally-game/models/subaru/`.
 - **Hände:** Handmodell „generic-hand“ aus [webxr-input-profiles](https://github.com/immersive-web/webxr-input-profiles), MIT, Copyright 2019 Amazon
 - **Oberflächen und Abendhimmel der feinen Darstellung** (`tools/rally-game/fein_bundle.js`): alle CC0 von [Poly Haven](https://polyhaven.com), verkleinert übernommen aus [rainline](https://github.com/marginsystems/rainline). Fels „Cliff Side“ (James Ray Cock, Jenelle van Heerden, Dario Barresi), Boden „Coast Sand 01“ (Rob Tuytel), „Asphalt 04“, „Leafy Grass“, Himmel „Kloppenheim 06 (Pure Sky)“ (Greg Zaal, Jarod Guest)
+
+- **Stimmen:** gesprochen mit [Chatterbox Multilingual](https://github.com/resemble-ai/chatterbox) von Resemble AI, MIT
+- **Musik:** „Argent“ von [thodd](https://thodd.itch.io/argent), Dateien nicht im Repo
 
 Lizenztexte: `tools/rally-game/models/trabant/license.txt`, `tools/rally-game/models/subaru_fein/license.txt`.

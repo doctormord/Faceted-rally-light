@@ -3,7 +3,7 @@
 Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamps.json`). Eine Datei (`index.html`), three.js 0.170 vom CDN.
 
 - Fahrzeuge: Rallyeauto (Allrad, 1420 kg) / Trabant 800 RS (Frontantrieb, 720 kg, bei Motorwahl „Trabant“), Downhill-Bike
-- Prüfungen: WP1–3 Wald, WP4 Steppe, WP5 Bergrennen, WP6 Seeserpentinen, WP7 Weinküste, WP8 Gipfelsturm, WP9 Felsenpass, zwei Bike-Trails; fünf Tageszeiten und wechselndes Wetter mit Regen, Schnee und Gewitter
+- Prüfungen: WP1 Schwarzwald, WP2 Kammweg, WP3 Kehren, WP4 Steppe, WP5 Bergrennen, WP6 Seeserpentinen, WP7 Weinküste, WP8 Gipfelstraße, WP9 Felsenpass, zwei Bike-Trails; Tageszeiten von Abendrot bis Nacht und wechselndes Wetter mit Regen, Schnee und Gewitter
 - Tasten: ←→ lenken, ↑ Gas, ↓ Bremse/rückwärts, Leer Handbremse, H Fernlicht, L Lampe, C Kamera (Fahrersicht mit Lenkrad), T Tageszeit, N Wetter (mit Umschalt jeweils rückwärts), G Handschaltung (E hoch, Q runter), F freie Kamera, B Leuchtentest, V Meterskala, P Foto, O Mondlicht und Kameraabstand, R zurücksetzen, M Musik, Esc Menü
 - Motorsound (Menü, Prüfung): 4 Motoren, Turbo Surge/BOV, Hörposition, Leistung, ALS, 9-Kanal-Mixer, Simulationstaster
 - Grafik „Niedrig“, „Mittel“ (auf Touch-Geräten voreingestellt), „Hoch“ (am Rechner mit Umgebungsschatten und Dunst in halber Auflösung, Objekt `VOR`)
@@ -23,7 +23,7 @@ Rallye-Spiel bei Nacht mit den im Raytracer gerechneten Lichtverteilungen (`lamp
 
 ## Android-App
 
-`android/bau.sh` packt das Spiel samt three.js in eine APK (mit Musik rund 48 MB, ab Android 8, Vollbild, ohne Internet-Recht). Kein Android Studio nötig, die Aufrufzeile steht im Skript. Der Signaturschlüssel liegt nicht im Repo; Updates brauchen immer denselben.
+`android/bau.sh` packt das Spiel samt three.js in eine APK (mit Musik rund 51 MB, ab Android 8, Vollbild, ohne Internet-Recht). Kein Android Studio nötig, die Aufrufzeile steht im Skript. Der Signaturschlüssel liegt nicht im Repo; Updates brauchen immer denselben.
 
 ## 3D-Fahrzeugmodelle
 - `models/cars_bundle.js`: Beide 3D-Modelle (Subaru Impreza 22B & Trabant) als GLB-Bundle, damit das Spiel weiterhin direkt per Doppelklick auf `index.html` (ohne lokalen Webserver) funktioniert.
