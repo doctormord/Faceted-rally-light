@@ -70,7 +70,7 @@ docs/                  history.md, handover.md, backlog.md, benchmark_lazer.md, 
 
 ## Werkzeuge starten
 
-Alle Werkzeuge sind HTML-Seiten und laden ihre Daten relativ. Nachtrally läuft auch per Doppelklick auf `tools/rally-game/index.html`. Lichttest-Strecke und Reflektor-Simulation brauchen einen lokalen Webserver (wegen `fetch`). three.js kommt vom CDN, dafür ist Internet nötig:
+Alle Werkzeuge sind HTML-Seiten und laden ihre Daten relativ. Nachtrally startet auch per Doppelklick auf `tools/rally-game/index.html`, dann ohne Ansagen; vollständig ist die ZIP unter [Releases](https://github.com/doctormord/Faceted-rally-light/releases/latest). Lichttest-Strecke und Reflektor-Simulation brauchen einen lokalen Webserver (wegen `fetch`). three.js kommt vom CDN, dafür ist Internet nötig:
 
 ```bash
 python3 -m http.server 8000
@@ -101,7 +101,7 @@ Wertungsprüfungen bei Nacht mit den im Raytracer gerechneten Lichtverteilungen:
 - **Welt:** Tageszeiten von Abendrot bis Nacht, Regen, Schnee und Gewitter, Schäden am Auto, Zuschauer, Gegner, Wiederholung nach dem Ziel
 - **Ton:** Motorsound aus dem 9-Layer-DSP, Beifahrer mit Ansagen über Sprechanlage (deutsch und englisch, je zwei Stimmen), Musik, die mit Tempo und Risiko mitgeht (Musikdateien liegen nicht im Repo)
 - **Feine Darstellung** (seit 29.12.2026, auf allen neun Autoprüfungen, unter „Bild“ abschaltbar): gescannte Oberflächen, vorberechnetes Licht im Gelände, Himmel aus Fotos
-- **Android-App:** Bau ohne Android Studio mit `tools/rally-game/android/bau.sh`. Fertige APKs liegen nicht im Repo
+- **Android-App:** Bau ohne Android Studio mit `tools/rally-game/android/bau.sh`. Fertige APKs und eine ZIP zum Spielen am Rechner gibt es unter [Releases](https://github.com/doctormord/Faceted-rally-light/releases/latest)
 
 Bildrate: Auf einem Mac mit M1 Pro in „Hoch“ zuletzt 46 Bilder je Sekunde auf WP 6. Pflanzen, Schatten und Kantenglättung sind seitdem sparsamer, neu gemessen ist das noch nicht. Tasten, Dateien und Bau: [`tools/rally-game/README.md`](tools/rally-game/README.md).
 
