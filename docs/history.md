@@ -920,3 +920,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 ### Nachtrag: Blechspiegel auf main (2026-12-30)
 - Nutzer: Die Presse muss auf GitHub und in der README erwähnt sein. Branch `variante-blech` nach `main` übernommen, Ablauf in der README beschrieben, v15b bleibt Standard.
 - Neu im Repo: `tools/blechspiegel/` mit Animation, 3D-Ansicht und den Skripten, die ihre Daten erzeugen. Die Skripte sind einmal komplett aus dem Repo heraus gelaufen.
+
+### Lichttest steht, Tastenleiste (2026-12-30)
+- Nutzer: Im Lichttest rollt das Auto immer rückwärts, unten stehen dort Tasten, die gar nicht gehen, und Uhrzeit, Wetter und Lichttest fehlen in der Leiste.
+- Ursache des Rollens: Im Lichttest ist die Bremse gehalten, und gehaltene Bremse legt nach 0,3 s im Stand den Rückwärtsgang ein. Jetzt steht das Auto dort und hinter dem Hauptmenü fest.
+- Leiste: T Tageszeit, N Wetter, B Lichttest dazu. Im Lichttest nur L, H, T, N, C, F, P und B, H nur bei Lampen mit Fernlicht. Tageszeit und Wetter aus dem Lichttest werden nicht mehr als Einstellung gespeichert. Die Leiste überdeckt weder Karte noch Tacho.

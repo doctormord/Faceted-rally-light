@@ -40,7 +40,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 #tacho{width:248px;height:196px;display:block;filter:drop-shadow(0 8px 22px rgba(0,0,0,.75))}
 #note{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:2;pointer-events:none;display:flex;gap:10px;align-items:center;padding:7px 16px;border-radius:10px;background:rgba(8,10,18,.74);border:1px solid rgba(255,255,255,.18);font:800 21px system-ui;letter-spacing:.5px;opacity:0;transition:opacity .2s;backdrop-filter:blur(6px)}
 #note svg{width:32px;height:32px}#note .d{font:700 13px ui-monospace,monospace;color:var(--gold)}
-#keys{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2;color:rgba(190,200,224,.72);font-size:11px;text-align:center;line-height:1.45;pointer-events:none;background:rgba(6,8,14,.45);padding:4px 12px;border-radius:99px;border:1px solid rgba(255,255,255,.08)}
+#keys{position:fixed;left:calc(50% + 68px);bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 690px);box-sizing:border-box;z-index:2;color:rgba(190,200,224,.72);font-size:11px;text-align:center;line-height:1.45;pointer-events:none;background:rgba(6,8,14,.45);padding:4px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.08)}#keys span{display:inline-block;white-space:nowrap;margin:0 5px}body.test #keys{left:50%;max-width:calc(100vw - 24px);background:rgba(6,8,14,.72)}@media(max-width:1150px){body:not(.test) #keys{font-size:9.5px;padding:3px 6px}body:not(.test) #keys span{margin:0 2px}}
 #keys b{color:var(--ink);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-weight:600}
 #count{position:fixed;inset:0;display:grid;place-items:center;font:900 160px/1 system-ui;color:#fff;z-index:4;pointer-events:none;text-shadow:0 0 40px var(--acc)}
 .panel{position:fixed;inset:0;z-index:10;display:flex;padding:max(10px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box;background:radial-gradient(ellipse at 50% 120%,rgba(255,61,154,.25),transparent 60%),linear-gradient(180deg,rgba(7,8,12,.82),rgba(7,8,12,.95));overflow:auto}
@@ -200,7 +200,7 @@ button,.sw,label.row{-webkit-tap-highlight-color:transparent;touch-action:manipu
 /* Regler am Handy: der Griff liegt unter dem Finger, die Füllung zeigt, was ankommt */
 #gasz .griff{position:absolute;left:6px;right:6px;bottom:-3px;height:6px;border-radius:3px;background:#fff;opacity:.55;box-shadow:0 1px 6px rgba(0,0,0,.5);will-change:transform}#gasz.on .griff{opacity:1}
 /* Fahrerplatz: kein Tacho, keine Karte, Zeit und Ansage klein */
-body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.innen #keys,html body.innen.touch #mini{display:none}body.innen #time{font-size:18px;opacity:.75}body.innen #score,body.innen #combo{display:none}html body.innen #note{font-size:16px;padding:4px 12px;background:rgba(8,10,18,.45);backdrop-filter:none}
+body.innen #tachoWrap,body.innen #mapWrap,body.innen #tl,body.innen #tc,body.innen:not(.test) #keys,html body.innen.touch #mini{display:none}body.innen #time{font-size:18px;opacity:.75}body.innen #score,body.innen #combo{display:none}html body.innen #note{font-size:16px;padding:4px 12px;background:rgba(8,10,18,.45);backdrop-filter:none}
 /* Kennlinien */
 .kurv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-top:12px}.kurv .lbl{margin-top:0}.lbl+.kurv{margin-top:0}.kurv .opt{padding:10px 8px;font-size:12.5px}.kb{width:clamp(112px,31vw,150px);text-align:center}.kb svg{display:block;width:100%;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);box-sizing:border-box;touch-action:none;cursor:ew-resize}.kb .n{stroke:rgba(255,255,255,.2);stroke-width:1;fill:none}.kb .l{stroke:var(--acc);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;fill:none}.kb .s{stroke:var(--gold);stroke-width:1.6;stroke-dasharray:3 3;fill:none}.kb circle{fill:var(--gold)}.kb output{display:block;font:700 12px ui-monospace,monospace;color:var(--gold);margin-top:5px}
 #oPedal .opt{position:relative;padding-right:52px;min-height:58px}#oPedal svg{position:absolute;right:10px;top:50%;height:40px;margin-top:-20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.55}#oPedal .opt[aria-pressed=true] svg{opacity:1;stroke:var(--acc)}
@@ -5494,7 +5494,7 @@ function massSchritt() { const test = GS.mode === 'test', an = test || MASS.an; 
   $('lux').classList.toggle('hidden', !test); if (test && (MASS.t = (MASS.t || 0) - 1) <= 0) { MASS.t = 15; const p = new THREE.Vector3(), q = LU.amb.value*0.25, f = v => v >= 10 ? v.toFixed(0) : komma(v.toFixed(1)); $('lux').innerHTML = `<b></b><table><tr><th></th><th>${tx('Straße')}</th><th>${tx('1 m Höhe')}</th></tr>${MASS.Z.filter(m => m.z.visible).map(m => { p.copy(m.z.position); p.y += 0.02; const u = Math.max(0, Eat(p) - q); p.y += 1; return `<tr><td>${m.d} m</td><td>${f(u)} lx</td><td>${f(Math.max(0, Eat(p) - q))} lx</td></tr>`; }).join('')}</table>`; $('lux').firstChild.textContent = tx(KITS[OPT.kit].name) + ' · ' + tx(GS.hb ? 'Fernlicht' : 'Abblendlicht'); } }
 // geradestes Stück der Strecke: kleinste Abweichung von der Sehne, dazu wenig Höhenunterschied
 function gerade(tr, L = 260) { let best = 1e9, wo = 20; const e = tr.cps.at(-1) - L; for (let a = 20; a < e; a += 10) { const c = Math.sin(tr.H[a]), n = -Math.cos(tr.H[a]), st = (tr.Y[a + 20] - tr.Y[a])/20; let q = 0, h = 0; for (let i = a; i < a + L; i += 10) { q = Math.max(q, Math.abs((tr.X[i] - tr.X[a])*n - (tr.Z[i] - tr.Z[a])*c)); h = Math.max(h, Math.abs(tr.Y[i] - tr.Y[a] - st*(i - a))); } const zu = (tr.dat?.galerie || tr.dat?.tunnel || [1e9, 0]).every((x, k) => k ? a < x : a + L > x) ? 60 : 0, g = q + 1.5*h + zu; if (g < best) { best = g; wo = a; } } return wo; }
-function leuchtentest() { GS.testAlt = { tod: OPT.tod, wx: OPT.wx }; OPT.tod = 'nacht'; OPT.wx = 'clear'; startStage(); const tr = TK.tr, i = gerade(tr); Object.assign(V, { x: tr.X[i], z: tr.Z[i], y: tr.Y[i], psi: tr.H[i], si: i, s: i, lat: 0, needSettle: true }); deer.forEach(d => WORLD.group.remove(d.g)); deer = []; GS.mode = 'test'; $('count').classList.add('hidden'); $('note').style.opacity = 0; MASS.t = 0; sicht(1, true); pop(tx('Lichttest'), '#ffcc4d'); }
+function leuchtentest() { GS.testAlt = { tod: OPT.tod, wx: OPT.wx }; OPT.tod = 'nacht'; OPT.wx = 'clear'; startStage(); const tr = TK.tr, i = gerade(tr); Object.assign(V, { x: tr.X[i], z: tr.Z[i], y: tr.Y[i], psi: tr.H[i], si: i, s: i, lat: 0, needSettle: true }); deer.forEach(d => WORLD.group.remove(d.g)); deer = []; GS.mode = 'test'; GS.stand = { tr, x: V.x, z: V.z, psi: V.psi }; $('count').classList.add('hidden'); $('note').style.opacity = 0; MASS.t = 0; sicht(1, true); pop(tx('Lichttest'), '#ffcc4d'); }
 function testEnde() { if (!GS.testAlt) return; Object.assign(OPT, GS.testAlt); GS.testAlt = null; $('lux').classList.add('hidden'); sicht(0, true); }
 async function foto() { renderAll(); const b = await new Promise(r => renderer.domElement.toBlob(r, 'image/jpeg', 0.94)); if (!b) return pop(tx('Foto fehlgeschlagen'), '#ff4d6a'); const name = `Nachtrally_${OPT.track}_${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`; blip(1500, 0.05, 0.2);
   try { const d = await Promise.race([window.claude?.use?.('downloads') ?? null, new Promise(r => setTimeout(r, 4000, null))]); if (d) { await d.save({ filename: name, data: b }); pop(tx('Foto gespeichert'), '#5bd16b'); return; } } catch (e) { console.warn('Speichern abgelehnt', e); }
@@ -5742,7 +5742,7 @@ function frame(now) {
   PED.thr = inp.thr > PED.thr ? Math.min(inp.thr, PED.thr + dt*2.6) : Math.max(inp.thr, PED.thr - dt*7);
   PED.brk = inp.brk > PED.brk ? Math.min(inp.brk, PED.brk + dt*5) : Math.max(inp.brk, PED.brk - dt*9);
   if (TOUCH || true) { inp.thr = PED.thr; inp.brk = PED.brk; }
-  document.body.classList.toggle('test', GS.mode === 'test');
+  document.body.classList.toggle('test', GS.mode === 'test'); leiste();
   // Je schneller, desto weniger Flocken. Nur hier wird die Zahl gesetzt, und sie folgt träge: Jede sprunghafte Änderung (Wetterwechsel, Bremsen, Neustart) liefe sonst als Flockenschub durchs Bild
   if (snowP.visible) { const ziel = 30000*(KLIMA?.flocken || 0)*(TOUCH ? 0.5 : 1)*(1 - 0.65*clamp(Math.abs(V.u)/28, 0, 1)), n = frame.fl ?? ziel; frame.fl = GS.mode === 'menu' ? ziel : n + (ziel - n)*(1 - Math.exp(-dt/2.5)); snowP.geometry.setDrawRange(0, Math.floor(frame.fl)); } else frame.fl = undefined;
   TS.draw(dt); DYN.step(dt); if (TOUCH) { TS.brEl ??= document.querySelector('#touch .br'); TS.brEl.classList.toggle('rev', !!V.reverse); $('gasz').classList.toggle('rev', !!V.reverse); }
@@ -5760,6 +5760,7 @@ function frame(now) {
   // Physik in Teilschritten
   acc += dt; const h = 1/240; let n = 0;
   while (acc >= h && n < 20) { if (OPT.veh === 'car') stepCar(h, inp); else stepBike(h, inp); acc -= h; n++; }
+  if (GS.mode === 'test' || GS.mode === 'menu') { const o = GS.stand; if (o && o.tr === TK.tr) Object.assign(V, { x: o.x, z: o.z, psi: o.psi, u: 0, v: 0, r: 0, reverse: false, stopT: 0 }); else GS.stand = { tr: TK.tr, x: V.x, z: V.z, psi: V.psi }; } else GS.stand = null;   // steht fest: Die gehaltene Bremse legte sonst nach 0,3 s den Rückwärtsgang ein
   WU.auto.value.set(V.x, V.y, V.z); vertical(dt); lebenSchritt(dt, inp); RV.schritt(n*h);   // Gegner in derselben Zeit wie die eigene Physik, sonst springt der Abstand von Bild zu Bild
   WH.halte(n*h, inp); }
   besatzungSchritt(dt); raumSchritt(dt, inp);
@@ -5920,15 +5921,15 @@ function onKey(e) {
   if (e.code === 'KeyC') sichtWeiter(ri); if (e.code === 'KeyF') sicht(GS.cam === 3 ? 0 : 3);
   if (e.code === 'KeyP' && GS.mode !== 'menu') foto();
   if (e.code === 'KeyO' && GS.mode !== 'menu') { document.body.classList.toggle('schnell'); schnellZeigen(); }
-  if (e.code === 'KeyV' && GS.mode !== 'menu') { MASS.an = !MASS.an; pop(tx(MASS.an ? 'Abstandsmarken an' : 'Abstandsmarken aus'), '#9fd0ff'); }
+  if (e.code === 'KeyV' && GS.mode !== 'menu' && GS.mode !== 'test') { MASS.an = !MASS.an; pop(tx(MASS.an ? 'Abstandsmarken an' : 'Abstandsmarken aus'), '#9fd0ff'); }
   if (GS.mode === 'wdh') { if (e.code === 'Escape' || e.code === 'Enter') WH.ende(); else if (e.code === 'KeyC') WH.schuss(); return; }
   if (e.code === 'KeyB' && $('snd').classList.contains('hidden')) { if (GS.mode === 'test') onKey({ code: 'Escape' }); else $('testBtn').click(); return; }
   if (e.code === 'KeyG' && GS.mode !== 'menu') { OPT.hand = !OPT.hand; store.set('hand', OPT.hand); $('oHand').checked = OPT.hand; getriebeKnoepfe(); pop(tx(OPT.hand ? 'Handschaltung' : 'Automatik'), '#ffcc4d'); }
   if (OPT.hand && GS.mode === 'run' && OPT.veh === 'car') { if (e.code === 'KeyE') schalte(1); if (e.code === 'KeyQ') schalte(-1); }
   if (e.code === 'KeyL' && GS.mode !== 'menu') { const kl = Object.keys(KITS).filter(k => KITS[k].veh.includes(OPT.veh)); OPT.kit = nach(kl, OPT.kit); store.set('kit:' + OPT.veh, OPT.kit);
     if (!KITS[OPT.kit].hi) GS.hb = false; applyBeam(); schnick(); pop(tx(KITS[OPT.kit].name), '#ffcc4d'); $('stage').textContent = tx(TRACKS[OPT.veh].find(t => t.id === OPT.track).name) + ' · ' + tx(KITS[OPT.kit].name); GS.lampSwitched = true; }
-  if (e.code === 'KeyT' && GS.mode !== 'menu') { const l = Object.keys(TOD), z = nach(l, OPT.tod); OPT.tod = z; store.set('tod2', z); applyConditions(); pop(tx(TOD[z].name), '#ffcc4d'); }
-  if (e.code === 'KeyN' && GS.mode !== 'menu') { const l = Object.keys(WX), z = nach(l, OPT.wx); OPT.wx = z; store.set('wx2', z); applyConditions(); pop(tx(WX[z].name), '#9fd0ff'); }
+  if (e.code === 'KeyT' && GS.mode !== 'menu') { const l = Object.keys(TOD), z = nach(l, OPT.tod); OPT.tod = z; if (!GS.testAlt) store.set('tod2', z); applyConditions(); pop(tx(TOD[z].name), '#ffcc4d'); }
+  if (e.code === 'KeyN' && GS.mode !== 'menu') { const l = Object.keys(WX), z = nach(l, OPT.wx); OPT.wx = z; if (!GS.testAlt) store.set('wx2', z); applyConditions(); pop(tx(WX[z].name), '#9fd0ff'); }
   if (e.code === 'KeyM') MUS.schalte(!MUS.on);
   if (e.code === 'KeyR') { if (GS.mode === 'fin') startStage(); else if (GS.mode === 'run') resetToTrack(); }
   if (e.code === 'Escape' && !$('snd').classList.contains('hidden')) { closeSnd(); return; }
@@ -5965,6 +5966,11 @@ const STILE = [['Klar', 0, 0], ['Normal', 50, 12], ['Rallye', 75, 16], ['Bodycam
 // Streckenverlauf für die Auswahl
 const streckenBild = id => { const B = streckenBild.B ??= {}; if (B[id]) return B[id]; const e = SZ.J?.strecken[id]; if (!e) return ''; const m = feldAus(Float32Array, e.m), P = [], n = Math.min(e.N, Math.ceil(e.cps.at(-1))), s = Math.max(1, Math.floor(n/140)); for (let i = 0; i < n; i += s) P.push([m[i*4], m[i*4 + 2]]);
   const x = P.map(p => p[0]), y = P.map(p => p[1]), x0 = Math.min(...x), x1 = Math.max(...x), y0 = Math.min(...y), y1 = Math.max(...y), g = 87/Math.max(x1 - x0, y1 - y0), q = P.map(p => `${(50 + (p[0] - (x0 + x1)/2)*g).toFixed(1)} ${(50 + (p[1] - (y0 + y1)/2)*g).toFixed(1)}`); return B[id] = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M${q.join('L')}"/><circle cx="${q[0].split(' ')[0]}" cy="${q[0].split(' ')[1]}" r="4" fill="currentColor"/></svg>`; };
+// Tastenleiste unten: nur Tasten, die in der jetzigen Ansicht wirken
+let leisteT = '';
+function leiste() { const test = GS.mode === 'test', k = [LANG, test, !!KITS[OPT.kit].hi].join(); if (k === leisteT) return; leisteT = k; const hoch = KITS[OPT.kit].hi ? [['H', 'Fernlicht']] : [], um = [['T', 'Tageszeit'], ['N', 'Wetter']];
+  const L = test ? [['L', 'Scheinwerfer'], ...hoch, ...um, ['C', 'Kamera'], ['F', 'Freie Kamera'], ['P', 'Foto'], ['B', 'Menü']] : [['←→', 'Lenken'], ['↑', 'Gas'], ['↓', 'Bremse'], [tx('Leertaste'), 'Handbremse'], ...hoch, ['C', 'Kamera'], ...um, ['B', 'Lichttest'], ['R', 'Zurück auf Strecke'], ['Esc', 'Menü']];
+  $('keys').innerHTML = L.map(([k, s]) => `<span><b>${k}</b> ${tx(s)}</span>`).join(' '); }
 function showMenu() {
   $('menu').classList.remove('hidden');
   const tl = TRACKS[OPT.veh]; if (!tl.some(t => t.id === OPT.track)) OPT.track = store.get('track:' + OPT.veh, tl[0].id);
@@ -5992,7 +5998,7 @@ function showMenu() {
   const key = bestKey(OPT.track), b = store.get('best:' + key, null), sc = store.get('score:' + key, 0);
   $('bestTxt').textContent = b ? `${tx('Bestzeit')} ${fmt(b.t)}${sc ? ` · ${tausend(sc)} ${LANG === 'en' ? 'pts' : 'Pkt'}` : ''}` : tx('Keine Bestzeit');
   const auto = OPT.veh === 'car', leer = tx('Leertaste'), T = L => L.map(([k, s]) => `<span><b>${k}</b> ${s}</span>`);
-  $('keys').innerHTML = T([['←→', tx('Lenken')], ['↑', tx('Gas')], ['↓', tx('Bremse')], [leer, tx('Handbremse')], ['H', tx('Fernlicht')], ['C', tx('Kamera')], ['R', tx('Zurück auf Strecke')], ['Esc', tx('Menü')]]).join(' · ');
+  leiste();
   $('tasten').innerHTML = T([['←→', tx('Lenken')], ['↑', tx('Gas')], ['↓', tx(auto ? 'Bremse, im Stand rückwärts' : 'Bremse')], [leer, tx('Handbremse')], ...(auto ? [['E / Q', tx('Schalten')], ['G', tx('Handschaltung')]] : []), ['R', tx('Zurück auf Strecke')], ['H', tx('Fernlicht')], ['L', tx('Scheinwerfer wechseln')], ['C', tx('Kamera wechseln')], ['F', tx('Freie Kamera')], ['P', tx('Foto')], ['O', tx('Bildeinstellungen')], ['T', tx('Tageszeit')], ['N', tx('Wetter')], ['M', tx('Musik')], ['B', tx('Lichttest')], ['V', tx('Abstandsmarken')], ['Esc', tx('Menü')]]).join('');
 }
 $('oUmg').value = OPT.umg = store.get('umg', 70); $('oUmgO').textContent = OPT.umg + ' %'; $('oUmg').oninput = e => { OPT.umg = +e.target.value; $('oUmgO').textContent = OPT.umg + ' %'; store.set('umg', OPT.umg); };
