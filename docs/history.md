@@ -866,3 +866,8 @@ Lehre: Der Arcade-Trick lohnt erst richtig, wenn die Strecke dafür gebaut ist (
 - Schalter „Feine Darstellung“ unter „Bild“ (`OPT.fein`, voreingestellt an), wirkt ab dem nächsten Start.
 - `KOST` („AUFWAND MESSEN“ im Bildraten-Protokoll): stellt das Auto an die langsamste Stelle der letzten Fahrt, lässt Teile des Bildes einzeln weg und misst die Bildzeit bis zum Ende der Grafikarbeit, zwei Runden, volles Bild vor und nach jedem Teil. Ergebnis in der Ablage `fps`.
 - Der Gewinn auf einer echten Grafikkarte ist nicht gemessen.
+
+## 2026-12-30: Bremsen auf dem Mac gefunden (WP 6, M1 Pro, Hoch)
+- Messfahrt ohne andere Programme: im Mittel 46 fps bei Auflösung 1,25, Grafik 15 bis 27 ms, Prozessor 4 bis 5 ms. `KOST` bei 1250 m, 1150 × 1014, volles Bild 25,8 ms. Ohne den jeweiligen Teil weniger: Pflanzen 12,2, Kantenglättung vierfach 7,5, halbe Bildpunkte 6,3, Sonnenschatten 4,2, Lampenschatten 2,8, Straße 1,7, feine Darstellung 1,6, Autos 1,3, Boden 1,2, Dunst und Umgebungsschatten 1,1, Kamerafilter 0,4. Schattenkarten zeichnen kostet nichts Messbares, teuer ist das Abtasten. Die Teile überlappen sich und lassen sich nicht addieren.
+- Geändert: Kantenglättung zweifach auch am Rechner. Pflanzen tasten jeden Schatten viermal statt siebzehnmal ab (`LAUB`, `USE_ALPHATEST`). Lampenschatten nur, wo die Lampe über 3 % des Himmelslichts bringt (`LAMPE_AB`). Bäume am Rechner ab etwa 72 statt 100 m als Fernbild, Zweigbäume ab 80 bis 112 m.
+- Geprüft: Bilder WP 6 und WP 8 vorher und nachher im Farbmittel auf 0,2 Stufen gleich, Lampenlicht nachts auf WP 6 0,993. Der Gewinn auf dem Mac ist noch nicht gemessen.
